@@ -330,6 +330,7 @@ h1{font-weight:700;letter-spacing:-.5px}
 
 <script src="game.js"></script>
 <script src="race.js"></script>
+<script src="remote.js"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -798,7 +799,7 @@ function viewHome(){
     <div class="prow">${pbox}</div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
 
-  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button><button class="ctile" data-nav onclick="go('remote')"><span class="ico" style="font-size:34px">📱</span>جوالك ريموت</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
     + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
 
   let rails = '';
@@ -1057,7 +1058,7 @@ function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d || !
 function render(keepFocus){
   if (playerOn()) return;
   const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
-  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome)}[route] || viewHome;
+  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome), remote:(window.viewRemote||viewHome)}[route] || viewHome;
   const html = v(); if (!html) return;
   const app = document.getElementById('app');
   if (keepFocus && html === render.last) return;   // ما تغيّر شي: لا وميض ولا ضياع تحديد
@@ -1560,6 +1561,7 @@ function tick(){
   }, 30000);
   checkMorning();
   checkUpdate(); setInterval(checkUpdate, 5*60000);
+  if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
 </body>

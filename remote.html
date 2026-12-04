@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#000">
+<title>ريموت البيت سمارت</title>
+<style>
+:root{--ink:#fff;--mute:rgba(235,235,245,.6);--card:#1c1c1e;--card2:#2c2c2e;--accent:#0a84ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;min-height:100%;background:#000;color:var(--ink);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;overscroll-behavior:none}
+main{max-width:460px;margin:0 auto;padding:14px 16px 30px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:28px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#ff453a;display:inline-block;margin-inline-start:6px}.dot.on{background:#30d158}
+.card{background:var(--card);border-radius:22px;padding:14px}
+input{width:100%;font:inherit;font-size:20px;color:#fff;background:var(--card2);border:0;border-radius:14px;padding:13px 14px;outline:none;-webkit-user-select:text;user-select:text}
+button{font:inherit;border:0;color:#fff;background:var(--card2);border-radius:16px;font-weight:600;min-height:48px;cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.94);background:#3a3a3c}
+.primary{background:#fff;color:#000}
+.hidden{display:none!important}
+.muted{color:var(--mute);font-size:14px}
+/* لوحة اللمس مثل ريموت Apple */
+#pad{position:relative;aspect-ratio:1;border-radius:36px;background:radial-gradient(circle at 50% 50%,#2c2c2e 0,#1c1c1e 70%);touch-action:none;display:flex;align-items:center;justify-content:center}
+#pad .hint{position:absolute;bottom:16px;width:100%;text-align:center;color:var(--mute);font-size:13px;pointer-events:none}
+#pad .ring{position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+#pad .ok{width:34%;aspect-ratio:1;border-radius:50%;background:#3a3a3c;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;pointer-events:none}
+#pad .ar{position:absolute;color:rgba(255,255,255,.35);font-size:22px;pointer-events:none}
+.row{display:grid;gap:10px}
+.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:1fr 1fr}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.apps button{min-height:58px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>📱 الريموت</h1><span class="muted" id="st">غير متصل<span class="dot" id="dot"></span></span></div>
+
+  <section id="sJoin" class="card" style="display:flex;flex-direction:column;gap:10px">
+    <label class="muted" for="code">رقم الريموت (من شاشة «جوالك ريموت»)</label>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align:center;font-size:26px;letter-spacing:6px">
+    <label class="muted" for="name">اسم جوالك</label>
+    <input id="name" maxlength="20" placeholder="مثلاً: جوال أبو فهد">
+    <button class="primary" onclick="join()">اتصال</button>
+    <div id="jmsg" class="muted" style="text-align:center"></div>
+  </section>
+
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" style="display:flex;gap:8px">
+      <input id="q" placeholder="ابحث… (اكتب بكيبورد جوالك)" enterkeyhint="search">
+      <button class="primary" style="padding:0 18px" onclick="sendSearch('youtube')">🔎</button>
+    </div>
+    <div class="row r4">
+      <button onclick="sendSearch('youtube')">يوتيوب</button><button onclick="sendSearch('device')">كل الشاشة</button>
+      <button onclick="sendSearch('kids')">كيدز</button><button onclick="sendSearch('web')">الإنترنت</button>
+    </div>
+
+    <div id="pad"><div class="ring"></div><span class="ar" style="top:8%">▲</span><span class="ar" style="bottom:8%">▼</span><span class="ar" style="right:8%">▶</span><span class="ar" style="left:8%">◀</span><div class="ok">OK</div><div class="hint">اسحب للتنقل · اضغط للاختيار</div></div>
+
+    <div class="row r3">
+      <button onclick="key('Escape')">↩︎ رجوع</button>
+      <button onclick="send({t:'home'})">⌂ الرئيسية</button>
+      <button onclick="send({t:'voice'})">🎤 صوت</button>
+    </div>
+    <div class="row r3">
+      <button onclick="send({t:'seek',s:-10})">⏪ 10</button>
+      <button onclick="key('MediaPlayPause')">⏯</button>
+      <button onclick="send({t:'seek',s:10})">10 ⏩</button>
+    </div>
+    <div class="muted">التطبيقات</div>
+    <div class="apps" id="apps"></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let pid = localStorage.getItem('bs_pid') || (crypto.randomUUID ? crypto.randomUUID() : 'p'+Date.now()+Math.random().toString(36).slice(2)); localStorage.setItem('bs_pid', pid);
+let peer=null, conn=null;
+$('code').value = (location.hash.replace(/\D/g,'').slice(0,6)) || localStorage.getItem('bs_rmcode') || '';
+$('name').value = localStorage.getItem('bs_rmname') || '';
+const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+function setSt(t, on){ $('st').firstChild.textContent = t; $('dot').classList.toggle('on', !!on); }
+function loadPeer(){ return new Promise((res,rej)=>{ if (window.Peer) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+async function join(){
+  const code=$('code').value.replace(/\D/g,''), name=$('name').value.trim()||'جوال';
+  if (code.length!==6) return $('jmsg').textContent='اكتب الرقم اللي على التلفزيون (٦ أرقام)';
+  localStorage.setItem('bs_rmcode',code); localStorage.setItem('bs_rmname',name);
+  $('jmsg').textContent='جاري الاتصال…';
+  try{ await loadPeer(); }catch(e){ return $('jmsg').textContent='تأكد من الإنترنت'; }
+  if (peer) try{ peer.destroy(); }catch(e){}
+  peer = new Peer({debug:0});
+  peer.on('error', e=>{ setSt('غير متصل'); $('jmsg').textContent = e.type==='peer-unavailable' ? 'ما لقيت الشاشة — تأكد من الرقم وإن التلفزيون شغّال' : 'مشكلة في الاتصال'; show(false); });
+  peer.on('open', ()=>{
+    conn = peer.connect('bsremote-'+code, {reliable:true});
+    conn.on('open', ()=>conn.send({t:'hello', pid, name}));
+    conn.on('data', m=>{
+      if (m.t==='wait'){ $('jmsg').textContent='📺 وافق من التلفزيون (اضغط «سماح»)'; }
+      if (m.t==='ok'){ show(true); setSt('متصل', true); buzz(60); drawApps(m.apps||[]); }
+      if (m.t==='denied'){ $('jmsg').textContent='انرفض الطلب من التلفزيون'; }
+    });
+    conn.on('close', ()=>{ setSt('انقطع — اضغط للرجوع'); });
+  });
+}
+$('st').addEventListener('click', ()=>{ if (!conn || !conn.open) join(); });
+function show(on){ $('sJoin').classList.toggle('hidden', on); $('app').classList.toggle('hidden', !on); }
+const send = o => { if (conn && conn.open){ try{ conn.send(o); }catch(e){} } else { setSt('غير متصل'); } };
+const key = k => { send({t:'key', k}); buzz(12); };
+function sendSearch(where){ const v=$('q').value.trim(); if (!v && where!=='device') return $('q').focus(); send({t:'search', v, where}); buzz(30); $('q').blur(); }
+$('q').addEventListener('input', ()=>send({t:'text', v:$('q').value}));
+$('q').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendSearch('youtube'); } });
+function drawApps(apps){ $('apps').innerHTML = apps.map(a=>`<button data-app="${encodeURIComponent(a.id)}">${a.name.replace(/</g,'&lt;')}</button>`).join(''); }
+$('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]'); if (b){ send({t:'app', id:decodeURIComponent(b.dataset.app)}); buzz(30); } });
+
+/* لوحة اللمس: سحب = أسهم، ضغطة = OK */
+(function(){
+  const pad=$('pad'); let sx=0, sy=0, moved=false, acc=0, lastX=0, lastY=0, t0=0;
+  const STEP=48;
+  pad.addEventListener('pointerdown', e=>{ pad.setPointerCapture(e.pointerId); sx=lastX=e.clientX; sy=lastY=e.clientY; moved=false; t0=Date.now(); });
+  pad.addEventListener('pointermove', e=>{
+    if (!pad.hasPointerCapture(e.pointerId)) return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    if (Math.abs(dx)>=STEP || Math.abs(dy)>=STEP){
+      moved=true;
+      if (Math.abs(dx)>Math.abs(dy)) key(dx>0?'ArrowRight':'ArrowLeft'); else key(dy>0?'ArrowDown':'ArrowUp');
+      lastX=e.clientX; lastY=e.clientY;
+    }
+  });
+  pad.addEventListener('pointerup', e=>{
+    if (!moved && Date.now()-t0 < 500){
+      // ضغطة على الأطراف = سهم، وفي النص = OK
+      const r=pad.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+      if (Math.hypot(x,y) < .2) key('Enter');
+      else if (Math.abs(x)>Math.abs(y)) key(x>0?'ArrowRight':'ArrowLeft'); else key(y>0?'ArrowDown':'ArrowUp');
+    }
+  });
+})();
+if ($('code').value.length===6 && $('name').value) join();
+</script>
+</body>
+</html>
