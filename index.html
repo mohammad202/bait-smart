@@ -1308,7 +1308,7 @@ function keepInView(el){
     if (r.top < c.top+10 || r.bottom > c.bottom-10) sc.scrollTop += ((r.top + r.height/2) - (c.top + c.height/2))/SCALE; }
   window.scrollTo(0,0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
 }
-function focusEl(el){ if (el){ el.focus({preventScroll:true}); try{ keepInView(el); }catch(e){} } }
+function focusEl(el){ if (el){ el.focus({preventScroll:true}); if (el.onfocus && !document.hasFocus()) try{ el.onfocus(); }catch(e){} try{ keepInView(el); }catch(e){} } }
 /* للمؤشر في تطبيق التلفزيون: تمرير القائمة اللي تحت المؤشر */
 window.__scrollAt = function(x, y, dx, dy){
   const el = document.elementFromPoint(x, y); if (!el) return;
