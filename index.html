@@ -314,6 +314,54 @@ h1{font-weight:700;letter-spacing:-.5px}
 @keyframes aspin{to{transform:rotate(360deg)}}
 .aheard{color:rgba(235,235,245,.6);font-size:clamp(14px,1.6vw,22px)}
 .areply{color:#fff;font-size:clamp(18px,2.2vw,32px);font-weight:600;line-height:1.4}
+
+/* ================= واجهة جارفس (HUD) ================= */
+body.jarvis{--j:#00e5ff;--j2:#4dd0ff;--jd:rgba(0,229,255,.14);--jl:rgba(0,229,255,.35);--ink:#e6fbff;--mute:rgba(170,230,245,.62)}
+body.jarvis,html:has(body.jarvis){background:#02060c}
+body.jarvis #sky{background:#02060c!important}
+body.jarvis #sky::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(60% 50% at 50% 0%,rgba(0,140,200,.22),transparent 70%),
+  radial-gradient(40% 40% at 85% 90%,rgba(0,229,255,.08),transparent 70%),
+  linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/100% 64px,
+  linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/64px 100%}
+body.jarvis #ambient{opacity:.08;filter:hue-rotate(160deg) saturate(.5)}
+body.jarvis h1{color:var(--j);text-shadow:0 0 18px rgba(0,229,255,.45);letter-spacing:.5px}
+body.jarvis .kicker{color:var(--j2);letter-spacing:2px}
+body.jarvis .clock b{color:#fff;text-shadow:0 0 16px rgba(0,229,255,.6);font-variant-numeric:tabular-nums}
+body.jarvis .logo{background:transparent!important;border:2px solid var(--jl);border-radius:50%!important;position:relative;color:var(--j)}
+body.jarvis .logo::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(0,229,255,.45);animation:jspin 14s linear infinite}
+@keyframes jspin{to{transform:rotate(360deg)}}
+body.jarvis .chip{background:rgba(0,229,255,.06)!important;border:1px solid var(--jl)!important;color:var(--ink)!important;border-radius:6px!important}
+body.jarvis .top{background:linear-gradient(#02060c 70%,rgba(2,6,12,0))}
+/* البطاقات: إطار رفيع وزوايا HUD */
+body.jarvis .card,body.jarvis .bcard,body.jarvis .verse,body.jarvis .mcard,body.jarvis .ctile,body.jarvis .alert,body.jarvis .gjoin,body.jarvis .gcat,body.jarvis .grow{background:linear-gradient(135deg,rgba(0,229,255,.07),rgba(0,40,70,.25))!important;border:1px solid var(--jd)!important;border-radius:10px!important;position:relative}
+body.jarvis .ctile::before,body.jarvis .bcard::before,body.jarvis .verse::before{content:"";position:absolute;inset:-1px;border-radius:10px;pointer-events:none;
+  background:linear-gradient(var(--j),var(--j)) top left/18px 2px no-repeat,linear-gradient(var(--j),var(--j)) top left/2px 18px no-repeat,
+  linear-gradient(var(--j),var(--j)) bottom right/18px 2px no-repeat,linear-gradient(var(--j),var(--j)) bottom right/2px 18px no-repeat}
+body.jarvis .ctile .ico{background:rgba(0,229,255,.1)!important;color:var(--j)!important;border:1px solid var(--jl);border-radius:50%!important}
+body.jarvis .rtitle{color:var(--j2)!important;letter-spacing:1px;text-transform:uppercase}
+body.jarvis .rtitle::before{content:"◢ ";color:var(--j)}
+body.jarvis .gtitle{color:var(--j)}
+body.jarvis .vcard .im{border:1px solid var(--jd);border-radius:8px!important}
+body.jarvis .app{border-radius:10px!important;filter:saturate(.75)}
+/* البنر: إطار HUD */
+body.jarvis .shelf{border:1px solid var(--jl);border-radius:14px!important;box-shadow:inset 0 0 80px rgba(0,229,255,.12)}
+body.jarvis .shelf::after{content:"";position:absolute;inset:14px;border:1px solid rgba(0,229,255,.18);border-radius:8px;pointer-events:none}
+body.jarvis .stitle{color:#fff;text-shadow:0 0 22px rgba(0,229,255,.5)}
+body.jarvis .pill{background:rgba(0,229,255,.15)!important;color:var(--j)!important;border:1px solid var(--jl);border-radius:4px!important;letter-spacing:1px}
+body.jarvis .sbtn,body.jarvis .btn.primary{background:var(--j)!important;color:#00131a!important;border-radius:8px!important;box-shadow:0 0 24px rgba(0,229,255,.45)}
+body.jarvis .btn{background:rgba(0,229,255,.08)!important;border:1px solid var(--jl)!important;color:var(--ink)!important;border-radius:8px!important}
+body.jarvis .sdot.on{background:var(--j)!important}
+/* التحديد: توهج سماوي */
+body.jarvis [data-nav]:focus{box-shadow:0 0 0 2px var(--j),0 0 28px rgba(0,229,255,.55)!important}
+body.jarvis .kbd button{background:rgba(0,229,255,.06);border:1px solid var(--jd);border-radius:8px}
+/* المساعد */
+body.jarvis #assist{background:#020b14;border:1px solid var(--jl);border-radius:14px;box-shadow:0 0 50px rgba(0,229,255,.25)}
+body.jarvis .aorb i{background:conic-gradient(from 0deg,transparent,var(--j),transparent 60%)}
+body.jarvis .aorb i:nth-child(2){background:conic-gradient(from 180deg,transparent,#7df9ff,transparent 50%)}
+body.jarvis .aorb i:nth-child(3){background:radial-gradient(circle,#bff8ff 0,var(--j) 35%,#02121c 70%)}
+body.jarvis .areply{color:#e6fbff}
+body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color:var(--j)}
 </style>
 </head>
 <body>
@@ -969,6 +1017,7 @@ function viewSettings(){
       <div class="setrow"><span>مؤقت المذاكرة الحين</span><span class="row" style="gap:12px">${[30,45,60].map(m=>`<button class="btn" data-nav onclick="startStudy(${m})">${m} د</button>`).join('')}${studyUntil()>Date.now()?`<button class="btn danger" data-nav onclick="stopStudy()">إيقاف</button>`:''}</span></div>
       <div class="setrow"><span>شاشة الراحة · الوضع الليلي</span><span class="row" style="gap:12px"><button class="btn ${settings().saver!==false?'primary':''}" data-nav onclick="toggleSet('saver',true)">الراحة ${settings().saver!==false?'✓':'✗'}</button><button class="btn ${settings().nightMode!==false?'primary':''}" data-nav onclick="toggleSet('nightMode',true)">الليلي ${settings().nightMode!==false?'✓':'✗'}</button><button class="btn" data-nav onclick="showSaver()">تجربة</button></span></div>
       <div class="setrow"><span>شاشة التوقف للتلفزيون كله (حتى داخل نتفليكس)</span><button class="btn" data-nav onclick="(window.SmartHome&&SmartHome.dreamSettings)?SmartHome.dreamSettings():toast('حدّث التطبيق من is.gd/baitapp')">اختر «البيت سمارت»</button></div>
+      <div class="setrow"><span>شكل الواجهة</span><button class="btn" data-nav onclick="store.set('theme', store.get('theme','jarvis')==='jarvis'?'apple':'jarvis'); document.body.classList.toggle('jarvis'); render(true)">${store.get('theme','jarvis')==='jarvis'?'🛰️ جارفس ← غيّر لـ Apple':' Apple ← غيّر لـ جارفس'}</button></div>
       <div class="setrow"><span>حجم الشاشة (إذا الأطراف مقصوصة صغّرها)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="setZoom(-0.02)">− أصغر</button><b style="font-size:24px;min-width:70px;text-align:center">${Math.round(Number(store.get('zoom',0.94))*100)}%</b><button class="btn" data-nav onclick="setZoom(0.02)">+ أكبر</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
       <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
@@ -1563,6 +1612,7 @@ function tick(){
   }catch(e){}
 })();
 (async function init(){
+  document.body.classList.toggle('jarvis', store.get('theme','jarvis')==='jarvis');
   fit(); readHash(); applyPeriod(); applyMouse();
   await loadConfig();
   render();
