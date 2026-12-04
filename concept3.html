@@ -209,6 +209,13 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 .halo.b{inset:-28%;border-color:rgba(34,211,238,.12);border-style:dashed;animation:jspin 30s linear infinite}
 .bi-ico{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.08);font-size:22px;color:#c4b5fd}
 
+
+.gstar{background:linear-gradient(135deg,#4f8cff,#a855f7 50%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px rgba(139,92,246,.6));animation:tw 3s ease-in-out infinite;display:inline-block}
+@keyframes tw{50%{transform:scale(1.08) rotate(8deg)}}
+.gwave{display:flex;gap:12px;align-items:center;justify-content:center;height:180px}
+.gwave i{display:block;width:20px;border-radius:12px;background:linear-gradient(#22d3ee,#a855f7,#ec4899);animation:wv2 .9s ease-in-out infinite alternate}
+@keyframes wv2{from{height:30px}to{height:170px}}
+
 #pick{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;font-family:system-ui}
 #pick button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;background:#fff;cursor:pointer}#pick button.on{background:#8b5cf6;color:#fff}
 </style></head><body><div id="tv">
@@ -296,7 +303,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   <div class="sm2"></div>
   <div class="top" style="z-index:3"><div class="b">سمارت <span>· مساعد البيت</span></div><div class="sp"></div>9:45 م · ⛅ 21°</div>
   <div class="side2">
-    <div style="margin-top:30px"><div style="position:relative;width:280px;height:280px"><div class="halo"></div><div class="halo b"></div><div class="siri" style="width:100%;height:100%"><span></span><span></span><span></span><span></span><i class="bi bi-stars" style="font-size:70px"></i></div></div></div>
+    <div style="margin-top:40px;font-size:230px;line-height:1"><i class="bi bi-stars gstar"></i></div>
     <div class="st2" style="margin-top:30px"><i></i>سمارت جاهز · يسمعكم</div>
     <div class="fam">
       <div class="k">العائلة اليوم</div>
@@ -323,7 +330,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   <div class="vc"></div>
   <div class="lang"><span class="on">عربي</span><span>English</span></div>
   <div class="tmr">● 00:04</div>
-  <div class="big-orb"><i></i><i></i><i></i><div style="position:absolute;inset:60px"><div style="position:relative;width:100%;height:100%"><div class="halo"></div><div class="halo b"></div><div class="siri" style="width:100%;height:100%"><span></span><span></span><span></span><span></span><i class="bi bi-soundwave" style="font-size:75px"></i></div></div></div></div>
+  <div style="position:absolute;left:0;right:0;top:150px;text-align:center"><div style="font-size:120px;line-height:1"><i class="bi bi-stars gstar"></i></div><div class="gwave" style="margin-top:30px"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.5s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.7s"></i><i style="animation-delay:.8s"></i></div></div>
   <div class="sub">
     <div class="h">سمارت يسمعك…</div>
     <div class="q">«كم باقي على صلاة <em>العشاء؟</em>»</div>
