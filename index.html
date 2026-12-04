@@ -192,6 +192,14 @@ body.mouse [data-nav]:focus{box-shadow:none}
 <script>
 'use strict';
 const API = /netlify\.app$/.test(location.hostname) || location.hostname==='localhost' ? '' : 'https://smart-home-tv.netlify.app';
+/* جلب البيانات: داخل تطبيق التلفزيون نجيبها عن طريقه مباشرة، وفي غيره عن طريق المتصفح */
+async function apiGet(path){
+  if (window.SmartHome && typeof SmartHome.get === 'function'){
+    const t = SmartHome.get('https://smart-home-tv.netlify.app' + path);
+    if (t) return JSON.parse(t);
+  }
+  const r = await fetch(API + path); if (!r.ok) throw new Error('http ' + r.status); return r.json();
+}
 /* ============ إعدادات افتراضية (تُستخدم إذا ما انقرأ config.json) ============ */
 const FALLBACK = {homeName:'البيت سمارت',adminAutoLockMinutes:10,morning:{enabled:true,offsetMinutes:15,windowMinutes:90,items:[{title:'القرآن الكريم',url:''},{title:'أذكار ودعاء الصباح',url:''}]},categories:[],apps:{},sites:[]};
 const CITIES = [
@@ -295,9 +303,7 @@ function allChannelIds(){
 async function loadFeeds(){
   const ids = allChannelIds(); if (!ids.length) return;
   try{
-    const r = await fetch(API+'/api/feeds?ids=' + ids.join(','));
-    if (!r.ok) throw 0;
-    feeds = await r.json(); store.set('feeds', {data:feeds, at:Date.now()});
+    feeds = await apiGet('/api/feeds?ids=' + ids.join(',')); store.set('feeds', {data:feeds, at:Date.now()});
   }catch(e){}
 }
 function videosFor(channels, limit){
@@ -884,7 +890,7 @@ let family = store.get('family', null);
 const fkey = () => store.get('fkey', '');
 async function loadFamily(){
   if (!fkey()) return;
-  try{ const r = await fetch(API+'/api/family?key='+encodeURIComponent(fkey())); if (!r.ok) throw 0; family = await r.json(); store.set('family', family); }catch(e){}
+  try{ family = await apiGet('/api/family?key='+encodeURIComponent(fkey())); store.set('family', family); }catch(e){}
 }
 const activeMessages = () => (family?.messages||[]).filter(m => Date.now()-m.at < (m.days||1)*86400000);
 const weekStars = k => (k.stars||[]).filter(s => Date.now()-s.at < 7*86400000).length;
@@ -912,7 +918,7 @@ const dayName = t => new Date(t+'T12:00:00').toLocaleDateString('ar-SA',{weekday
 /* ---- المباريات ---- */
 let matches = store.get('matches', null);
 async function loadMatches(){
-  try{ const r = await fetch(API+'/api/matches?v=2'); if (!r.ok) throw 0; matches = await r.json(); store.set('matches', matches); }catch(e){}
+  try{ matches = await apiGet('/api/matches?v=2'); store.set('matches', matches); }catch(e){}
 }
 const matchTime = m => { const d = new Date(m.ts && !/[zZ+]/.test(m.ts.slice(10)) ? m.ts+'Z' : m.ts); return isNaN(d) ? null : d; };
 function matchCards(){
@@ -1124,7 +1130,7 @@ async function fkKey(k){
   if (fkBuf.length>=8) return; fkBuf += k;
   if (fkBuf.length<8) return render(true);
   const code = fkBuf; fkBuf = '';
-  try{ const r = await fetch(API+'/api/family?key='+encodeURIComponent(code)); if (!r.ok) throw 0; family = await r.json(); store.set('family', family); store.set('fkey', code); toast('تم ربط لوحة العائلة ✅'); go('settings'); }
+  try{ family = await apiGet('/api/family?key='+encodeURIComponent(code)); store.set('family', family); store.set('fkey', code); toast('تم ربط لوحة العائلة ✅'); go('settings'); }
   catch(e){ toast('الرمز غلط'); render(); }
 }
 
