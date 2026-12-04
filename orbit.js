@@ -26,7 +26,10 @@ function orbitItems() {
 
 function orbitLayout(animate) {
   const els = document.querySelectorAll('.orb-item'); const n = els.length; if (!n) return;
-  const R = 1050;                               // نصف قطر المدار (عرض)
+  const world = document.querySelector('.orb-world');
+  const hud = world && world.classList.contains('hud-center');
+  const R = hud ? world.clientWidth * 0.62 : 1050;              // نصف قطر المدار (عرض)
+  const span = hud ? 3 : 7;
   els.forEach((el, i) => {
     let d = ((i - ORB.sel) % n + n) % n; if (d > n / 2) d -= n;   // المسافة عن المختار (- يسار، + يمين)
     const a = (d / n) * Math.PI * 2;
@@ -35,7 +38,8 @@ function orbitLayout(animate) {
     const y = (1 - z) * -150;                                     // اللي ورا يرتفع شوي مثل المدار
     el.style.transition = animate ? 'transform .45s cubic-bezier(.2,.8,.2,1), opacity .45s' : 'none';
     el.style.transform = `translate(-50%,-50%) translate(${-x}px, ${y}px) scale(${s})`;
-    el.style.opacity = Math.abs(d) > 7 ? 0 : z < 0 ? 0.3 : 0.4 + 0.6 * z;
+    el.style.opacity = Math.abs(d) > span ? 0 : z < 0 ? 0.3 : 0.4 + 0.6 * z;
+    el.style.pointerEvents = Math.abs(d) > span ? 'none' : '';
     el.style.zIndex = String(Math.round((z + 1) * 100));
     el.classList.toggle('on', d === 0);
   });
@@ -43,7 +47,7 @@ function orbitLayout(animate) {
   const cap = document.getElementById('orbCap');
   if (cap && it) cap.innerHTML = `<div class="orb-t">${esc(it.title)}</div><div class="orb-s">${esc(it.sub)} · ${ORB.sel + 1} / ${n}</div>`;
 }
-function orbitMove(dir) { const n = ORB.items.length; if (!n) return; ORB.sel = (ORB.sel + dir + n) % n; orbitLayout(true); }
+function orbitMove(dir) { const n = ORB.items.length; if (!n) return; ORB.sel = (ORB.sel + dir + n) % n; store.set('orbSel', ORB.sel); orbitLayout(true); }
 function orbitOpen(i) {
   if (i != null && i !== ORB.sel) { ORB.sel = i; orbitLayout(true); return; }
   const it = ORB.items[ORB.sel]; if (!it) return;
