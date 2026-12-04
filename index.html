@@ -297,6 +297,7 @@ h1{font-weight:700;letter-spacing:-.5px}
 .gcat{background:rgba(255,255,255,.08)!important;opacity:1}.gcat.on{background:#fff!important;color:#000;box-shadow:none}
 .gopt{border-radius:28px}
 #toast{border-radius:999px!important;background:rgba(40,40,46,.95)!important}
+.swhere .btn{height:64px;padding:0 28px;font-size:24px}
 .kbd{display:grid;grid-template-columns:repeat(15,1fr);gap:10px}
 .kbd button{height:64px;border-radius:16px;background:rgba(255,255,255,.08);font-size:30px;font-weight:600}
 .kbd button.wide{grid-column:span 3;font-size:24px}
@@ -676,6 +677,21 @@ let qBuf = '', qLang = 'ar';
 const KB_AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىءأإآؤئ0123456789', KB_EN = 'abcdefghijklmnopqrstuvwxyz0123456789';
 function qType(c){ if (qBuf.length < 60){ qBuf += c; const el = document.getElementById('q'); if (el) el.innerHTML = esc(qBuf) + '<span class="caret">|</span>'; } }
 function qDel(){ qBuf = qBuf.slice(0,-1); const el = document.getElementById('q'); if (el) el.innerHTML = (qBuf?esc(qBuf):'<span class="muted">اكتب بالأزرار تحت…</span>') + '<span class="caret">|</span>'; }
+/* البحث باستخدام تطبيقات الجهاز نفسها */
+function searchWhere(where){
+  const q = qBuf.trim(), SH = window.SmartHome;
+  if (where==='device'){
+    if (SH && typeof SH.globalSearch==='function') return SH.globalSearch(q);
+    return toast('حدّث تطبيق البيت سمارت من is.gd/baitapp عشان تستخدم بحث الجهاز');
+  }
+  if (where==='web') return doSearch(q);
+  if (!q) return toast('اكتب كلمة البحث أول');
+  const pkg = where==='kids' ? 'com.google.android.youtube.tvkids' : 'com.google.android.youtube.tv';
+  if (SH && typeof SH.searchIn==='function' && SH.searchIn(pkg, q)) return;
+  const url = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  if (SH && typeof SH.openInApp==='function') return SH.openInApp(url, pkg);
+  location.href = url;
+}
 function doSearch(q){
   q = (q||'').trim(); if (!q) return;
   location.href = 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
@@ -809,7 +825,14 @@ function viewBrowse(){
         ${svg(I.search,40,'#A3ADC4',2)}
         <div id="q" style="flex:1;font-size:34px;font-weight:600;white-space:nowrap;overflow:hidden">${qBuf?esc(qBuf):'<span class="muted">اكتب بالأزرار تحت…</span>'}<span class="caret">|</span></div>
       </div>
-      <button class="btn primary" data-nav style="height:96px;border-radius:28px;padding:0 44px;font-size:28px" onclick="doSearch(qBuf)">بحث</button>
+      <button class="btn primary" data-nav style="height:96px;border-radius:28px;padding:0 40px;font-size:28px" onclick="searchWhere('device')">🎤 بالصوت</button>
+    </div>
+    <div class="row swhere" style="gap:14px">
+      <span class="muted" style="font-size:22px">ابحث في:</span>
+      <button class="btn" data-nav onclick="searchWhere('device')">🔎 كل تطبيقات الشاشة</button>
+      <button class="btn" data-nav onclick="searchWhere('youtube')">▶ يوتيوب</button>
+      <button class="btn" data-nav onclick="searchWhere('kids')">🧸 يوتيوب كيدز</button>
+      <button class="btn" data-nav onclick="searchWhere('web')">🌐 الإنترنت</button>
     </div>
     <div class="kbd">${(qLang==='ar'?KB_AR:KB_EN).split('').map(c=>`<button data-nav onclick="qType(${jsq(c)})">${esc(c)}</button>`).join('')}
       <button data-nav class="wide" onclick="qType(' ')">مسافة</button><button data-nav class="wide" onclick="qDel()">⌫ مسح</button>
@@ -817,7 +840,7 @@ function viewBrowse(){
     <div class="row" style="gap:14px;font-size:22px">
       <span class="chip ok" style="padding:6px 16px;border-radius:12px">البحث الآمن مفعّل</span>
       <span class="chip" style="padding:6px 16px;border-radius:12px;${admin?'color:#FFC978':'color:var(--bad)'}">${admin?'تصفح المدير':'المواقع المعتمدة فقط'}</span>
-      <span class="muted">اختر الحروف بالأسهم واضغط OK</span>
+      <span class="muted">اكتب بالحروف ثم اختر وين تبحث، أو اضغط «بالصوت»</span>
     </div>
   </section>
   <section style="display:flex;flex-direction:column;gap:16px;flex:1;min-height:0">
