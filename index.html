@@ -499,7 +499,7 @@ function ago(iso){
 let railQueues = {};
 function vcard(v, key, i){
   return `<button class="vcard" data-nav onclick="playRail('${key}',${i})">
-    <span class="im"><img src="${esc(v.thumb)}" alt="" loading="lazy" decoding="async">${isNew(v)?'<span class="new">جديد</span>':''}</span>
+    <span class="im"><img src="${esc(v.thumb)}" alt="" loading="lazy" decoding="async">${isNew(v)&&!v.seen?'<span class="new">جديد</span>':''}</span>
     <span class="t">${esc(v.title)}</span><span class="s">${esc(v.ch||'')} · ${ago(v.published)}</span></button>`;
 }
 function rail(key, title, color, videos, extra){
@@ -601,6 +601,12 @@ function startMorning(){
 let ytReady = false, yt = null, queue = [], qi = 0, paused = false, barTimer = null;
 window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 (function(){ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
+/* صف «كمّل المشاهدة» */
+function continueRow(){
+  const h = store.get('history', []).filter(x => Date.now()-x.at < 14*86400000).slice(0,10);
+  if (!h.length) return '';
+  return rail('cont', 'كمّل المشاهدة', '#fff', h.map(x => ({v:x.v, title:x.title, thumb:`https://i.ytimg.com/vi/${x.v}/hqdefault.jpg`, ch:'شاهدته', published:new Date(x.at).toISOString(), seen:true})));
+}
 function parseYT(url){
   try{
     const u = new URL(url);
@@ -629,6 +635,7 @@ function openItem(){
     return;
   }
   const {list, v} = parseYT(it.url);
+  if (v && !list){ const h = store.get('history', []).filter(x=>x.v!==v); h.unshift({v, title:it.title||'', at:Date.now()}); store.set('history', h.slice(0,15)); }
   const vars = {autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, hl:'ar'};
   if (list){ vars.listType='playlist'; vars.list=list; }
   const go = () => {
@@ -827,6 +834,7 @@ function viewHome(){
   return header(greet, CFG.homeName||'البيت سمارت') + `
   <main class="scroll">
     ${shelfHTML()}
+    ${continueRow()}
     ${alertsStrip()}
     ${ramadanCard()}
     ${appsRow()}
