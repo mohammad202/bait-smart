@@ -150,6 +150,9 @@ body.realmouse [data-nav]{cursor:pointer}
 #mouse{position:fixed;z-index:90;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.92);border:4px solid #4C8DFF;pointer-events:none;display:none;box-sizing:border-box}
 body.mouse #mouse{display:block}
 body.mouse [data-nav]:focus{box-shadow:none}
+body:not(.mouse) .btn:focus,body:not(.mouse) .sdot:focus,body:not(.mouse) .chip:focus,body:not(.mouse) .logo:focus{transform:scale(1.06);box-shadow:0 0 0 4px #fff!important}
+body:not(.mouse) .bcard:focus,body:not(.mouse) .verse:focus,body:not(.mouse) .mcard:focus{box-shadow:0 0 0 4px #fff!important}
+.btn,.sdot{transition:transform .12s ease-out}
 .hov{box-shadow:0 0 0 5px #fff!important}
 /* مساحة فاضية تحت عشان علامة Netlify ما تغطي المحتوى */
 .scroll{padding-bottom:130px!important}
@@ -742,7 +745,7 @@ function viewSettings(){
       <div class="setrow"><span>مؤقت المذاكرة الحين</span><span class="row" style="gap:12px">${[30,45,60].map(m=>`<button class="btn" data-nav onclick="startStudy(${m})">${m} د</button>`).join('')}${studyUntil()>Date.now()?`<button class="btn danger" data-nav onclick="stopStudy()">إيقاف</button>`:''}</span></div>
       <div class="setrow"><span>شاشة الراحة · الوضع الليلي</span><span class="row" style="gap:12px"><button class="btn ${settings().saver!==false?'primary':''}" data-nav onclick="toggleSet('saver',true)">الراحة ${settings().saver!==false?'✓':'✗'}</button><button class="btn ${settings().nightMode!==false?'primary':''}" data-nav onclick="toggleSet('nightMode',true)">الليلي ${settings().nightMode!==false?'✓':'✗'}</button><button class="btn" data-nav onclick="showSaver()">تجربة</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
-      <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse!==false?'primary':''}" data-nav onclick="toggleSet('mouse',true);applyMouse()">${settings().mouse!==false?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
+      <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
       <div class="setrow"><span>تجربة</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="showAdhan('العصر')">الأذان</button><button class="btn ${settings().ramadanTest?'primary':''}" data-nav onclick="toggleSet('ramadanTest',false)">وضع رمضان</button></span></div>
       <div class="setrow" style="border:0"><span>تغيير رمز المدير</span><button class="btn" data-nav onclick="changePin()">تغيير</button></div>
     </section>
@@ -778,7 +781,7 @@ function fullyCmd(cmd){
 
 
 /* ============ مؤشر الماوس بأسهم الريموت ============ */
-const mouseOn = () => settings().mouse !== false;
+const mouseOn = () => settings().mouse === true;
 let mx = innerWidth/2, my = innerHeight/2, mHold = 0, mLast = 0, hovEl = null;
 function mousePlace(){
   mx = Math.max(4, Math.min(innerWidth-4, mx)); my = Math.max(4, Math.min(innerHeight-4, my));
@@ -841,7 +844,7 @@ const KEYNAME = {ArrowUp:'⬆',ArrowDown:'⬇',ArrowLeft:'⬅',ArrowRight:'➡',
 let keyDbgT = null;
 let lastErr = '';
 window.addEventListener('error', e => { lastErr = (e.message||'خطأ') + ' @' + (e.lineno||''); showKeyDbg('!'); });
-function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d) return;
+function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d || !lastErr) return;
   setTimeout(()=>{ d.textContent = 'وصل: ' + (KEYNAME[k]||k) + ' · المؤشر ' + Math.round(mx) + ',' + Math.round(my) + ' · الشاشة ' + innerWidth + 'x' + innerHeight + (mouseOn()?' · ماوس':' · مربعات') + (document.body.classList.contains('realmouse')?' · RM':'') + (lastErr?' · ⚠ '+lastErr:'');
     d.style.display='block'; }, 0);
   clearTimeout(keyDbgT); keyDbgT = setTimeout(()=>d.style.display='none', 4000); }
@@ -853,7 +856,8 @@ function render(keepFocus){
   const html = v(); if (!html) return;
   document.getElementById('app').innerHTML = html;
   const list = navList();
-  focusEl(list[idx>=0 && idx<list.length ? idx : 0]);
+  const start = (route==='home' && idx<0) ? document.querySelector('#app .sbtn') : null;
+  focusEl(start || list[idx>=0 && idx<list.length ? idx : 0]);
   if (mouseOn()){ hovEl = null; setTimeout(mousePlace, 30); }
 }
 const navList = () => [...document.querySelectorAll(overlayOn()?'#overlay [data-nav]':playerOn()?'#player [data-nav]':'#app [data-nav]')].filter(e=>e.offsetParent!==null);
