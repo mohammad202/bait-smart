@@ -164,6 +164,35 @@ body.mouse [data-nav]:focus{box-shadow:none}
 .btn.primary{background:var(--accent)}
 .ramadan{background:linear-gradient(135deg,rgba(245,158,11,.35),rgba(190,18,60,.3))}
 .vcard .s,.muted{color:rgba(232,236,245,.72)}
+
+/* ---- Apple TV look ---- */
+.shelf{position:relative;flex-shrink:0;height:560px;margin:-8px -86px 0;overflow:hidden;background:#0B0F1A}
+.sbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .35s}
+.sshade{position:absolute;inset:0;background:linear-gradient(to left, rgba(8,10,18,.92) 0%, rgba(8,10,18,.55) 42%, rgba(8,10,18,0) 75%),linear-gradient(to top, rgba(8,10,18,.85) 0%, rgba(8,10,18,0) 45%)}
+.sbody{position:relative;height:100%;padding:0 86px 70px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;max-width:62%;transition:opacity .35s}
+.stitle{font-size:54px;font-weight:700;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.smeta{font-size:24px;color:rgba(255,255,255,.82)}
+.sbtn{height:68px;padding:0 34px;font-size:25px;border-radius:14px}
+.sdots{position:absolute;left:86px;bottom:40px;display:flex;gap:12px;direction:ltr}
+.sdot{width:14px;height:14px;border-radius:7px;background:rgba(255,255,255,.35)}
+.sdot.on{width:40px;background:#fff}
+.rtitle{font-size:27px;font-weight:700;letter-spacing:0}
+.rtitle i{display:none}
+.apps{gap:26px}
+.app{flex:0 0 250px;height:140px;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.app.hov,.app:focus,.vcard.hov,.vcard:focus,.ctile.hov,.ctile:focus,.live.hov,.live:focus{transform:scale(1.07);box-shadow:0 0 0 4px #fff,0 16px 34px rgba(0,0,0,.45)!important;z-index:2}
+.app,.vcard,.ctile,.live{transition:transform .15s ease-out}
+.vcard{border-radius:16px;background:transparent!important;border:0!important}
+.vcard .im{border-radius:16px;overflow:hidden}
+.vcard .t{padding:10px 4px 0!important}
+.vcard .s{padding:2px 4px 8px!important}
+.rail{padding:18px 14px!important;margin:-10px -14px!important}
+.pstrip{display:flex;gap:14px;flex-shrink:0;align-items:stretch}
+.pp{border-radius:16px;background:rgba(255,255,255,.09);padding:10px 20px;display:flex;flex-direction:column;align-items:center;min-width:130px}
+.pp span{font-size:18px;color:rgba(255,255,255,.7)} .pp b{font-size:24px}
+.pp.next{background:rgba(127,224,176,.22);outline:2px solid #7FE0B0}
+.pp.hh{flex:1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:6px 22px;font-size:19px}
+.pp.hh i{font-style:normal;color:rgba(255,255,255,.6)}
 </style>
 </head>
 <body>
@@ -332,6 +361,75 @@ function rail(key, title, color, videos, extra){
 }
 function playRail(key, i){ playQueue(railQueues[key]||[], i); }
 
+
+/* ============ واجهة بأسلوب Apple TV ============ */
+let shelfItems = [], shelfIdx = 0, shelfTimer = null;
+function buildShelf(railCats){
+  const picks = [];
+  railCats.forEach(c => { const v = videosFor(c.channels, 3); v.slice(0,2).forEach(x => picks.push(Object.assign({cat:c.title, color:c.color}, x))); });
+  picks.sort((a,b)=>(b.published||'').localeCompare(a.published||''));
+  shelfItems = picks.slice(0, 6);
+  if (shelfIdx >= shelfItems.length) shelfIdx = 0;
+}
+function shelfHTML(){
+  const morningNow = prayer && (()=>{ const st=toDate(prayer.times.Fajr).getTime()+morningOffset()*60000; return Date.now()>=st && Date.now()<st+3*3600000; })();
+  if (!shelfItems.length || morningNow){
+    return `<section class="shelf" style="background:linear-gradient(120deg,#0f3d2e,#14532d 45%,#1e3a5f)"><div class="sbody">
+      <span class="pill" style="background:rgba(255,255,255,.18)">${morningOn()?'يشتغل تلقائياً كل يوم بعد الفجر':'التشغيل التلقائي مطفي'}</span>
+      <div class="stitle">القرآن الكريم ودعاء الصباح</div>
+      <div class="smeta">${isFriday()?'يوم الجمعة: سورة الكهف · ':''}بعد الأذان بـ ${morningOffset()} دقيقة · ${esc(city()[0])}</div>
+      <div class="row" style="gap:16px"><button class="btn primary sbtn" data-nav onclick="startMorning()">▶ شغّل الحين</button></div></div></section>`;
+  }
+  const v = shelfItems[shelfIdx];
+  return `<section class="shelf"><img class="sbg" id="sbg" src="https://i.ytimg.com/vi/${esc(v.v)}/maxresdefault.jpg" onerror="this.onerror=null;this.src='${esc(v.thumb)}'" alt=""><div class="sshade"></div>
+    <div class="sbody" id="sbody">
+      <span class="pill" style="background:${esc(v.color)};color:#0B0F1A">${esc(v.cat)}${isNew(v)?' · جديد':''}</span>
+      <div class="stitle">${esc(v.title)}</div>
+      <div class="smeta">${esc(v.ch||'')} · ${ago(v.published)}</div>
+      <div class="row" style="gap:16px"><button class="btn primary sbtn" data-nav onclick="playShelf()">▶ شاهد</button>
+        <button class="btn sbtn" data-nav onclick="startMorning()">القرآن ودعاء الصباح</button></div>
+    </div>
+    <div class="sdots">${shelfItems.map((x,i)=>`<button class="sdot ${i===shelfIdx?'on':''}" data-nav aria-label="العرض ${i+1}" onclick="setShelf(${i})"></button>`).join('')}</div></section>`;
+}
+function playShelf(){ const v = shelfItems[shelfIdx]; if (v) playQueue(shelfItems.map(x=>({title:x.title, url:'https://www.youtube.com/watch?v='+x.v})), shelfIdx); }
+function setShelf(i){
+  if (!shelfItems.length) return; shelfIdx = (i+shelfItems.length)%shelfItems.length;
+  const v = shelfItems[shelfIdx]; const bg = document.getElementById('sbg'), body = document.getElementById('sbody');
+  if (!bg || !body) return;
+  bg.style.opacity = 0; body.style.opacity = 0;
+  setTimeout(()=>{ bg.onerror=()=>{ bg.onerror=null; bg.src=v.thumb; }; bg.src = `https://i.ytimg.com/vi/${v.v}/maxresdefault.jpg`;
+    body.querySelector('.pill').textContent = v.cat + (isNew(v)?' · جديد':''); body.querySelector('.pill').style.background = v.color;
+    body.querySelector('.stitle').textContent = v.title; body.querySelector('.smeta').textContent = (v.ch||'')+' · '+ago(v.published);
+    document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on', j===shelfIdx));
+    bg.style.opacity = 1; body.style.opacity = 1; }, 350);
+}
+setInterval(()=>{ if (route==='home' && !playerOn() && !overlayOn() && Date.now()-lastKey > 7000 && document.getElementById('sbg')) setShelf(shelfIdx+1); }, 9000);
+
+const APP_LOOK = {
+  netflix:{bg:'#000', fg:'#E50914', label:'NETFLIX'}, shahid:{bg:'linear-gradient(135deg,#0BD3A8,#1A73E8)', fg:'#fff', label:'شاهد'},
+  youtube:{bg:'#FF0000', fg:'#fff', label:'YouTube'}, prime:{bg:'#00A8E1', fg:'#fff', label:'prime video'},
+  disney:{bg:'linear-gradient(135deg,#0B1A4A,#1E4DB7)', fg:'#fff', label:'Disney+'}, appletv:{bg:'#111', fg:'#fff', label:'Apple TV'},
+  starzplay:{bg:'linear-gradient(135deg,#1b1b1b,#3a3a3a)', fg:'#fff', label:'STARZPLAY'}, osn:{bg:'#000', fg:'#FF6A00', label:'OSN+'},
+  youtubekids:{bg:'linear-gradient(135deg,#FF4E45,#FFB400)', fg:'#fff', label:'YouTube Kids'}
+};
+function installedApps(){
+  const ids = Object.keys(CFG.apps||{});
+  if (window.SmartHome && typeof SmartHome.hasApp === 'function') return ids.filter(id => { try{ return SmartHome.hasApp(CFG.apps[id].package); }catch(e){ return true; } });
+  return ids;
+}
+function appsRow(){
+  const ids = installedApps(); if (!ids.length) return '';
+  return `<section><div class="rtitle">تطبيقات المشاهدة</div><div class="rail apps">${ids.map(id=>{ const a = CFG.apps[id], l = APP_LOOK[id]||{bg:'#333',fg:'#fff',label:a.name};
+    const locked = !a.family && !isAdmin();
+    return `<button class="app ${locked?'lock':''}" data-nav onclick="openApp('${esc(id)}')" style="background:${l.bg}"><span style="color:${l.fg}">${esc(l.label)}</span></button>`; }).join('')}</div></section>`;
+}
+function prayerStrip(){
+  if (!prayer) return '';
+  const np = nextPrayer();
+  return `<section class="pstrip">${PRAYERS.map(([k,ar])=>`<div class="pp ${np&&np.ar===ar?'next':''}"><span>${ar}</span><b>${fmt12(prayer.times[k])}</b></div>`).join('')}
+    <div class="pp hh">${(CFG.household||[]).map(x=>`<span>${esc(x.title)} <i>${esc(x.when)}</i></span>`).join('')}</div></section>`;
+}
+
 /* ============ تشغيل الصباح التلقائي ============ */
 function checkMorning(){
   if (!prayer || !morningOn()) return;
@@ -483,6 +581,7 @@ function viewHome(){
   // البطاقة الكبيرة: الصبح القرآن، وباقي اليوم أحدث فيديو من القنوات
   const morningNow = prayer && (()=>{ const st=toDate(prayer.times.Fajr).getTime()+morningOffset()*60000; return Date.now()>=st && Date.now()<st+3*3600000; })();
   const railCats = (CFG.homeRails||[]).map(id=>cats.find(c=>c.id===id)).filter(Boolean);
+  buildShelf(railCats);
   const featured = morningNow ? null : videosFor(railCats.filter(c=>c.id!=='sport'&&c.id!=='movies').flatMap(c=>c.channels||[]), 1)[0];
   let hero;
   if (featured){
@@ -520,11 +619,13 @@ function viewHome(){
 
   return header(greet, CFG.homeName||'البيت سمارت') + `
   <main class="scroll">
+    ${shelfHTML()}
     ${alertsStrip()}
     ${ramadanCard()}
-    <div style="display:flex;gap:26px;min-height:400px;flex-shrink:0;align-items:stretch">${hero}${sched}</div>
+    ${appsRow()}
+    ${prayerStrip()}
     ${liveAndVerse()}
-    <section><div class="rtitle"><i style="background:var(--accent)"></i>الأقسام</div><div class="rail">${tiles}</div></section>
+    <section><div class="rtitle">الأقسام</div><div class="rail">${tiles}</div></section>
     ${familyBoard()}
     ${matchCards()}
     ${offline}${rails}

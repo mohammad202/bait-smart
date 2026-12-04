@@ -234,22 +234,58 @@
     }
   ],
   "apps": {
-    "shahid": {
-      "name": "شاهد",
-      "package": "net.mbc.shahidTV",
-      "url": "https://shahid.mbc.net",
-      "family": true
-    },
     "netflix": {
       "name": "نتفليكس",
       "package": "com.netflix.ninja",
       "url": "https://www.netflix.com",
       "family": true
     },
+    "shahid": {
+      "name": "شاهد",
+      "package": "net.mbc.shahidTV",
+      "url": "https://shahid.mbc.net",
+      "family": true
+    },
     "youtube": {
       "name": "يوتيوب",
       "package": "com.google.android.youtube.tv",
       "url": "https://www.youtube.com",
+      "family": true
+    },
+    "prime": {
+      "name": "Prime Video",
+      "package": "com.amazon.amazonvideo.livingroom",
+      "url": "https://www.primevideo.com",
+      "family": true
+    },
+    "disney": {
+      "name": "Disney+",
+      "package": "com.disney.disneyplus",
+      "url": "https://www.disneyplus.com",
+      "family": true
+    },
+    "appletv": {
+      "name": "Apple TV",
+      "package": "com.apple.atve.androidtv.appletv",
+      "url": "https://tv.apple.com",
+      "family": true
+    },
+    "starzplay": {
+      "name": "STARZPLAY",
+      "package": "com.parsifal.starz",
+      "url": "https://www.starzplay.com",
+      "family": true
+    },
+    "osn": {
+      "name": "OSN+",
+      "package": "com.osn.go",
+      "url": "https://www.osnplus.com",
+      "family": true
+    },
+    "youtubekids": {
+      "name": "YouTube Kids",
+      "package": "com.google.android.youtube.tvkids",
+      "url": "https://www.youtubekids.com",
       "family": true
     }
   },
