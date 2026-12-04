@@ -1,5 +1,6 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>البيت سمارت · باقي الواجهات</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 <style>
 *{box-sizing:border-box;margin:0}html,body{background:#000;height:100%;overflow:hidden}
 #tv{width:1920px;height:1080px;position:absolute;top:0;right:0;transform-origin:top right;overflow:hidden;color:#fff;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#000}
@@ -173,7 +174,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 /* ===== مود البيت v2 ===== */
 .md{position:absolute;inset:0;background:radial-gradient(50% 60% at 75% 30%,rgba(255,140,60,.22),transparent 70%),radial-gradient(40% 50% at 15% 90%,rgba(99,102,241,.15),transparent 70%),#0b0907}
 .hero3{position:absolute;right:150px;top:130px;width:980px;height:520px;border-radius:34px;overflow:hidden;background:linear-gradient(135deg,#ff9a4d,#c2410c 55%,#431407)}
-.hero3::before{content:"🌙";position:absolute;left:60px;top:40px;font-size:260px;opacity:.25;filter:blur(1px)}
+.hero3::before{content:"\F494";font-family:bootstrap-icons;position:absolute;left:70px;top:50px;font-size:280px;opacity:.22}
 .hero3 .in{position:absolute;right:50px;bottom:46px;left:50px}
 .hero3 h2{font-size:90px;font-weight:700;line-height:1}
 .hero3 p{font-size:24px;color:#ffedd5;margin-top:12px}
@@ -189,6 +190,24 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 .ring3{width:220px;height:220px;margin:10px auto 18px;border-radius:50%;background:conic-gradient(#ff8a3d 0 58%,rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center}
 .ring3 b{width:184px;height:184px;border-radius:50%;background:#0b0907;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .ring3 .dot{font-size:52px}
+
+
+/* ===== كرة سمارت الجديدة (سائلة مثل Siri) ===== */
+.siri{position:relative;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,#1a1030 0,#07040f 70%);box-shadow:0 0 0 1px rgba(255,255,255,.12),0 0 80px rgba(124,58,237,.55),0 0 160px rgba(34,211,238,.18),inset 0 0 40px rgba(0,0,0,.6)}
+.siri span{position:absolute;width:75%;height:75%;border-radius:45% 55% 60% 40%/50% 40% 60% 50%;mix-blend-mode:screen;filter:blur(18px);opacity:.95}
+.siri span:nth-child(1){background:#8b5cf6;left:-5%;top:5%;animation:blob1 7s ease-in-out infinite}
+.siri span:nth-child(2){background:#06b6d4;right:-10%;top:15%;animation:blob2 6s ease-in-out infinite}
+.siri span:nth-child(3){background:#ec4899;left:15%;bottom:-15%;animation:blob3 8s ease-in-out infinite}
+.siri span:nth-child(4){background:#f59e0b;width:40%;height:40%;right:20%;bottom:10%;opacity:.7;animation:blob2 5s ease-in-out infinite reverse}
+.siri::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.85) 0,rgba(255,255,255,.15) 18%,transparent 34%);z-index:3}
+.siri::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 -20px 50px rgba(0,0,0,.5),inset 0 10px 30px rgba(255,255,255,.15);z-index:4}
+.siri i.bi{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;color:rgba(255,255,255,.95);text-shadow:0 0 20px rgba(255,255,255,.8)}
+@keyframes blob1{0%,100%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(20%,15%) rotate(120deg) scale(1.15)}}
+@keyframes blob2{0%,100%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(-25%,20%) rotate(-140deg) scale(.9)}}
+@keyframes blob3{0%,100%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(10%,-25%) rotate(90deg) scale(1.2)}}
+.halo{position:absolute;inset:-14%;border-radius:50%;border:1px solid rgba(196,181,253,.25)}
+.halo.b{inset:-28%;border-color:rgba(34,211,238,.12);border-style:dashed;animation:jspin 30s linear infinite}
+.bi-ico{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.08);font-size:22px;color:#c4b5fd}
 
 #pick{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;font-family:system-ui}
 #pick button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;background:#fff;cursor:pointer}#pick button.on{background:#8b5cf6;color:#fff}
@@ -277,19 +296,19 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   <div class="sm2"></div>
   <div class="top" style="z-index:3"><div class="b">سمارت <span>· مساعد البيت</span></div><div class="sp"></div>9:45 م · ⛅ 21°</div>
   <div class="side2">
-    <div class="orb3"><i></i><i></i><b></b></div>
-    <div class="st2"><i></i>سمارت جاهز · يسمعكم</div>
+    <div style="margin-top:30px"><div style="position:relative;width:280px;height:280px"><div class="halo"></div><div class="halo b"></div><div class="siri" style="width:100%;height:100%"><span></span><span></span><span></span><span></span><i class="bi bi-stars" style="font-size:70px"></i></div></div></div>
+    <div class="st2" style="margin-top:30px"><i></i>سمارت جاهز · يسمعكم</div>
     <div class="fam">
       <div class="k">العائلة اليوم</div>
       <div class="fm"><em>🦄</em>سارة<span>⭐ ٥ نجوم · خلصت الواجب</span></div>
       <div class="fm"><em>🦁</em>فهد<span>📚 مذاكرة ٤:٠٠</span></div>
       <div class="fm"><em>🐻</em>أبو فهد<span>⚽ الهلال ٩:٠٠</span></div>
     </div>
-    <div class="fam"><div class="k">اقتراحات سمارت</div><div class="fm">🌙 أذكار المساء جاهزة</div><div class="fm">🌪️ غبار بكرة الصبح، سكّروا الشبابيك</div></div>
+    <div class="fam"><div class="k">اقتراحات سمارت</div><div class="fm"><span class="bi-ico"><i class="bi bi-moon-stars"></i></span>أذكار المساء جاهزة</div><div class="fm"><span class="bi-ico" style="color:#fbbf24"><i class="bi bi-wind"></i></span>غبار بكرة الصبح، سكّروا الشبابيك</div></div>
   </div>
   <div class="chat">
     <div class="bub me">ابي شي نشوفه أنا والعيال الليلة، يكون مضحك ومناسب</div>
-    <div class="steps"><span>✓ عرفت إن الوقت مساء</span><span>✓ دوّرت في الأفلام والأطفال</span><span>✓ اخترت المناسب للعائلة</span></div>
+    <div class="steps"><span><i class="bi bi-check2-circle"></i> عرفت إن الوقت مساء</span><span><i class="bi bi-search"></i> دوّرت في الأفلام والأطفال</span><span><i class="bi bi-stars"></i> اخترت المناسب للعائلة</span></div>
     <div class="bub bai">أبشر! هذي ٣ اختيارات مضحكة ومناسبة للكل، ومدتها أقل من ساعتين عشان تلحقون النوم 😄</div>
     <div class="picks">
       <div class="pk on"><div class="im" style="background-image:url(https://picsum.photos/id/1025/500/280)"></div><b>مغامرات الحيوانات</b><span>كرتون · ١:٣٠ س</span></div>
@@ -298,19 +317,19 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
     </div>
     <div class="bub bai" style="font-size:20px;color:#e9d5ff">قل «شغّل الأول» أو اختر بالريموت 👆</div>
   </div>
-  <div class="ask2">اسأل سمارت أي شي… <div class="m">🎤</div></div>
+  <div class="ask2">اسأل سمارت أي شي… <div class="m"><i class="bi bi-mic-fill"></i></div></div>
 </section>
 <section class="v" id="aivoice">
   <div class="vc"></div>
   <div class="lang"><span class="on">عربي</span><span>English</span></div>
   <div class="tmr">● 00:04</div>
-  <div class="big-orb"><i></i><i></i><i></i><b></b></div>
+  <div class="big-orb"><i></i><i></i><i></i><div style="position:absolute;inset:60px"><div style="position:relative;width:100%;height:100%"><div class="halo"></div><div class="halo b"></div><div class="siri" style="width:100%;height:100%"><span></span><span></span><span></span><span></span><i class="bi bi-soundwave" style="font-size:75px"></i></div></div></div></div>
   <div class="sub">
     <div class="h">سمارت يسمعك…</div>
     <div class="q">«كم باقي على صلاة <em>العشاء؟</em>»</div>
-    <div class="r">🕌 باقي ساعة و٥٥ دقيقة على العشاء، الساعة ١١:٤٠</div>
+    <div class="r"><i class="bi bi-moon-stars-fill" style="color:#fbbf24"></i> باقي ساعة و٥٥ دقيقة على العشاء، الساعة ١١:٤٠</div>
   </div>
-  <div class="ctl2"><span>⌨️</span><span class="mic4">🎤</span><span>✕</span></div>
+  <div class="ctl2"><span><i class="bi bi-keyboard"></i></span><span class="mic4"><i class="bi bi-mic-fill"></i></span><span><i class="bi bi-x-lg"></i></span></div>
 </section>
 <section class="v" id="modes">
   <div class="md"></div>
@@ -319,14 +338,14 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
     <div class="k" style="color:#ffedd5">المود الحالي · تلقائي</div>
     <h2>مساء العائلة</h2>
     <p>يشتغل لحاله بعد المغرب، وينتهي وقت النوم ١١:٠٠</p>
-    <div class="chips3"><span>🔒 الألعاب مقفلة</span><span>🔉 صوت هادي</span><span>🕌 يوقف وقت الأذان</span><span>🧸 محتوى عائلي</span></div>
+    <div class="chips3"><span><i class="bi bi-lock-fill"></i> الألعاب مقفلة</span><span><i class="bi bi-volume-down-fill"></i> صوت هادي</span><span><i class="bi bi-pause-circle-fill"></i> يوقف وقت الأذان</span><span><i class="bi bi-people-fill"></i> محتوى عائلي</span></div>
   </div></div>
   <div class="mgrid">
-    <div class="mc" style="background:linear-gradient(135deg,rgba(255,154,77,.45),rgba(194,65,12,.3));border-color:rgba(255,190,130,.5)"><em>🌙</em>مساء العائلة<span>شغّال الحين</span></div>
-    <div class="mc"><em>📚</em>وقت المذاكرة<span>٤:٠٠ – ٦:٠٠</span></div>
-    <div class="mc"><em>☕</em>جاكم ضيوف<span>بضغطة</span></div>
-    <div class="mc"><em>😴</em>وقت النوم<span>١١:٠٠ م</span></div>
-    <div class="mc"><em>🕌</em>يوم الجمعة<span>الكهف بعد الفجر</span></div>
+    <div class="mc" style="background:linear-gradient(135deg,rgba(255,154,77,.45),rgba(194,65,12,.3));border-color:rgba(255,190,130,.5)"><em><i class="bi bi-moon-stars-fill"></i></em>مساء العائلة<span>شغّال الحين</span></div>
+    <div class="mc"><em><i class="bi bi-book-half" style="color:#a78bfa"></i></em>وقت المذاكرة<span>٤:٠٠ – ٦:٠٠</span></div>
+    <div class="mc"><em><i class="bi bi-cup-hot-fill" style="color:#fbbf24"></i></em>جاكم ضيوف<span>بضغطة</span></div>
+    <div class="mc"><em><i class="bi bi-moon-fill" style="color:#818cf8"></i></em>وقت النوم<span>١١:٠٠ م</span></div>
+    <div class="mc"><em><i class="bi bi-brightness-alt-high-fill" style="color:#34d399"></i></em>يوم الجمعة<span>الكهف بعد الفجر</span></div>
   </div>
   <div class="tl">
     <div style="background:#38bdf8"><small>🌅 صباح</small></div><div style="background:#a3a3a3;opacity:.4"><small>مدرسة</small></div><div style="background:#a78bfa"><small>📚 مذاكرة</small></div><div style="background:#fb923c"><small>🌙 مساء العائلة</small><span class="now" style="right:60%"></span></div><div style="background:#6366f1"><small>😴 نوم</small></div>
@@ -334,7 +353,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   <aside class="ctrl">
     <div class="k">وقت الشاشة اليوم</div>
     <div class="ring3"><b><span class="dot">02:14</span><span style="font-size:16px;color:#a8a29e">من ٤ ساعات</span></b></div>
-    <div class="tg">🔒 قفل الألعاب والمتصفح<span class="sw on"></span></div>
+    <div class="tg"><span><i class="bi bi-lock-fill"></i> قفل الألعاب والمتصفح</span><span class="sw on"></span></div>
     <div class="tg">🔉 الصوت الهادي<span class="sw on"></span></div>
     <div class="tg">🕌 إيقاف وقت الأذان<span class="sw on"></span></div>
     <div class="tg">🧸 محتوى الأطفال بس<span class="sw"></span></div>
