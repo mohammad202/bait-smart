@@ -649,6 +649,7 @@ function setShelf(i){
 setInterval(()=>{ if (route==='home' && !playerOn() && !overlayOn() && Date.now()-lastKey > 7000 && document.getElementById('sbg')) setShelf(shelfIdx+1); }, 9000);
 
 const APP_LOOK = {
+  browsehere:{bg:'linear-gradient(135deg,#ff4d4f,#ff9a3c)', fg:'#fff', label:'BrowseHere'},
   chrome:{bg:'linear-gradient(135deg,#fff,#e8eaed)', fg:'#1a73e8', label:'Chrome'},
   netflix:{bg:'#000', fg:'#E50914', label:'NETFLIX'}, shahid:{bg:'linear-gradient(135deg,#0BD3A8,#1A73E8)', fg:'#fff', label:'شاهد'},
   youtube:{bg:'#FF0000', fg:'#fff', label:'YouTube'}, prime:{bg:'#00A8E1', fg:'#fff', label:'prime video'},
@@ -839,7 +840,7 @@ const TVBRO = 'com.phlox.tvwebbrowser';
 function openWeb(url){
   const SH = window.SmartHome;
   if (SH && typeof SH.hasApp==='function'){
-    if (SH.hasApp('com.android.chrome')) return SH.openInApp(url, 'com.android.chrome');   // كروم أول إذا مثبّت
+    for (const pkg of ['com.tcl.browser','com.android.chrome']) if (SH.hasApp(pkg)) return SH.openInApp(url, pkg);   // BrowseHere (TCL) ثم كروم
     if (SH.hasApp(TVBRO)) return SH.openInApp(url, TVBRO);
     toast('ثبّت متصفح TV Bro من المتجر عشان التصفح يصير أسهل بالريموت');
     if (SH.openInApp('market://details?id='+TVBRO, 'com.android.vending')) return;

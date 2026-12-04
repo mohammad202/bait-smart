@@ -293,6 +293,12 @@
       "package": "com.android.chrome",
       "url": "https://www.google.com",
       "family": false
+    },
+    "browsehere": {
+      "name": "BrowseHere",
+      "package": "com.tcl.browser",
+      "url": "https://www.google.com",
+      "family": false
     }
   },
   "sites": [
