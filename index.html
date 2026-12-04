@@ -912,7 +912,7 @@ const dayName = t => new Date(t+'T12:00:00').toLocaleDateString('ar-SA',{weekday
 /* ---- المباريات ---- */
 let matches = store.get('matches', null);
 async function loadMatches(){
-  try{ const r = await fetch(API+'/api/matches'); if (!r.ok) throw 0; matches = await r.json(); store.set('matches', matches); }catch(e){}
+  try{ const r = await fetch(API+'/api/matches?v=2'); if (!r.ok) throw 0; matches = await r.json(); store.set('matches', matches); }catch(e){}
 }
 const matchTime = m => { const d = new Date(m.ts && !/[zZ+]/.test(m.ts.slice(10)) ? m.ts+'Z' : m.ts); return isNaN(d) ? null : d; };
 function matchCards(){
