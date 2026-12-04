@@ -287,6 +287,12 @@
       "package": "com.google.android.youtube.tvkids",
       "url": "https://www.youtubekids.com",
       "family": true
+    },
+    "chrome": {
+      "name": "Google Chrome",
+      "package": "com.android.chrome",
+      "url": "https://www.google.com",
+      "family": false
     }
   },
   "sites": [
