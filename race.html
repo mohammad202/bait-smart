@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>سباق العائلة · البيت سمارت</title>
+<style>
+:root{--ink:#fff;--mute:rgba(255,255,255,.62);--glass:rgba(255,255,255,.14);--line:rgba(255,255,255,.22);--car:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;color:var(--ink);font-family:-apple-system,'SF Pro Display',system-ui,sans-serif;background:#111;overflow:hidden;overscroll-behavior:none}
+body::before{content:"";position:fixed;inset:-20%;z-index:0;background:radial-gradient(40% 35% at 20% 15%,#f97316 0,transparent 70%),radial-gradient(45% 40% at 85% 30%,#ef4444 0,transparent 70%),radial-gradient(50% 45% at 40% 90%,#3b82f6 0,transparent 70%);filter:blur(40px)}
+main{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:18px 16px;height:100%;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:28px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:28px}
+.card{padding:18px;display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;color:var(--mute);padding-inline:6px}
+input{width:100%;font:inherit;font-size:22px;font-weight:600;color:#fff;background:rgba(0,0,0,.25);border:0;border-radius:18px;padding:14px;text-align:center;outline:none;-webkit-user-select:text;user-select:text}
+button{font:inherit;border:0;border-radius:22px;padding:16px;font-size:19px;font-weight:700;color:#111;background:#fff;min-height:56px}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.avs button{background:rgba(255,255,255,.14);font-size:28px;padding:0;min-height:50px;aspect-ratio:1;border-radius:50%}
+.avs button.on{background:#fff;box-shadow:0 0 0 3px #FFD60A}
+.hidden{display:none!important}
+.muted{color:var(--mute)}
+#pad{flex:1;display:grid;grid-template-rows:auto 1fr;gap:14px}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr;gap:14px}
+.ctl button{height:100%;min-height:260px;border-radius:36px;font-size:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .08s}
+.ctl button span{font-size:64px}
+#jump{background:rgba(255,255,255,.18);color:#fff;border:1px solid var(--line)}
+#gas{background:var(--car);color:#fff}
+.ctl button.down{transform:scale(.94);filter:brightness(1.2)}
+#status{text-align:center;font-size:26px;font-weight:700;padding:14px}
+</style>
+</head>
+<body>
+<main>
+  <div style="display:flex;align-items:center;justify-content:space-between"><h1>🏎️ سباق العائلة</h1><span class="muted" style="font-size:14px">البيت سمارت</span></div>
+
+  <section id="sJoin" class="card glass">
+    <label for="code">رقم السباق (من التلفزيون)</label>
+    <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+    <label for="name">اسمك</label>
+    <input id="name" maxlength="14" autocomplete="off" placeholder="مثلاً: فهد">
+    <label>اختر شخصيتك</label>
+    <div class="avs" id="avs"></div>
+    <button onclick="join()">دخول ▶</button>
+    <div id="jmsg" class="muted" style="text-align:center"></div>
+  </section>
+
+  <section id="pad" class="hidden">
+    <div id="status" class="glass">انتظر لين يبدأ السباق على التلفزيون 📺</div>
+    <div class="ctl">
+      <button id="jump"><span>🦘</span>قفز</button>
+      <button id="gas"><span>⛽</span>بنزين<small style="font-size:15px;font-weight:500;opacity:.8">اضغط مطوّل</small></button>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+const AVS=['🦁','🐯','🐼','🦊','🐸','🐵','🦄','🐧','🐻','🐨','🐰','🦉'];
+const $=id=>document.getElementById(id);
+let avatar = localStorage.getItem('bs_av') || AVS[0];
+let pid = localStorage.getItem('bs_pid') || (crypto.randomUUID ? crypto.randomUUID() : 'p'+Date.now()+Math.random().toString(36).slice(2)); localStorage.setItem('bs_pid', pid);
+let peer=null, conn=null;
+$('code').value=(location.hash||'').replace(/\D/g,'').slice(0,6);
+$('name').value=localStorage.getItem('bs_name')||'';
+function drawAvs(){ $('avs').innerHTML = AVS.map((a,i)=>`<button class="${a===avatar?'on':''}" data-av="${i}">${a}</button>`).join(''); }
+$('avs').addEventListener('click', e=>{ const b=e.target.closest('[data-av]'); if(b){ avatar=AVS[+b.dataset.av]; drawAvs(); } });
+drawAvs();
+const status = t => $('status').textContent = t;
+const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+function loadPeer(){ return new Promise((res,rej)=>{ if (window.Peer) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+async function join(){
+  const code=$('code').value.replace(/\D/g,''), name=$('name').value.trim();
+  if (code.length!==6) return $('jmsg').textContent='اكتب الرقم اللي على التلفزيون (٦ أرقام)';
+  if (!name) return $('jmsg').textContent='اكتب اسمك';
+  localStorage.setItem('bs_name',name); localStorage.setItem('bs_av',avatar);
+  $('jmsg').textContent='جاري الاتصال…';
+  try{ await loadPeer(); }catch(e){ return $('jmsg').textContent='تأكد من الإنترنت'; }
+  if (peer) try{ peer.destroy(); }catch(e){}
+  peer = new Peer({debug:0});
+  peer.on('error', e=>{ $('jmsg').textContent = e.type==='peer-unavailable' ? 'الرقم غلط أو السباق مقفل' : 'مشكلة في الاتصال، حاول مرة ثانية'; $('sJoin').classList.remove('hidden'); $('pad').classList.add('hidden'); });
+  peer.on('open', ()=>{
+    conn = peer.connect('bsrace-'+code, {reliable:true});
+    conn.on('open', ()=>conn.send({t:'join', name, avatar, pid}));
+    conn.on('data', onMsg);
+    conn.on('close', ()=>status('📴 انقطع الاتصال — اضغط هنا للرجوع'));
+  });
+}
+$('status').addEventListener('click', ()=>{ if (!conn || !conn.open) join(); });
+function onMsg(m){
+  if (m.t==='joined'){ document.documentElement.style.setProperty('--car', m.color); $('sJoin').classList.add('hidden'); $('pad').classList.remove('hidden'); status(m.phase==='race'?'🏁 السباق شغّال!':'أنت جاهز ✅ انتظر البداية'); }
+  else if (m.t==='full'){ $('jmsg').textContent='السباق مليان (٦ متسابقين)'; }
+  else if (m.t==='count'){ status('استعد… 3 2 1'); }
+  else if (m.t==='go'){ status('🏁 انطلق!'); buzz(200); }
+  else if (m.t==='crash'){ status('💥 صدمت! اقفز فوق الأقماع'); buzz([80,40,80]); }
+  else if (m.t==='finish'){ status(`🏁 وصلت! المركز ${m.rank} · ${m.time} ثانية`); buzz(300); }
+  else if (m.t==='end'){ status(m.rank===1?'🏆 أنت البطل!':`انتهى السباق · مركزك ${m.rank} من ${m.of}`); }
+  else if (m.t==='lobby'){ status('سباق جديد! انتظر البداية'); }
+  else if (m.t==='closed'){ status('👋 انتهى السباق، شكراً'); }
+}
+const send = o => { try{ conn && conn.open && conn.send(o); }catch(e){} };
+function hold(el, on, off){
+  const d = e=>{ e.preventDefault(); el.classList.add('down'); on(); }, u = e=>{ e.preventDefault(); el.classList.remove('down'); off && off(); };
+  el.addEventListener('touchstart', d, {passive:false}); el.addEventListener('touchend', u); el.addEventListener('touchcancel', u);
+  el.addEventListener('mousedown', d); el.addEventListener('mouseup', u); el.addEventListener('mouseleave', u);
+}
+hold($('gas'), ()=>send({t:'gas', on:true}), ()=>send({t:'gas', on:false}));
+hold($('jump'), ()=>{ send({t:'jump'}); buzz(20); });
+document.addEventListener('contextmenu', e=>e.preventDefault());
+</script>
+</body>
+</html>

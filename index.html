@@ -297,6 +297,10 @@ h1{font-weight:700;letter-spacing:-.5px}
 .gcat{background:rgba(255,255,255,.08)!important;opacity:1}.gcat.on{background:#fff!important;color:#000;box-shadow:none}
 .gopt{border-radius:28px}
 #toast{border-radius:999px!important;background:rgba(40,40,46,.95)!important}
+.kbd{display:grid;grid-template-columns:repeat(15,1fr);gap:10px}
+.kbd button{height:64px;border-radius:16px;background:rgba(255,255,255,.08);font-size:30px;font-weight:600}
+.kbd button.wide{grid-column:span 3;font-size:24px}
+.caret{color:var(--mute);font-weight:300;margin-inline-start:4px}
 </style>
 </head>
 <body>
@@ -324,6 +328,7 @@ h1{font-weight:700;letter-spacing:-.5px}
 <div id="toast"></div>
 
 <script src="game.js"></script>
+<script src="race.js"></script>
 <script>
 'use strict';
 const API = /netlify\.app$/.test(location.hostname) || location.hostname==='localhost' ? '' : 'https://smart-home-tv.netlify.app';
@@ -667,6 +672,10 @@ function openSite(s){
   if (!s.family && !isAdmin()) return toast('هذا الموقع يحتاج موافقة المدير');
   location.href = s.url;
 }
+let qBuf = '', qLang = 'ar';
+const KB_AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىءأإآؤئ0123456789', KB_EN = 'abcdefghijklmnopqrstuvwxyz0123456789';
+function qType(c){ if (qBuf.length < 60){ qBuf += c; const el = document.getElementById('q'); if (el) el.innerHTML = esc(qBuf) + '<span class="caret">|</span>'; } }
+function qDel(){ qBuf = qBuf.slice(0,-1); const el = document.getElementById('q'); if (el) el.innerHTML = (qBuf?esc(qBuf):'<span class="muted">اكتب بالأزرار تحت…</span>') + '<span class="caret">|</span>'; }
 function doSearch(q){
   q = (q||'').trim(); if (!q) return;
   location.href = 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
@@ -734,7 +743,7 @@ function viewHome(){
     <div class="prow">${pbox}</div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
 
-  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
     + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
 
   let rails = '';
@@ -796,16 +805,19 @@ function viewBrowse(){
   return header('الإنترنت','البحث والتصفح', true) + `
   <section style="display:flex;flex-direction:column;gap:14px">
     <div class="row" style="gap:18px">
-      <label for="q" class="row" style="flex:1;height:104px;border-radius:28px;background:var(--card);padding:0 30px;gap:18px">
+      <div class="row" style="flex:1;height:96px;border-radius:28px;background:var(--card);padding:0 30px;gap:18px">
         ${svg(I.search,40,'#A3ADC4',2)}
-        <input id="q" class="search" data-nav type="search" placeholder="اكتب اللي تبي تدور عليه…" onkeydown="if(event.key==='Enter'){doSearch(this.value)}">
-      </label>
-      <button class="btn primary" data-nav style="height:104px;border-radius:28px;padding:0 44px;font-size:28px" onclick="doSearch(document.getElementById('q').value)">بحث</button>
+        <div id="q" style="flex:1;font-size:34px;font-weight:600;white-space:nowrap;overflow:hidden">${qBuf?esc(qBuf):'<span class="muted">اكتب بالأزرار تحت…</span>'}<span class="caret">|</span></div>
+      </div>
+      <button class="btn primary" data-nav style="height:96px;border-radius:28px;padding:0 44px;font-size:28px" onclick="doSearch(qBuf)">بحث</button>
     </div>
+    <div class="kbd">${(qLang==='ar'?KB_AR:KB_EN).split('').map(c=>`<button data-nav onclick="qType(${jsq(c)})">${esc(c)}</button>`).join('')}
+      <button data-nav class="wide" onclick="qType(' ')">مسافة</button><button data-nav class="wide" onclick="qDel()">⌫ مسح</button>
+      <button data-nav class="wide" onclick="qLang=qLang==='ar'?'en':'ar';render(true)">${qLang==='ar'?'ABC':'عربي'}</button><button data-nav class="wide" onclick="qBuf='';render(true)">مسح الكل</button></div>
     <div class="row" style="gap:14px;font-size:22px">
       <span class="chip ok" style="padding:6px 16px;border-radius:12px">البحث الآمن مفعّل</span>
       <span class="chip" style="padding:6px 16px;border-radius:12px;${admin?'color:#FFC978':'color:var(--bad)'}">${admin?'تصفح المدير':'المواقع المعتمدة فقط'}</span>
-      <span class="muted">تقدر تضغط زر الميكروفون في الريموت وتتكلم بدل الكتابة</span>
+      <span class="muted">اختر الحروف بالأسهم واضغط OK</span>
     </div>
   </section>
   <section style="display:flex;flex-direction:column;gap:16px;flex:1;min-height:0">
@@ -981,7 +993,7 @@ function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d || !
 function render(keepFocus){
   if (playerOn()) return;
   const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
-  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome)}[route] || viewHome;
+  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome)}[route] || viewHome;
   const html = v(); if (!html) return;
   document.getElementById('app').innerHTML = html;
   const list = navList();
