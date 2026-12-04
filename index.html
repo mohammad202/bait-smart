@@ -332,6 +332,7 @@ h1{font-weight:700;letter-spacing:-.5px}
 <script src="race.js"></script>
 <script>
 'use strict';
+const DREAM = /^#\/saver/.test(location.hash);
 const API = /netlify\.app$/.test(location.hostname) || location.hostname==='localhost' ? '' : 'https://smart-home-tv.netlify.app';
 /* جلب البيانات: داخل تطبيق التلفزيون نجيبها عن طريقه مباشرة، وفي غيره عن طريق المتصفح */
 async function apiGet(path){
@@ -567,7 +568,7 @@ function prayerStrip(){
 }
 
 /* ============ تشغيل الصباح التلقائي ============ */
-function checkMorning(){
+function checkMorning(){ if (DREAM) return;
   if (!prayer || !morningOn()) return;
   const start = new Date(toDate(prayer.times.Fajr).getTime() + morningOffset()*60000);
   const end = new Date(start.getTime() + (CFG.morning?.windowMinutes||90)*60000);
@@ -934,6 +935,7 @@ function viewSettings(){
       <div class="setrow"><span>مذاكرة تلقائية بعد العصر</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="studyMinsStep(-15)">−</button><b style="min-width:110px;text-align:center">${settings().studyMins||60} د</b><button class="btn" data-nav onclick="studyMinsStep(15)">+</button><button class="btn ${settings().studyAuto?'primary':''}" data-nav onclick="toggleSet('studyAuto',false)">${settings().studyAuto?'شغّال':'مطفي'}</button></span></div>
       <div class="setrow"><span>مؤقت المذاكرة الحين</span><span class="row" style="gap:12px">${[30,45,60].map(m=>`<button class="btn" data-nav onclick="startStudy(${m})">${m} د</button>`).join('')}${studyUntil()>Date.now()?`<button class="btn danger" data-nav onclick="stopStudy()">إيقاف</button>`:''}</span></div>
       <div class="setrow"><span>شاشة الراحة · الوضع الليلي</span><span class="row" style="gap:12px"><button class="btn ${settings().saver!==false?'primary':''}" data-nav onclick="toggleSet('saver',true)">الراحة ${settings().saver!==false?'✓':'✗'}</button><button class="btn ${settings().nightMode!==false?'primary':''}" data-nav onclick="toggleSet('nightMode',true)">الليلي ${settings().nightMode!==false?'✓':'✗'}</button><button class="btn" data-nav onclick="showSaver()">تجربة</button></span></div>
+      <div class="setrow"><span>شاشة التوقف للتلفزيون كله (حتى داخل نتفليكس)</span><button class="btn" data-nav onclick="(window.SmartHome&&SmartHome.dreamSettings)?SmartHome.dreamSettings():toast('حدّث التطبيق من is.gd/baitapp')">اختر «البيت سمارت»</button></div>
       <div class="setrow"><span>حجم الشاشة (إذا الأطراف مقصوصة صغّرها)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="setZoom(-0.02)">− أصغر</button><b style="font-size:24px;min-width:70px;text-align:center">${Math.round(Number(store.get('zoom',0.94))*100)}%</b><button class="btn" data-nav onclick="setZoom(0.02)">+ أكبر</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
       <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
@@ -1149,7 +1151,7 @@ function fit(){
 }
 /* تحديث تلقائي: إذا تغيّر التطبيق على الرابط، يعيد التحميل لحاله وقت ما أحد يستخدمه */
 let myVersion = null;
-async function checkUpdate(){
+async function checkUpdate(){ if (DREAM) return;
   try{
     const t = await (await fetch('index.html?ts='+Date.now(), {cache:'no-store'})).text();
     if (myVersion===null){ myVersion = t.length+':'+t.slice(-200); return; }
@@ -1419,7 +1421,7 @@ function showSaver(){
     const du = document.getElementById('saverDua'); if (du){ du.style.opacity = 0; setTimeout(()=>{ du.innerHTML = duaHTML(DUAS[Math.floor(Math.random()*DUAS.length)]); du.style.opacity = 1; }, 800); }
     saverIdx = (saverIdx+1) % photos.length; im.style.opacity = 0; setTimeout(()=>{ im.src = photos[saverIdx]; im.classList.remove('kb'); void im.offsetWidth; im.classList.add('kb'); im.style.opacity = 1; }, 800); }, 20000);
 }
-function hideSaver(){ if (document.querySelector('#overlay .saver')){ clearInterval(saverTimer); closeOverlay(); return true; } return false; }
+function hideSaver(){ if (DREAM) return false; if (document.querySelector('#overlay .saver')){ clearInterval(saverTimer); closeOverlay(); return true; } return false; }
 
 /* ---- الوضع الليلي ---- */
 function applyPeriod(){
@@ -1505,6 +1507,7 @@ async function fkKey(k){
 /* ---- الفحص الدوري ---- */
 let lastActivity = Date.now();
 function tick(){
+  if (DREAM){ if (!document.querySelector('#overlay .saver')) showSaver(); return; } // وضع شاشة التوقف: بس الساعة والأدعية، بدون أذان صوتي ولا تشغيل
   checkAdhan(); checkStudyAuto(); checkMatchReminder(); applyNight();
   if (bedtimeActive()) showBedtime();
   else if (document.querySelector('#overlay .bed')) closeOverlay();
