@@ -13,6 +13,7 @@ function say(text) {
 
 /* فقاعة الرد على الشاشة مثل أفلام الخيال العلمي */
 function assistBubble(heard, reply) {
+  if (typeof route !== 'undefined' && route === 'smart') return;   // في شاشة سمارت الرد يطلع في المحادثة
   let b = document.getElementById('assist');
   if (!b) { b = document.createElement('div'); b.id = 'assist'; document.body.appendChild(b); }
   b.innerHTML = `<div class="aorb"><i></i><i></i><i></i></div><div class="atext">${heard ? `<div class="aheard">«${esc(heard)}»</div>` : ''}<div class="areply">${esc(reply)}</div></div>`;
