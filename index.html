@@ -679,14 +679,15 @@ function appIcon(pkg){
   if (APP_ICONS[pkg] === undefined){ try{ APP_ICONS[pkg] = SmartHome.appIcon(pkg) || ''; }catch(e){ APP_ICONS[pkg] = ''; } }
   return APP_ICONS[pkg];
 }
+const ADMIN_PKGS = /browser|chrome|settings|playstore|vending|installer|filemanager|files|downloader/i; // المتصفحات والإعدادات والتنزيل للمدير بس
 function openPkg(pkg){
-  if (!isAdmin()) return toast('هذا التطبيق يحتاج موافقة المدير');
+  if (ADMIN_PKGS.test(pkg) && !isAdmin()) return toast('هذا يحتاج موافقة المدير');
   if (window.SmartHome) SmartHome.startApplication(pkg);
 }
 function allAppsRow(){
   const list = deviceApps(); if (!list.length) return '';
   return `<section><div class="rtitle">كل التطبيقات (${list.length})</div><div class="rail apps">${list.map(a=>{
-    const ic = appIcon(a.pkg), banner = ic[0]==='B', src = ic.slice(1), locked = !isAdmin();
+    const ic = appIcon(a.pkg), banner = ic[0]==='B', src = ic.slice(1), locked = ADMIN_PKGS.test(a.pkg) && !isAdmin();
     return `<button class="app devapp ${locked?'lock':''}" data-nav onclick="openPkg(${jsq(a.pkg)})">${src?`<img src="${src}" alt="" class="${banner?'bn':'ic'}">`:''}${banner?'':`<span>${esc(a.label)}</span>`}</button>`; }).join('')}</div></section>`;
 }
 function appsRow(){
