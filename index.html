@@ -1,0 +1,1162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>البيت سمارت</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0F1A;--card:#141B2D;--card2:#1C2540;--line:#232C45;--ink:#EEF1F8;--mute:#A3ADC4;--accent:#F5A524;--focus:#4C8DFF;--ok:#7FE0B0;--bad:#FF9C9C}
+*{box-sizing:border-box}
+html{background:#0B0F1A}
+html,body{margin:0;height:100%;color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{z-index:1;width:1920px;height:1080px;padding:44px 80px 36px;display:flex;flex-direction:column;gap:28px;transform-origin:top right}
+[data-nav]{outline:none}
+[data-nav]:focus{box-shadow:0 0 0 5px #fff}
+.row{display:flex;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:22px}
+.logo{width:72px;height:72px;border-radius:22px;background:#172036;display:flex;align-items:center;justify-content:center}
+.kicker{font-size:24px;color:var(--mute)}
+h1{margin:0;font-size:48px;font-weight:700;line-height:1.15}
+h2{margin:0;font-size:30px;font-weight:600}
+.chips{display:flex;align-items:center;gap:16px}
+.chip{padding:12px 22px;border-radius:999px;background:#172036;font-size:23px;color:#D5DBE8;display:flex;align-items:center;gap:10px}
+.chip.ok{background:#13261F;color:var(--ok)}
+.chip.role{font-weight:600}
+.clock{text-align:left;margin-right:8px}
+.clock b{display:block;font-size:52px;font-weight:600;line-height:1}
+.clock span{font-size:20px;color:var(--mute)}
+.grid{display:grid;gap:22px}
+.card{border-radius:26px;background:var(--card);padding:24px 28px;text-align:right;display:flex;flex-direction:column;justify-content:space-between}
+.btn{height:72px;padding:0 32px;border-radius:20px;background:var(--card2);font-size:25px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:12px}
+.btn.primary{background:var(--accent);color:#1A1205}
+.btn.danger{background:#2A1A1A;color:var(--bad)}
+.ico{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.muted{color:var(--mute)}
+.lock{opacity:.45}
+.footer{display:flex;justify-content:center;gap:44px;font-size:21px;color:var(--mute);margin-top:auto}
+.footer b{padding:3px 12px;border-radius:8px;background:var(--card2);color:var(--ink);font-weight:600;margin-left:6px}
+.thumb{flex:1;border-radius:18px;background:#1A2236;display:flex;align-items:center;justify-content:center;color:#6F7A93;font-size:22px;min-height:120px}
+.empty{border:2px dashed #3A4566;background:transparent}
+#player{position:fixed;inset:0;background:#000;display:none;z-index:50}
+#player.on{display:block}
+#yt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pbar{position:absolute;left:0;right:0;bottom:0;padding:28px 80px;background:linear-gradient(transparent,rgba(0,0,0,.85));display:flex;align-items:center;gap:18px;transition:opacity .3s}
+#pbar.hide{opacity:0}
+#ptitle{flex:1;font-size:30px;font-weight:600;text-align:right}
+#pbar{flex-direction:column;align-items:stretch;gap:16px;padding:30px 80px 40px!important;background:linear-gradient(transparent,rgba(0,0,0,.9) 35%)!important}
+.ptop{display:flex;align-items:center;gap:20px}
+.pctl{display:flex;justify-content:center;gap:18px}
+.pctl .btn{flex:0 0 auto;white-space:nowrap;height:76px;padding:0 26px;font-size:26px;min-width:170px}
+.pprog{display:flex;align-items:center;gap:16px;direction:ltr;font-size:20px;color:#D5DBE8}
+.ptrack{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+#pfill{height:100%;width:0;background:var(--accent)}
+#toast{position:fixed;top:40px;left:50%;transform:translateX(-50%);padding:18px 34px;border-radius:18px;background:#1C2540;font-size:26px;display:none;z-index:80}
+.pad{display:grid;grid-template-columns:repeat(3,120px);gap:18px;direction:ltr}
+.pad button{height:96px;border-radius:22px;background:var(--card2);font-size:40px;font-weight:600}
+.dots{display:flex;gap:18px;direction:ltr}
+.dots i{width:28px;height:28px;border-radius:50%;border:3px solid #3A4566}
+.dots i.f{background:var(--accent);border-color:var(--accent)}
+input.search{flex:1;height:100%;background:transparent;border:0;outline:none;font-size:32px}
+.setrow{display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-bottom:1px solid #1E2740;font-size:26px}
+
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column;gap:30px;padding:8px 6px 40px;margin:0 -6px}
+.scroll::-webkit-scrollbar,.rail::-webkit-scrollbar{display:none}
+.rail{display:flex;gap:22px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:10px 8px;margin:0 -8px}
+.rtitle{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:700}
+.rtitle i{width:12px;height:12px;border-radius:50%}
+.vcard{flex:0 0 264px;border-radius:22px;background:var(--card);overflow:hidden;text-align:right;display:flex;flex-direction:column}
+.vcard .im{position:relative;width:100%;height:148px;background:#1A2236}
+.vcard img{width:100%;height:100%;object-fit:cover;display:block}
+.vcard .new{position:absolute;top:10px;right:10px;padding:3px 12px;border-radius:10px;background:var(--accent);color:#1A1205;font-size:17px;font-weight:700}
+.vcard .t{padding:10px 14px 2px;font-size:19px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:62px}
+.vcard .s{padding:0 16px 14px;font-size:17px;color:var(--mute)}
+.ctile{flex:0 0 214px;height:140px;border-radius:26px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;font-size:23px;font-weight:600}
+.ptile{flex:0 0 240px;height:148px;border-radius:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;font-size:30px;font-weight:700}
+.hero{position:relative;border-radius:34px;overflow:hidden;background:#13201A;flex:2}
+.hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(to left, rgba(11,15,26,.96) 0%, rgba(11,15,26,.78) 45%, rgba(11,15,26,.25) 100%)}
+.hero .body{position:relative;height:100%;padding:40px 46px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;max-width:62%}
+.pill{align-self:flex-start;padding:6px 16px;border-radius:12px;font-size:21px;font-weight:600}
+.sched{flex:1;border-radius:34px;background:var(--card);padding:22px 28px;display:flex;flex-direction:column;gap:10px}
+.prow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pbox{border-radius:14px;background:#1A2236;padding:7px 10px;text-align:center}
+.pbox b{display:block;font-size:23px}
+.pbox span{font-size:18px;color:var(--mute)}
+.pbox.next{background:#13261F;outline:2px solid var(--ok)}
+.pbox.next span{color:var(--ok)}
+
+#overlay{position:fixed;inset:0;z-index:60;display:none}
+#overlay.on{display:block}
+.ovl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;padding:80px}
+.ovl.adhan{background:#0F1F18}
+.ovl.bed{background:#070A12}
+.ovl.saver{background:#05070D;align-items:flex-start;justify-content:flex-end;text-align:right}
+.ovl.saver img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s}
+.kb{}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1%,-1%)}}
+.saverShade{position:absolute;inset:0;background:linear-gradient(to top, rgba(5,7,13,.92) 0%, rgba(5,7,13,.35) 55%, rgba(5,7,13,.15) 100%)}
+.saverBody{position:relative;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.alerts{display:flex;flex-direction:column;gap:10px;flex-shrink:0}
+.alert{border-radius:18px;padding:14px 24px;font-size:24px;background:var(--card)}
+.alert.msg{background:#13261F}.alert.dust{background:#2A1A1A}.alert.study{background:#1F1B2E}.alert.fri{background:#1B2A22}
+.ramadan{flex-shrink:0;border-radius:30px;background:#2A2116;padding:28px 36px;display:flex;justify-content:space-between;align-items:center;gap:30px}
+.live .muted{color:rgba(255,255,255,.85)}
+.live{flex:0 0 300px;height:168px;border-radius:26px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:8px;padding:0 28px;text-align:right}
+.live .dot{width:14px;height:14px;border-radius:50%;background:#FF5A5A;box-shadow:0 0 0 6px rgba(255,90,90,.2)}
+.verse{flex:1;border-radius:26px;background:var(--card);padding:18px 28px;display:flex;flex-direction:column;justify-content:center}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;flex-shrink:0}
+.bcard{border-radius:26px;background:var(--card);padding:22px 26px;display:flex;flex-direction:column;gap:10px;min-height:230px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.wk div{display:flex;flex-direction:column;gap:2px;font-size:16px;color:var(--mute)}
+.wk b{font-size:26px}
+.mcard{flex:0 0 360px;border-radius:22px;background:#2A2116;padding:20px 24px;display:flex;flex-direction:column;gap:8px;text-align:right;outline:none}
+.mcard:focus,.bcard:focus,.verse:focus{box-shadow:0 0 0 4px var(--focus);outline:none}
+.mt{display:flex;align-items:center;gap:12px;font-size:24px}
+.mt img{width:40px;height:40px;object-fit:contain}
+.vs{font-size:18px;color:var(--mute)}
+#nightShade{position:fixed;inset:0;z-index:70;pointer-events:none;background:rgba(30,18,0,.22);display:none}
+body.night #nightShade{display:block}
+.ctile.locked{opacity:.4}
+
+:root{--card:rgba(255,255,255,.075);--card2:rgba(255,255,255,.12);--line:rgba(255,255,255,.1)}
+#sky{position:fixed;inset:0;z-index:0}
+#sky i{display:none}
+body.p-morning #sky{background:radial-gradient(60% 70% at 90% 0%,rgba(255,179,71,.45),transparent 70%),radial-gradient(55% 65% at 5% 100%,rgba(255,111,145,.40),transparent 70%),linear-gradient(160deg,#1d2b53 0%,#3b2a5a 55%,#5a3346 100%)}
+
+body.p-day #sky{background:radial-gradient(60% 70% at 90% 0%,rgba(56,189,248,.40),transparent 70%),radial-gradient(55% 65% at 5% 100%,rgba(52,211,153,.35),transparent 70%),linear-gradient(160deg,#0f3b5c 0%,#14506b 50%,#1c3f6e 100%)}
+
+body.p-evening #sky{background:radial-gradient(60% 70% at 90% 0%,rgba(251,113,133,.40),transparent 70%),radial-gradient(55% 65% at 5% 100%,rgba(245,158,11,.35),transparent 70%),linear-gradient(160deg,#2a1b4a 0%,#4a2050 55%,#6b2c3e 100%)}
+
+body.p-night #sky{background:radial-gradient(60% 70% at 90% 0%,rgba(79,70,229,.35),transparent 70%),radial-gradient(55% 65% at 5% 100%,rgba(14,165,233,.25),transparent 70%),linear-gradient(160deg,#0b1026 0%,#121a3a 60%,#0e1430 100%)}
+
+.card,.sched,.bcard,.verse,.vcard,.alert,.chip,.logo{border:1px solid rgba(255,255,255,.08)}
+.ctile{color:#fff}
+.ctile .ico{background:rgba(255,255,255,.22)!important;color:#fff!important}
+
+
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,90,90,.55)}50%{box-shadow:0 0 0 12px rgba(255,90,90,0)}}
+
+.greet{font-size:26px;color:#E8ECF5}
+.alert:empty{display:none}
+#keydbg{position:fixed;top:10px;left:10px;z-index:95;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;display:none;pointer-events:none}
+#mouse{position:fixed;z-index:90;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.92);border:4px solid #4C8DFF;pointer-events:none;display:none;box-sizing:border-box}
+body.mouse #mouse{display:block}
+body.mouse [data-nav]:focus{box-shadow:none}
+.hov{box-shadow:0 0 0 5px #fff!important}
+/* مساحة فاضية تحت عشان علامة Netlify ما تغطي المحتوى */
+.scroll{padding-bottom:130px!important}
+#app{padding-bottom:70px!important}
+#pbar{padding-bottom:110px!important}
+.ovl.saver{padding-bottom:140px}
+.pbox{background:rgba(255,255,255,.09)}
+.pbox.next{background:rgba(127,224,176,.22)}
+.chip{background:rgba(255,255,255,.12)}
+.chip.ok{background:rgba(127,224,176,.2)}
+.logo{background:rgba(255,255,255,.12)}
+.alert{background:rgba(255,255,255,.1)}
+.alert.msg{background:rgba(52,211,153,.22)}.alert.dust{background:rgba(248,113,113,.25)}.alert.study{background:rgba(167,139,250,.25)}.alert.fri{background:rgba(16,185,129,.2)}
+.btn{background:rgba(255,255,255,.14)}
+.btn.primary{background:var(--accent)}
+.ramadan{background:linear-gradient(135deg,rgba(245,158,11,.35),rgba(190,18,60,.3))}
+.vcard .s,.muted{color:rgba(232,236,245,.72)}
+</style>
+</head>
+<body>
+<div id="sky"><i></i><i></i><i></i></div>
+<div id="app"></div>
+<div id="player">
+  <div id="yt"></div>
+  <div id="pbar">
+    <div class="ptop"><button class="btn" data-nav id="pBack">رجوع</button><div id="ptitle"></div></div>
+    <div class="pprog"><span id="pcur">0:00</span><div class="ptrack"><div id="pfill"></div></div><span id="pdur">0:00</span></div>
+    <div class="pctl" dir="ltr">
+      <button class="btn" data-nav id="pPrev" aria-label="السابق">السابق</button>
+      <button class="btn" data-nav id="pRew" aria-label="رجوع ١٠ ثواني">− ١٠ ث</button>
+      <button class="btn primary" data-nav id="pPlay" style="min-width:220px">إيقاف مؤقت</button>
+      <button class="btn" data-nav id="pFwd" aria-label="تقديم ١٠ ثواني">+ ١٠ ث</button>
+      <button class="btn" data-nav id="pNext" aria-label="التالي">التالي</button>
+    </div>
+  </div>
+</div>
+<div id="overlay"></div>
+<div id="nightShade"></div>
+<div id="mouse"></div>
+<div id="keydbg"></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const API = /netlify\.app$/.test(location.hostname) || location.hostname==='localhost' ? '' : 'https://smart-home-tv.netlify.app';
+/* ============ إعدادات افتراضية (تُستخدم إذا ما انقرأ config.json) ============ */
+const FALLBACK = {homeName:'البيت سمارت',adminAutoLockMinutes:10,morning:{enabled:true,offsetMinutes:15,windowMinutes:90,items:[{title:'القرآن الكريم',url:''},{title:'أذكار ودعاء الصباح',url:''}]},categories:[],apps:{},sites:[]};
+const CITIES = [
+  ['الرياض',24.7136,46.6753],['جدة',21.4858,39.1925],['مكة المكرمة',21.3891,39.8579],['المدينة المنورة',24.5247,39.5692],
+  ['الدمام',26.4207,50.0888],['الخبر',26.2172,50.1971],['الأحساء',25.3647,49.5856],['الطائف',21.2703,40.4158],
+  ['أبها',18.2164,42.5053],['خميس مشيط',18.3,42.7333],['تبوك',28.3838,36.555],['بريدة',26.326,43.975],
+  ['حائل',27.5114,41.7208],['جازان',16.8892,42.5511],['نجران',17.5656,44.2289],['الجبيل',27.0046,49.6460]
+];
+const PRAYERS = [['Fajr','الفجر'],['Sunrise','الشروق'],['Dhuhr','الظهر'],['Asr','العصر'],['Maghrib','المغرب'],['Isha','العشاء']];
+const I = {
+  home:'M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6',
+  back:'M9 5l7 7-7 7',
+  shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+  search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  play:'M7 4l13 8-13 8z',
+  moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19 12a7 7 0 0 0-.1-1l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L14.5 3h-5l-.3 2.6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.3 2.4h5l.3-2.6a7 7 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6c.1-.3.1-.7.1-1z',
+  tv:'M3 5h18v12H3zM8 21h8'
+};
+const svg = (d,size=30,stroke='currentColor',w=1.9)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============ التخزين المحلي ============ */
+const store = {
+  get(k,d){try{const v=localStorage.getItem('bs_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('bs_'+k,JSON.stringify(v))}catch(e){}}
+};
+let CFG = FALLBACK;
+let role = 'family';           // family | admin
+let adminUntil = 0;
+let lastKey = Date.now();
+let prayer = null;             // {date, times:{Fajr:'05:00',...}}
+
+const settings = () => Object.assign({cityIndex:0,morningEnabled:null,morningOffset:null}, store.get('settings',{}));
+const saveSettings = s => store.set('settings', s);
+const city = () => CITIES[settings().cityIndex] || CITIES[0];
+const morningOn = () => { const s=settings(); return s.morningEnabled===null ? !!CFG.morning?.enabled : s.morningEnabled; };
+const morningOffset = () => { const s=settings(); return s.morningOffset===null ? (CFG.morning?.offsetMinutes ?? 15) : s.morningOffset; };
+
+/* ============ الرمز السري (PIN) ============ */
+async function hashPin(pin){
+  const salt = 'bs-tv-v1|';
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+pin));
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 5381; for (const c of salt+pin) h = ((h<<5)+h+c.charCodeAt(0))|0; return 'x'+h;
+}
+const hasPin = () => !!store.get('pin', null);
+function setAdmin(on){
+  role = on ? 'admin' : 'family';
+  adminUntil = on ? Date.now() + (CFG.adminAutoLockMinutes||10)*60000 : 0;
+}
+function isAdmin(){ if (role==='admin' && Date.now()>adminUntil){ setAdmin(false); } return role==='admin'; }
+
+/* ============ أوقات الصلاة (أم القرى) ============ */
+const pad2 = n => String(n).padStart(2,'0');
+const todayKey = () => { const d=new Date(); return `${pad2(d.getDate())}-${pad2(d.getMonth()+1)}-${d.getFullYear()}`; };
+async function loadPrayer(force){
+  const c = city(); const key = todayKey()+'|'+c[0];
+  const cached = store.get('prayer', null);
+  if (!force && cached && cached.key===key){ prayer = cached; return; }
+  try{
+    const r = await fetch(`https://api.aladhan.com/v1/timings/${todayKey()}?latitude=${c[1]}&longitude=${c[2]}&method=4`);
+    const j = await r.json();
+    const t = j.data.timings; const times = {};
+    PRAYERS.forEach(([k])=> times[k] = String(t[k]).slice(0,5));
+    prayer = {key, times}; store.set('prayer', prayer);
+  }catch(e){ if (cached) prayer = cached; }
+}
+function toDate(hhmm){ const [h,m]=hhmm.split(':').map(Number); const d=new Date(); d.setHours(h,m,0,0); return d; }
+function nextPrayer(){
+  if (!prayer) return null;
+  const now = new Date();
+  for (const [k,ar] of PRAYERS){ if (k==='Sunrise') continue; const d=toDate(prayer.times[k]); if (d>now) return {ar, time:prayer.times[k], mins:Math.round((d-now)/60000)}; }
+  return {ar:'الفجر', time:prayer.times.Fajr, mins:null};
+}
+const fmt12 = hhmm => { if(!hhmm) return '--'; let [h,m]=hhmm.split(':').map(Number); const s=h<12?'ص':'م'; h=h%12||12; return `${h}:${pad2(m)} ${s}`; };
+
+
+/* ============ الطقس والقنوات (تحديث من النت) ============ */
+let weather = store.get('weather', null);
+let feeds = store.get('feeds', {data:{}, at:0}).data || {};
+const WCODE = c => c===0?'صحو':c<=3?'غائم جزئياً':c<=48?'ضباب':c<=67?'أمطار':c<=77?'برد':c<=82?'زخات مطر':'عواصف رعدية';
+async function loadWeather(){
+  const c = city();
+  try{
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FRiyadh&forecast_days=1`);
+    const j = await r.json();
+    weather = {t:Math.round(j.current.temperature_2m), code:j.current.weather_code, max:Math.round(j.daily.temperature_2m_max[0]), min:Math.round(j.daily.temperature_2m_min[0]), city:c[0], at:Date.now()};
+    store.set('weather', weather);
+  }catch(e){}
+}
+function allChannelIds(){
+  const ids = new Set();
+  (CFG.categories||[]).forEach(c => (c.channels||[]).forEach(i => ids.add(i)));
+  (CFG.news?.channels||[]).forEach(i => ids.add(i));
+  return [...ids];
+}
+async function loadFeeds(){
+  const ids = allChannelIds(); if (!ids.length) return;
+  try{
+    const r = await fetch(API+'/api/feeds?ids=' + ids.join(','));
+    if (!r.ok) throw 0;
+    feeds = await r.json(); store.set('feeds', {data:feeds, at:Date.now()});
+  }catch(e){}
+}
+function videosFor(channels, limit){
+  const list = [];
+  (channels||[]).forEach(id => (feeds[id]?.videos||[]).forEach(v => list.push(Object.assign({ch: feeds[id].title}, v))));
+  list.sort((a,b) => (b.published||'').localeCompare(a.published||''));
+  return list.slice(0, limit||12);
+}
+const isNew = v => v.published && (Date.now() - new Date(v.published).getTime()) < 3*86400000;
+function ago(iso){
+  if (!iso) return ''; const d = (Date.now()-new Date(iso).getTime())/3600000;
+  if (d < 1) return 'قبل دقائق'; if (d < 24) return `قبل ${Math.floor(d)} ساعة`; const days=Math.floor(d/24);
+  return days===1 ? 'أمس' : days===2 ? 'قبل يومين' : days<11 ? `قبل ${days} أيام` : `قبل ${days} يوم`;
+}
+let railQueues = {};
+function vcard(v, key, i){
+  return `<button class="vcard" data-nav onclick="playRail('${key}',${i})">
+    <span class="im"><img src="${esc(v.thumb)}" alt="" loading="lazy" decoding="async">${isNew(v)?'<span class="new">جديد</span>':''}</span>
+    <span class="t">${esc(v.title)}</span><span class="s">${esc(v.ch||'')} · ${ago(v.published)}</span></button>`;
+}
+function rail(key, title, color, videos, extra){
+  if (!videos.length && !extra) return '';
+  railQueues[key] = videos.map(v => ({title:v.title, url:'https://www.youtube.com/watch?v='+v.v}));
+  return `<section><div class="rtitle"><i style="background:${color}"></i>${esc(title)}</div>
+    <div class="rail">${extra||''}${videos.map((v,i)=>vcard(v,key,i)).join('')}</div></section>`;
+}
+function playRail(key, i){ playQueue(railQueues[key]||[], i); }
+
+/* ============ تشغيل الصباح التلقائي ============ */
+function checkMorning(){
+  if (!prayer || !morningOn()) return;
+  const start = new Date(toDate(prayer.times.Fajr).getTime() + morningOffset()*60000);
+  const end = new Date(start.getTime() + (CFG.morning?.windowMinutes||90)*60000);
+  const now = new Date();
+  if (now>=start && now<end && store.get('morningDone','')!==todayKey()){
+    store.set('morningDone', todayKey());
+    startMorning();
+  }
+}
+function startMorning(){
+  let q = (CFG.morning?.items||[]).filter(i=>i.url);
+  if (isFriday() && CFG.friday?.items?.length) q = CFG.friday.items.filter(i=>i.url);
+  if (!q.length){ toast('قائمة الصباح فاضية، أضف روابطها من ملف الإعدادات'); return; }
+  playQueue(q, 0);
+}
+
+/* ============ مشغل يوتيوب ============ */
+let ytReady = false, yt = null, queue = [], qi = 0, paused = false, barTimer = null;
+window.onYouTubeIframeAPIReady = () => { ytReady = true; };
+(function(){ const s=document.createElement('script'); s.src='https://www.youtube.com/iframe_api'; document.head.appendChild(s); })();
+function parseYT(url){
+  try{
+    const u = new URL(url);
+    const list = u.searchParams.get('list');
+    let v = u.searchParams.get('v');
+    if (!v && u.hostname.includes('youtu.be')) v = u.pathname.slice(1);
+    if (!v && u.pathname.startsWith('/live/')) v = u.pathname.split('/')[2];
+    if (!v && u.pathname.startsWith('/shorts/')) v = u.pathname.split('/')[2];
+    return {list, v};
+  }catch(e){ return {}; }
+}
+function playQueue(items, i){
+  queue = items; qi = i;
+  document.getElementById('player').classList.add('on');
+  openItem();
+  focusEl(document.getElementById('pPlay'));
+  showBar();
+}
+function openItem(){
+  const it = queue[qi]; if (!it) return closePlayer();
+  document.getElementById('ptitle').textContent = it.title || '';
+  if (it.live){
+    if (yt){ try{ yt.destroy(); }catch(e){} yt=null; }
+    const old = document.getElementById('yt'); if (old) old.remove();
+    document.getElementById('player').insertAdjacentHTML('afterbegin', `<iframe id="yt" src="https://www.youtube.com/embed/live_stream?channel=${encodeURIComponent(it.live)}&autoplay=1&controls=0&rel=0&hl=ar" allow="autoplay; encrypted-media" style="border:0"></iframe>`);
+    return;
+  }
+  const {list, v} = parseYT(it.url);
+  const vars = {autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, hl:'ar'};
+  if (list){ vars.listType='playlist'; vars.list=list; }
+  const go = () => {
+    if (yt){ yt.destroy(); yt=null; document.getElementById('player').insertAdjacentHTML('afterbegin','<div id="yt"></div>'); }
+    yt = new YT.Player('yt', { width:'100%', height:'100%', videoId: v || undefined, playerVars: vars,
+      events:{ onStateChange: onYTState, onError: (e)=>{ const it=queue[qi]; if ((e.data===101||e.data===150||e.data===153) && window.SmartHome && SmartHome.openInApp){ SmartHome.openInApp(it.url,'com.google.android.youtube.tv'); closePlayer(); return; } toast('تعذّر تشغيل هذا الفيديو'); nextItem(); } } });
+    paused = false; setPlayLabel();
+  };
+  if (ytReady) go(); else { let n=0; const t=setInterval(()=>{ if(ytReady||++n>40){clearInterval(t); ytReady?go():toast('تعذّر تحميل يوتيوب، تأكد من الإنترنت');} },250); }
+}
+function onYTState(e){
+  if (e.data === 1){ paused = false; setPlayLabel(); }
+  if (e.data === 2){ paused = true; setPlayLabel(); }
+  if (e.data === 0){ // انتهى
+    const pl = yt.getPlaylist && yt.getPlaylist();
+    if (pl && yt.getPlaylistIndex() < pl.length-1) return;
+    nextItem();
+  }
+}
+function nextItem(){
+  if (yt && yt.getPlaylist && yt.getPlaylist() && yt.getPlaylistIndex() < yt.getPlaylist().length-1){ yt.nextVideo(); return; }
+  if (qi < queue.length-1){ qi++; openItem(); } else closePlayer();
+}
+function prevItem(){
+  if (yt && yt.getPlaylist && yt.getPlaylist() && yt.getPlaylistIndex() > 0){ yt.previousVideo(); return; }
+  if (qi > 0){ qi--; openItem(); } else if (yt) yt.seekTo(0);
+}
+function togglePlay(){ if(!yt || !yt.pauseVideo) return; const st = yt.getPlayerState ? yt.getPlayerState() : -1; if (st===1 || st===3){ yt.pauseVideo(); paused=true; } else { yt.playVideo(); paused=false; } setPlayLabel(); showBar(); }
+function closePlayer(){ const lf=document.querySelector('iframe#yt'); if (lf && !yt){ lf.remove(); document.getElementById('player').insertAdjacentHTML('afterbegin','<div id="yt"></div>'); } if (yt){ yt.destroy(); yt=null; document.getElementById('player').insertAdjacentHTML('afterbegin','<div id="yt"></div>'); } document.getElementById('player').classList.remove('on'); render(); }
+function showBar(){ const b=document.getElementById('pbar'); b.classList.remove('hide'); clearTimeout(barTimer); barTimer=setTimeout(()=>b.classList.add('hide'),5000); }
+document.getElementById('pBack').onclick = closePlayer;
+document.getElementById('pPlay').onclick = togglePlay;
+document.getElementById('pNext').onclick = nextItem;
+document.getElementById('pRew').onclick = ()=>seekBy(-10);
+document.getElementById('pFwd').onclick = ()=>seekBy(10);
+function seekBy(d){ if (yt && yt.getCurrentTime) yt.seekTo(Math.max(0, yt.getCurrentTime()+d), true); showBar(); }
+function setPlayLabel(){ document.getElementById('pPlay').textContent = paused ? 'تشغيل' : 'إيقاف مؤقت'; }
+const fmtT = t => { t=Math.max(0,Math.floor(t||0)); const h=Math.floor(t/3600), m=Math.floor(t%3600/60), sec=t%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(sec).padStart(2,'0'); };
+setInterval(()=>{ if (!playerOn() || !yt || !yt.getCurrentTime) return; const c=yt.getCurrentTime(), d=yt.getDuration()||0;
+  document.getElementById('pcur').textContent=fmtT(c); document.getElementById('pdur').textContent=d?fmtT(d):'مباشر';
+  document.getElementById('pfill').style.width = d ? (100*c/d)+'%' : '100%'; }, 1000);
+document.getElementById('pPrev').onclick = prevItem;
+const playerOn = () => document.getElementById('player').classList.contains('on');
+
+/* ============ فتح التطبيقات والمواقع ============ */
+function openApp(id){
+  const a = CFG.apps?.[id]; if (!a) return;
+  if (!a.family && !isAdmin()) return toast('هذا التطبيق يحتاج موافقة المدير');
+  if (studyOn() && id!=='youtube') return toast('مقفل وقت المذاكرة 📚');
+  if (window.SmartHome && typeof SmartHome.startApplication === 'function'){ SmartHome.startApplication(a.package); }
+  else if (window.fully && typeof fully.startApplication === 'function'){ fully.startApplication(a.package); }
+  else location.href = a.url;
+}
+function openSite(s){
+  if (!s.family && !isAdmin()) return toast('هذا الموقع يحتاج موافقة المدير');
+  location.href = s.url;
+}
+function doSearch(q){
+  q = (q||'').trim(); if (!q) return;
+  location.href = 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
+}
+
+/* ============ الواجهة ============ */
+let route = 'home', arg = null;
+function go(r, a){ location.hash = '#/' + r + (a ? '/' + a : ''); }
+function readHash(){ const p = (location.hash.replace(/^#\/?/,'')||'home').split('/'); route = p[0]||'home'; arg = p[1]||null; }
+window.addEventListener('hashchange', ()=>{ readHash(); render(); });
+
+function header(kicker, title, backable){
+  const now = new Date();
+  const time = now.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+  let hijri = ''; try{ hijri = now.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'}); }catch(e){}
+  const greg = now.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'});
+  const np = nextPrayer();
+  const npTxt = np ? `${np.ar} ${fmt12(np.time)}${np.mins!=null?` · بعد ${np.mins>=60?Math.floor(np.mins/60)+' س ':''}${np.mins%60} د`:''}` : 'أوقات الصلاة…';
+  const admin = isAdmin();
+  return `<header class="top">
+    <div class="brand">
+      ${backable ? `<button class="logo" data-nav aria-label="رجوع" onclick="history.back()">${svg(I.back,36,'#EEF1F8',2.2)}</button>`
+                 : `<div class="logo">${svg(I.home,40,'var(--accent)',1.8)}</div>`}
+      <div><div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1></div>
+    </div>
+    <div class="chips">
+      <button class="chip role" data-nav onclick="go('${admin?'settings':'pin'}')" style="${admin?'background:var(--accent);color:#1A1205':''}">${svg(I.shield,24)} ${admin?'المدير · الإعدادات':'الأسرة'}</button>
+      ${weather?`<div class="chip">${weather.t}° · ${esc(WCODE(weather.code))} <span class="muted" style="font-size:19px">${weather.max}° / ${weather.min}°</span></div>`:''}
+      <div class="chip ok">${svg(I.moon,24)} ${esc(npTxt)}</div>
+      <div class="clock"><b>${esc(time)}</b><span>${esc(greg)}${hijri?' · '+esc(hijri):''}</span></div>
+    </div>
+  </header>`;
+}
+const footer = items => `<div class="footer">${items.map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('')}</div>`;
+
+function viewHome(){
+  railQueues = {};
+  const cats = CFG.categories||[];
+  const np = nextPrayer();
+  const h = new Date().getHours();
+  const greet = h<5 ? '🌙 ليلة سعيدة يا أهل البيت' : h<12 ? '☀️ صباح الخير يا أهل البيت' : h<16 ? '🌤️ يومكم سعيد يا أهل البيت' : h<19 ? '🌇 مساء الخير يا أهل البيت' : '✨ مساء النور يا أهل البيت';
+  // البطاقة الكبيرة: الصبح القرآن، وباقي اليوم أحدث فيديو من القنوات
+  const morningNow = prayer && (()=>{ const st=toDate(prayer.times.Fajr).getTime()+morningOffset()*60000; return Date.now()>=st && Date.now()<st+3*3600000; })();
+  const railCats = (CFG.homeRails||[]).map(id=>cats.find(c=>c.id===id)).filter(Boolean);
+  const featured = morningNow ? null : videosFor(railCats.filter(c=>c.id!=='sport'&&c.id!=='movies').flatMap(c=>c.channels||[]), 1)[0];
+  let hero;
+  if (featured){
+    railQueues.hero = [{title:featured.title, url:'https://www.youtube.com/watch?v='+featured.v}];
+    hero = `<section class="hero"><img class="bg" src="https://i.ytimg.com/vi/${esc(featured.v)}/hqdefault.jpg" onerror="this.src='${esc(featured.thumb)}'" alt=""><div class="shade"></div>
+      <div class="body"><span class="pill" style="background:var(--accent);color:#1A1205">جديد · ${esc(featured.ch||'')}</span>
+      <div style="font-size:44px;font-weight:700;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(featured.title)}</div>
+      <div style="font-size:23px;color:#C9D1E3">${ago(featured.published)} · ويشتغل القرآن تلقائياً بعد الفجر</div>
+      <div class="row" style="gap:16px;margin-top:6px"><button class="btn primary" data-nav onclick="playRail('hero',0)">${svg(I.play,26)} شاهد الحين</button>
+      <button class="btn" data-nav onclick="startMorning()">القرآن ودعاء الصباح</button></div></div></section>`;
+  } else {
+    hero = `<section class="hero" style="background:#1B2A22"><div class="body" style="max-width:100%">
+      <span class="pill" style="background:#2E4A3A;color:#9DEBC1">${morningOn()?'يشتغل تلقائياً كل يوم':'التشغيل التلقائي مطفي'}</span>
+      <div style="font-size:50px;font-weight:700">القرآن الكريم ودعاء الصباح</div>
+      <div style="font-size:24px;color:#C4D6CB">بعد أذان الفجر (${prayer?fmt12(prayer.times.Fajr):'--'}) بـ ${morningOffset()} دقيقة · ${esc(city()[0])}</div>
+      <div class="row" style="gap:16px;margin-top:6px"><button class="btn primary" data-nav onclick="startMorning()">${svg(I.play,26)} شغّل الحين</button></div></div></section>`;
+  }
+  const pbox = PRAYERS.map(([k,ar])=>`<div class="pbox ${np&&np.ar===ar?'next':''}"><span>${ar}</span><b>${prayer?fmt12(prayer.times[k]).replace(/ [صم]$/,''):'--'}</b></div>`).join('');
+  const sched = `<section class="sched"><div class="row" style="justify-content:space-between"><h2>جدول البيت</h2><span class="muted" style="font-size:20px">${esc(city()[0])}</span></div>
+    <div class="prow">${pbox}</div>
+    <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
+
+  const tiles = cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat','${esc(c.id)}')`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+    + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
+
+  let rails = '';
+  railCats.forEach(c=>{
+    if (studyBlocked(c.id)) return;
+    let extra = '';
+    if (c.apps) extra = c.apps.map(id=>CFG.apps?.[id]).filter(Boolean).map((a,j)=>`<button class="ptile" data-nav onclick="openApp('${esc(c.apps[j])}')" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">افتح التطبيق</span></button>`).join('');
+    rails += rail(c.id, (c.id==='movies'?'الأفلام':'جديد · '+c.title), c.color, videosFor(c.channels, 10), extra);
+  });
+  if (CFG.news?.enabled && !studyOn()) rails += rail('news', CFG.news.title||'الأخبار', '#FF9C9C', videosFor(CFG.news.channels, 10));
+  const offline = !Object.keys(feeds).length ? `<div class="muted" style="font-size:22px">جاري تحميل أحدث الفيديوهات من القنوات…</div>` : '';
+
+  return header(greet, CFG.homeName||'البيت سمارت') + `
+  <main class="scroll">
+    ${alertsStrip()}
+    ${ramadanCard()}
+    <div style="display:flex;gap:26px;min-height:400px;flex-shrink:0;align-items:stretch">${hero}${sched}</div>
+    ${liveAndVerse()}
+    <section><div class="rtitle"><i style="background:var(--accent)"></i>الأقسام</div><div class="rail">${tiles}</div></section>
+    ${familyBoard()}
+    ${matchCards()}
+    ${offline}${rails}
+  </main>`;
+}
+
+function viewCat(){
+  railQueues = {};
+  const c = (CFG.categories||[]).find(x=>x.id===arg); if (!c) { go('home'); return ''; }
+  if (studyBlocked(c.id)) { toast('مقفل وقت المذاكرة 📚'); go('home'); return ''; }
+  const items = (c.items||[]).filter(it=>it.url); const apps = (c.apps||[]).map(id=>[id,CFG.apps?.[id]]).filter(x=>x[1]);
+  const admin = isAdmin();
+  let html = header('الأقسام', c.title, true) + '<main class="scroll">';
+  if (apps.length){
+    html += `<section><div class="rtitle"><i style="background:${esc(c.color)}"></i>المنصات</div><div class="rail">
+      ${apps.map(([id,a])=>{ const locked=!a.family&&!admin; return `<button class="ptile ${locked?'lock':''}" data-nav onclick="openApp('${esc(id)}')" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">${locked?'يحتاج موافقة المدير':'افتح التطبيق'}</span></button>`}).join('')}
+    </div></section>`;
+  }
+  if (items.length){
+    html += `<section><div class="rtitle"><i style="background:${esc(c.color)}"></i>قوائم مختارة</div><div class="rail">
+      ${items.map((it,i)=>`<button class="ptile" data-nav onclick="playCat('${esc(c.id)}',${i})" style="background:${esc(c.bg)};flex-basis:336px;padding:0 24px;text-align:center"><span style="color:${esc(c.color)}">${svg(I.play,44)}</span><span style="font-size:23px;font-weight:600;line-height:1.35">${esc(it.title)}</span></button>`).join('')}
+    </div></section>`;
+  }
+  (c.channels||[]).forEach(id=>{ const v = videosFor([id], 12); if (v.length) html += rail(c.id+'_'+id, 'أحدث · '+(feeds[id]?.title||''), c.color, v); });
+  if (!items.length && !apps.length && !(c.channels||[]).length) html += `<div class="muted" style="font-size:24px">ما فيه محتوى بعد.</div>`;
+  return html + '</main>';
+}
+function playCat(id,i){ const c=(CFG.categories||[]).find(x=>x.id===id); playQueue((c.items||[]).filter(x=>x.url), i); }
+
+function viewBrowse(){
+  if (studyOn()) { toast('مقفل وقت المذاكرة 📚'); go('home'); return ''; }
+  const admin = isAdmin();
+  const sites = CFG.sites||[];
+  return header('الإنترنت','البحث والتصفح', true) + `
+  <section style="display:flex;flex-direction:column;gap:14px">
+    <div class="row" style="gap:18px">
+      <label for="q" class="row" style="flex:1;height:104px;border-radius:28px;background:var(--card);padding:0 30px;gap:18px">
+        ${svg(I.search,40,'#A3ADC4',2)}
+        <input id="q" class="search" data-nav type="search" placeholder="اكتب اللي تبي تدور عليه…" onkeydown="if(event.key==='Enter'){doSearch(this.value)}">
+      </label>
+      <button class="btn primary" data-nav style="height:104px;border-radius:28px;padding:0 44px;font-size:28px" onclick="doSearch(document.getElementById('q').value)">بحث</button>
+    </div>
+    <div class="row" style="gap:14px;font-size:22px">
+      <span class="chip ok" style="padding:6px 16px;border-radius:12px">البحث الآمن مفعّل</span>
+      <span class="chip" style="padding:6px 16px;border-radius:12px;${admin?'color:#FFC978':'color:var(--bad)'}">${admin?'تصفح المدير':'المواقع المعتمدة فقط'}</span>
+      <span class="muted">تقدر تضغط زر الميكروفون في الريموت وتتكلم بدل الكتابة</span>
+    </div>
+  </section>
+  <section style="display:flex;flex-direction:column;gap:16px;flex:1;min-height:0">
+    <h2>${admin?'المواقع':'المواقع المسموحة لك'}</h2>
+    <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:200px">
+      ${sites.map((s,i)=>{ const locked=!s.family&&!admin; return `<button class="card ${locked?'lock':''}" data-nav onclick="openSite(CFG.sites[${i}])">
+        <span class="ico" style="background:#2A3A57;color:#A9C8FF;font-size:28px;font-weight:700">${esc(s.name[0])}</span>
+        <span><span style="display:block;font-size:28px;font-weight:600">${esc(s.name)}</span><span class="muted" style="font-size:20px">${locked?'يحتاج موافقة المدير':esc(s.note||'')}</span></span></button>`}).join('')}
+    </div>
+  </section>` + footer([['OK','فتح الموقع'],['رجوع','للخروج من الموقع']]);
+}
+
+/* ---- شاشة الرمز ---- */
+let pinBuf = '', pinStage = 'enter', pinFirst = '';
+function viewPin(){
+  if (!hasPin() && pinStage==='enter') pinStage = 'new';
+  const title = pinStage==='new' ? 'اختر رمز المدير (4 أرقام)' : pinStage==='confirm' ? 'أعد كتابة الرمز للتأكيد' : 'رمز المدير';
+  return header('الصلاحيات', 'دخول المدير', true) + `
+  <section style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px">
+    <div style="font-size:36px;font-weight:600">${title}</div>
+    <div class="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-nav onclick="pinKey('${n}')">${n}</button>`).join('')}
+      <button data-nav onclick="pinKey('del')" style="font-size:26px">مسح</button><button data-nav onclick="pinKey('0')">0</button><button data-nav onclick="history.back()" style="font-size:26px">إلغاء</button></div>
+    <div class="muted" style="font-size:22px">تقدر تستخدم أزرار الأرقام في الريموت</div>
+  </section>`;
+}
+async function pinKey(k){
+  if (k==='del'){ pinBuf = pinBuf.slice(0,-1); return render(true); }
+  if (pinBuf.length>=4) return;
+  pinBuf += k;
+  if (pinBuf.length<4) return render(true);
+  const entered = pinBuf; pinBuf = '';
+  if (pinStage==='new'){ pinFirst = entered; pinStage='confirm'; return render(); }
+  if (pinStage==='confirm'){
+    if (entered!==pinFirst){ pinStage='new'; toast('الرمزين مو نفس بعض، جرّب مرة ثانية'); return render(); }
+    store.set('pin', await hashPin(entered)); pinStage='enter'; setAdmin(true); toast('تم حفظ رمز المدير'); return go('settings');
+  }
+  const fails = store.get('pinFails',{n:0,until:0});
+  if (Date.now() < fails.until){ toast('محاولات كثيرة، انتظر دقيقة'); return render(); }
+  if (await hashPin(entered) === store.get('pin')){
+    store.set('pinFails',{n:0,until:0}); setAdmin(true);
+    if (store.get('pendingBedUnlock',false)){ store.set('pendingBedUnlock',false); store.set('bedUnlock', todayKey()); toast('تم فتح الشاشة الليلة'); go('home'); return; }
+    toast('أهلاً بالمدير'); go('settings');
+  } else {
+    fails.n++; if (fails.n>=5){ fails.until = Date.now()+60000; fails.n=0; }
+    store.set('pinFails',fails); toast('الرمز غلط'); render();
+  }
+}
+
+/* ---- إعدادات المدير ---- */
+function viewSettings(){
+  if (!isAdmin()){ go('pin'); return ''; }
+  const s = settings();
+  return header('للمدير فقط','الإعدادات', true) + `
+  <div style="display:flex;gap:30px;flex:1;min-height:0">
+    <section class="card scroll" style="flex:1.3;justify-content:flex-start;padding:16px 36px;gap:0;margin:0">
+      <div class="setrow"><span>المدينة (لوقت الفجر)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="cityStep(1)">‹</button><b style="min-width:200px;text-align:center">${esc(city()[0])}</b><button class="btn" data-nav onclick="cityStep(-1)">›</button></span></div>
+      <div class="setrow"><span>تشغيل القرآن تلقائياً بعد الفجر</span><button class="btn ${morningOn()?'primary':''}" data-nav onclick="toggleMorning()">${morningOn()?'شغّال':'مطفي'}</button></div>
+      <div class="setrow"><span>بعد الأذان بكم دقيقة</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="offsetStep(-5)">−</button><b style="min-width:120px;text-align:center">${morningOffset()} د</b><button class="btn" data-nav onclick="offsetStep(5)">+</button></span></div>
+      <div class="setrow"><span>تجربة تشغيل الصباح</span><button class="btn" data-nav onclick="startMorning()">شغّل الحين</button></div>
+      <div class="setrow"><span>تحديث أوقات الصلاة والمحتوى</span><button class="btn" data-nav onclick="refreshAll()">تحديث</button></div>
+      <div class="setrow"><span>تنبيه الأذان</span><button class="btn ${settings().adhan!==false?'primary':''}" data-nav onclick="toggleSet('adhan',true)">${settings().adhan!==false?'شغّال':'مطفي'}</button></div>
+      <div class="setrow"><span>وقت النوم للأسرة</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="bedStep(-30)">−</button><b style="min-width:110px;text-align:center">${esc(settings().bedtimeAt||'21:30')}</b><button class="btn" data-nav onclick="bedStep(30)">+</button><button class="btn ${settings().bedtime?'primary':''}" data-nav onclick="toggleSet('bedtime',false)">${settings().bedtime?'شغّال':'مطفي'}</button></span></div>
+      <div class="setrow"><span>مذاكرة تلقائية بعد العصر</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="studyMinsStep(-15)">−</button><b style="min-width:110px;text-align:center">${settings().studyMins||60} د</b><button class="btn" data-nav onclick="studyMinsStep(15)">+</button><button class="btn ${settings().studyAuto?'primary':''}" data-nav onclick="toggleSet('studyAuto',false)">${settings().studyAuto?'شغّال':'مطفي'}</button></span></div>
+      <div class="setrow"><span>مؤقت المذاكرة الحين</span><span class="row" style="gap:12px">${[30,45,60].map(m=>`<button class="btn" data-nav onclick="startStudy(${m})">${m} د</button>`).join('')}${studyUntil()>Date.now()?`<button class="btn danger" data-nav onclick="stopStudy()">إيقاف</button>`:''}</span></div>
+      <div class="setrow"><span>شاشة الراحة · الوضع الليلي</span><span class="row" style="gap:12px"><button class="btn ${settings().saver!==false?'primary':''}" data-nav onclick="toggleSet('saver',true)">الراحة ${settings().saver!==false?'✓':'✗'}</button><button class="btn ${settings().nightMode!==false?'primary':''}" data-nav onclick="toggleSet('nightMode',true)">الليلي ${settings().nightMode!==false?'✓':'✗'}</button><button class="btn" data-nav onclick="showSaver()">تجربة</button></span></div>
+      <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
+      <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse!==false?'primary':''}" data-nav onclick="toggleSet('mouse',true);applyMouse()">${settings().mouse!==false?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
+      <div class="setrow"><span>تجربة</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="showAdhan('العصر')">الأذان</button><button class="btn ${settings().ramadanTest?'primary':''}" data-nav onclick="toggleSet('ramadanTest',false)">وضع رمضان</button></span></div>
+      <div class="setrow" style="border:0"><span>تغيير رمز المدير</span><button class="btn" data-nav onclick="changePin()">تغيير</button></div>
+    </section>
+    <section style="flex:1;display:flex;flex-direction:column;gap:22px">
+      <div class="card" style="gap:14px;justify-content:flex-start">
+        <h2>وضع المدير</h2>
+        <div class="muted" style="font-size:22px;line-height:1.6">يقفل تلقائياً بعد ${CFG.adminAutoLockMinutes||10} دقائق بدون استخدام.</div>
+        <button class="btn danger" data-nav onclick="setAdmin(false);toast('تم قفل وضع المدير');go('home')">${svg(I.lock,24)} قفل وضع المدير الحين</button>
+      </div>
+      <div class="card" style="gap:14px;justify-content:flex-start">
+        <h2>شاشة التلفزيون</h2>
+        <div class="muted" style="font-size:22px;line-height:1.6">للخروج لواجهة التلفزيون أو تنزيل برامج من المتجر.</div>
+        <button class="btn" data-nav onclick="fullyCmd('showSettings')">${svg(I.gear,24)} إعدادات Fully Kiosk</button>
+        <button class="btn" data-nav onclick="fullyCmd('exit')">${svg(I.tv,24)} الخروج لواجهة التلفزيون</button>
+      </div>
+      <div class="muted" style="font-size:20px;line-height:1.6">المحتوى (روابط يوتيوب والمواقع والتطبيقات) يتعدّل من ملف config.json من اللابتوب.</div>
+    </section>
+  </div>`;
+}
+function cityStep(d){ const s=settings(); s.cityIndex=(s.cityIndex+d+CITIES.length)%CITIES.length; saveSettings(s); loadPrayer(true).then(()=>render(true)); render(true); }
+function toggleMorning(){ const s=settings(); s.morningEnabled=!morningOn(); saveSettings(s); render(true); }
+function offsetStep(d){ const s=settings(); s.morningOffset=Math.min(120,Math.max(0,morningOffset()+d)); saveSettings(s); render(true); }
+function toggleSet(k, defOn){ const s=settings(); const cur = s[k]===undefined ? defOn : !!s[k]; s[k]=!cur; saveSettings(s); render(true); }
+function bedStep(d){ const s=settings(); let [h,m]=(s.bedtimeAt||'21:30').split(':').map(Number); let t=(h*60+m+d+1440)%1440; s.bedtimeAt=`${pad2(Math.floor(t/60))}:${pad2(t%60)}`; saveSettings(s); render(true); }
+function studyMinsStep(d){ const s=settings(); s.studyMins=Math.min(180,Math.max(15,(s.studyMins||60)+d)); saveSettings(s); render(true); }
+function changePin(){ pinStage='new'; pinBuf=''; go('pin'); }
+async function refreshAll(){ toast('جاري التحديث…'); await loadPrayer(true); location.reload(); }
+function fullyCmd(cmd){
+  if (!isAdmin()) return;
+  if (window.fully && typeof fully[cmd]==='function'){ fully[cmd](); }
+  else toast('هذي الميزة تشتغل داخل Fully Kiosk على التلفزيون');
+}
+
+
+/* ============ مؤشر الماوس بأسهم الريموت ============ */
+const mouseOn = () => settings().mouse !== false;
+let mx = innerWidth/2, my = innerHeight/2, mHold = 0, mLast = 0, hovEl = null;
+function mousePlace(){
+  mx = Math.max(4, Math.min(innerWidth-4, mx)); my = Math.max(4, Math.min(innerHeight-4, my));
+  const m = document.getElementById('mouse'); m.style.left = mx+'px'; m.style.top = my+'px';
+  const el = document.elementFromPoint(mx, my);
+  const t = el && el.closest('[data-nav],button,a,input');
+  if (t !== hovEl){ if (hovEl) hovEl.classList.remove('hov'); hovEl = t; if (hovEl) hovEl.classList.add('hov'); }
+}
+function mouseMove(dir, repeat){
+  const now = Date.now(); mHold = (now - mLast < 180) ? mHold+1 : 0; mLast = now;
+  const step = Math.min(110, 28 + mHold*10);
+  const edge = 30;
+  if (dir==='left'){ if (mx <= edge) mouseScroll(-260,0); else mx -= step; }
+  if (dir==='right'){ if (mx >= innerWidth-edge) mouseScroll(260,0); else mx += step; }
+  if (dir==='up'){ if (my <= edge+40) mouseScroll(0,-220); my = Math.max(edge, my-step); }
+  if (dir==='down'){ if (my >= innerHeight-edge-40) mouseScroll(0,220); my = Math.min(innerHeight-edge, my+step); }
+  mousePlace();
+}
+function mouseScroll(dx, dy){
+  const el = document.elementFromPoint(mx, my) || document.body;
+  if (dx){ const rl = el.closest('.rail'); if (rl) rl.scrollLeft += dx/SCALE; }
+  if (dy){ const sc = el.closest('.scroll') || document.querySelector((overlayOn()?'#overlay':playerOn()?'#player':'#app')+' .scroll'); if (sc) sc.scrollTop += dy/SCALE; }
+  window.scrollTo(0,0);
+}
+function mouseClick(){
+  const el = document.elementFromPoint(mx, my); if (!el) return;
+  const t = el.closest('input'); if (t){ t.focus(); return; }
+  const b = el.closest('[data-nav],button,a'); if (b){ b.focus({preventScroll:true}); b.click(); setTimeout(mousePlace, 60); }
+}
+function applyMouse(){ document.body.classList.toggle('mouse', mouseOn()); if (mouseOn()) mousePlace(); }
+
+/* التطبيق يرسل أزرار الريموت هنا مباشرة */
+window.__key = function(key){ document.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true, cancelable:true})); };
+/* مؤشر صغير يبين آخر زر وصل (للتشخيص) */
+const KEYNAME = {ArrowUp:'⬆',ArrowDown:'⬇',ArrowLeft:'⬅',ArrowRight:'➡',Enter:'OK'};
+let keyDbgT = null;
+function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d) return; d.textContent = 'وصل: ' + (KEYNAME[k]||k); d.style.display='block'; clearTimeout(keyDbgT); keyDbgT = setTimeout(()=>d.style.display='none', 1500); }
+/* ============ الرسم والتنقل بالريموت ============ */
+function render(keepFocus){
+  if (playerOn()) return;
+  const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
+  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey}[route] || viewHome;
+  const html = v(); if (!html) return;
+  document.getElementById('app').innerHTML = html;
+  const list = navList();
+  focusEl(list[idx>=0 && idx<list.length ? idx : 0]);
+  if (mouseOn()){ hovEl = null; setTimeout(mousePlace, 30); }
+}
+const navList = () => [...document.querySelectorAll(overlayOn()?'#overlay [data-nav]':playerOn()?'#player [data-nav]':'#app [data-nav]')].filter(e=>e.offsetParent!==null);
+let SCALE = 1;
+function keepInView(el){
+  const rl = el.closest('.rail');
+  if (rl){ const r = el.getBoundingClientRect(), c = rl.getBoundingClientRect();
+    if (r.left < c.left+20) rl.scrollLeft -= (c.left+20 - r.left)/SCALE;
+    else if (r.right > c.right-20) rl.scrollLeft += (r.right - (c.right-20))/SCALE; }
+  const sc = el.closest('.scroll');
+  if (sc){ const r = el.getBoundingClientRect(), c = sc.getBoundingClientRect();
+    if (r.top < c.top+10 || r.bottom > c.bottom-10) sc.scrollTop += ((r.top + r.height/2) - (c.top + c.height/2))/SCALE; }
+  window.scrollTo(0,0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+}
+function focusEl(el){ if (el){ el.focus({preventScroll:true}); try{ keepInView(el); }catch(e){} } }
+/* للمؤشر في تطبيق التلفزيون: تمرير القائمة اللي تحت المؤشر */
+window.__scrollAt = function(x, y, dx, dy){
+  const el = document.elementFromPoint(x, y); if (!el) return;
+  if (dx){ const rl = el.closest('.rail'); if (rl) rl.scrollLeft += dx/SCALE; }
+  if (dy){ const sc = el.closest('.scroll') || document.querySelector('#app .scroll'); if (sc) sc.scrollTop += dy/SCALE; }
+  window.scrollTo(0,0);
+};
+function moveFocus(dir){
+  const list = navList(); const cur = document.activeElement;
+  if (!list.includes(cur)) return focusEl(list[0]);
+  const a = cur.getBoundingClientRect(); const ax=a.left+a.width/2, ay=a.top+a.height/2;
+  let best=null, bestScore=Infinity;
+  for (const el of list){
+    if (el===cur) continue;
+    const b=el.getBoundingClientRect(); const bx=b.left+b.width/2, by=b.top+b.height/2;
+    const dx=bx-ax, dy=by-ay;
+    let main, side;
+    if (dir==='left'){ if (dx>=-4) continue; main=-dx; side=Math.abs(dy); }
+    else if (dir==='right'){ if (dx<=4) continue; main=dx; side=Math.abs(dy); }
+    else if (dir==='up'){ if (dy>=-4) continue; main=-dy; side=Math.abs(dx); }
+    else { if (dy<=4) continue; main=dy; side=Math.abs(dx); }
+    const score = main + side*2.2;
+    if (score<bestScore){ bestScore=score; best=el; }
+  }
+  if (best) focusEl(best);
+}
+document.addEventListener('keydown', e=>{
+  showKeyDbg(e.key);
+  lastKey = Date.now(); lastActivity = Date.now();
+  if (hideSaver()){ e.preventDefault(); return; }
+  if (document.querySelector('#overlay .bed') && !['Enter',' '].includes(e.key) && !e.key.startsWith('Arrow')){ e.preventDefault(); return; }
+  if (role==='admin' && Date.now() < adminUntil) adminUntil = Date.now() + (CFG.adminAutoLockMinutes||10)*60000;
+  if (playerOn()) showBar();
+  const k = e.key;
+  const typing = document.activeElement && document.activeElement.tagName==='INPUT';
+  const map = {ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'};
+  if (mouseOn() && !typing && !document.querySelector('#overlay .bed')){
+    if (map[k]){ e.preventDefault(); mouseMove(map[k]); return; }
+    if (k==='Enter' || k===' ' || k==='Select'){ e.preventDefault(); mouseClick(); return; }
+  }
+  if (map[k]){
+    if (typing && (k==='ArrowLeft'||k==='ArrowRight')) return;
+    e.preventDefault(); moveFocus(map[k]); return;
+  }
+  if (route==='pin' && !playerOn() && /^[0-9]$/.test(k)){ e.preventDefault(); pinKey(k); return; }
+  if (route==='fkey' && !playerOn() && /^[0-9]$/.test(k)){ e.preventDefault(); fkKey(k); return; }
+  if (k==='Escape' || k==='GoBack' || k==='BrowserBack' || (k==='Backspace' && !typing)){
+    e.preventDefault();
+    if (document.querySelector('#overlay .adhan')){ closeAdhan(); return; }
+    if (overlayOn()) return;
+    if (playerOn()) closePlayer(); else if (route!=='home') history.back();
+    return;
+  }
+  if (playerOn() && (k==='MediaPlayPause' || k===' ')){ e.preventDefault(); togglePlay(); }
+  if (playerOn() && k==='MediaTrackNext') nextItem();
+  if (playerOn() && k==='MediaTrackPrevious') prevItem();
+});
+document.addEventListener('mousemove', ()=>{ lastActivity = Date.now(); if (playerOn()) showBar(); });
+
+let toastT=null;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(toastT); toastT=setTimeout(()=>t.style.display='none',3200); }
+
+function fit(){
+  const W = document.documentElement.clientWidth || innerWidth, H = document.documentElement.clientHeight || innerHeight;
+  const s = Math.min(W/1920, H/1080); SCALE = s; const a = document.getElementById('app');
+  a.style.transformOrigin = 'top left'; a.style.position = 'absolute';
+  a.style.transform = `scale(${s})`;
+  a.style.left = Math.max(0,(W-1920*s)/2)+'px'; a.style.top = Math.max(0,(H-1080*s)/2)+'px';
+}
+/* تحديث تلقائي: إذا تغيّر التطبيق على الرابط، يعيد التحميل لحاله وقت ما أحد يستخدمه */
+let myVersion = null;
+async function checkUpdate(){
+  try{
+    const t = await (await fetch('index.html?ts='+Date.now(), {cache:'no-store'})).text();
+    if (myVersion===null){ myVersion = t.length+':'+t.slice(-200); return; }
+    const v = t.length+':'+t.slice(-200);
+    if (v!==myVersion && !playerOn() && Date.now()-lastKey > 120000) location.reload();
+  }catch(e){}
+}
+window.addEventListener('resize', fit);
+window.addEventListener('scroll', ()=>{ if (window.scrollY||window.scrollX) window.scrollTo(0,0); });
+
+async function loadConfig(){
+  try{ const r = await fetch('config.json?ts='+Date.now(), {cache:'no-store'}); if (!r.ok) throw 0; CFG = Object.assign({}, FALLBACK, await r.json()); store.set('cfg', CFG); }
+  catch(e){ CFG = store.get('cfg', FALLBACK); }
+}
+
+
+/* ===================================================================
+   ميزات البيت: الأذان، الجمعة، رمضان، البث المباشر، آية وحديث اليوم،
+   لوحة العائلة، المناسبات، النجوم، وقت النوم، المذاكرة، شاشة الراحة،
+   الوضع الليلي، المباريات، طقس الأسبوع وتنبيه الغبار
+   =================================================================== */
+const VERSES = [
+  ['أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ','الرعد: 28'],['وَقُل رَّبِّ زِدْنِي عِلْمًا','طه: 114'],
+  ['فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','الشرح: 5'],['وَبِالْوَالِدَيْنِ إِحْسَانًا','الإسراء: 23'],
+  ['إِنَّ اللَّهَ مَعَ الصَّابِرِينَ','البقرة: 153'],['فَاذْكُرُونِي أَذْكُرْكُمْ','البقرة: 152'],
+  ['وَقُولُوا لِلنَّاسِ حُسْنًا','البقرة: 83'],['وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ','الطلاق: 3'],
+  ['لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ','إبراهيم: 7'],['وَتَعَاوَنُوا عَلَى الْبِرِّ وَالتَّقْوَىٰ','المائدة: 2'],
+  ['إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ','العنكبوت: 45'],['وَأْمُرْ أَهْلَكَ بِالصَّلَاةِ وَاصْطَبِرْ عَلَيْهَا','طه: 132'],
+  ['رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ','الفرقان: 74'],
+  ['إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ','الرعد: 11']
+];
+const HADITHS = [
+  ['إنما الأعمال بالنيات','متفق عليه'],['الكلمة الطيبة صدقة','متفق عليه'],
+  ['لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه','متفق عليه'],['خيركم من تعلم القرآن وعلمه','رواه البخاري'],
+  ['تبسمك في وجه أخيك لك صدقة','رواه الترمذي'],['من كان يؤمن بالله واليوم الآخر فليقل خيرًا أو ليصمت','متفق عليه'],
+  ['أحب الأعمال إلى الله أدومها وإن قل','متفق عليه'],['خيركم خيركم لأهله','رواه الترمذي'],
+  ['من سلك طريقًا يلتمس فيه علمًا سهل الله له به طريقًا إلى الجنة','رواه مسلم'],['الدين النصيحة','رواه مسلم'],
+  ['لا تغضب','رواه البخاري'],['المسلم من سلم المسلمون من لسانه ويده','متفق عليه']
+];
+const dayIndex = () => Math.floor((Date.now() - new Date(new Date().getFullYear(),0,1)) / 86400000);
+const verseToday = () => VERSES[dayIndex() % VERSES.length];
+const hadithToday = () => HADITHS[dayIndex() % HADITHS.length];
+
+/* ---- التقويم الهجري ---- */
+function hijriParts(d){
+  try{
+    const p = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d||new Date());
+    const g = t => +((p.find(x=>x.type===t)||{}).value||0);
+    return {d:g('day'), m:g('month'), y:parseInt((p.find(x=>x.type==='year')||{}).value)};
+  }catch(e){ return {d:0,m:0,y:0}; }
+}
+const isFriday = () => new Date().getDay() === 5;
+const isRamadan = () => settings().ramadanTest || hijriParts().m === 9;
+
+/* ---- المناسبات ---- */
+const FIXED_OCC = [
+  {title:'رمضان المبارك', hijri:[9,1]}, {title:'عيد الفطر', hijri:[10,1]},
+  {title:'يوم عرفة', hijri:[12,9]}, {title:'عيد الأضحى', hijri:[12,10]},
+  {title:'يوم التأسيس', greg:'02-22'}, {title:'اليوم الوطني', greg:'09-23'}
+];
+function occasionsList(){
+  const list = FIXED_OCC.concat((family?.occasions||[]).map(o=>({title:o.title, greg:o.date, mine:true})));
+  const out = [];
+  const today = new Date(); today.setHours(12,0,0,0);
+  for (const o of list){
+    for (let i=0;i<400;i++){
+      const d = new Date(today.getTime()+i*86400000);
+      let hit = false;
+      if (o.greg){ hit = `${pad2(d.getMonth()+1)}-${pad2(d.getDate())}` === o.greg; }
+      else { const h = hijriParts(d); hit = h.m===o.hijri[0] && h.d===o.hijri[1]; }
+      if (hit){ out.push({title:o.title, days:i, mine:o.mine}); break; }
+    }
+  }
+  return out.sort((a,b)=>a.days-b.days).slice(0,5);
+}
+const daysTxt = n => n===0?'اليوم 🎉':n===1?'بكرة':n===2?'بعد يومين':n<=10?`بعد ${n} أيام`:`بعد ${n} يوم`;
+
+/* ---- لوحة العائلة (من الجوال) ---- */
+let family = store.get('family', null);
+const fkey = () => store.get('fkey', '');
+async function loadFamily(){
+  if (!fkey()) return;
+  try{ const r = await fetch(API+'/api/family?key='+encodeURIComponent(fkey())); if (!r.ok) throw 0; family = await r.json(); store.set('family', family); }catch(e){}
+}
+const activeMessages = () => (family?.messages||[]).filter(m => Date.now()-m.at < (m.days||1)*86400000);
+const weekStars = k => (k.stars||[]).filter(s => Date.now()-s.at < 7*86400000).length;
+
+/* ---- الطقس للأسبوع وتنبيه الغبار ---- */
+let week = store.get('week', null), dust = store.get('dust', null);
+const WICON = c => c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=82?'🌦️':'⛈️';
+async function loadWeek(){
+  const c = city();
+  try{
+    const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=Asia%2FRiyadh&forecast_days=7`)).json();
+    week = j.daily.time.map((t,i)=>({t, code:j.daily.weather_code[i], max:Math.round(j.daily.temperature_2m_max[i]), min:Math.round(j.daily.temperature_2m_min[i])}));
+    store.set('week', week);
+  }catch(e){}
+  try{
+    const a = await (await fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c[1]}&longitude=${c[2]}&hourly=dust&forecast_days=2&timezone=Asia%2FRiyadh`)).json();
+    const now = Date.now(); let max = 0;
+    a.hourly.time.forEach((t,i)=>{ const ts = new Date(t).getTime(); if (ts>=now-3600000 && ts<=now+24*3600000) max = Math.max(max, a.hourly.dust[i]||0); });
+    dust = {max:Math.round(max), at:now}; store.set('dust', dust);
+  }catch(e){}
+}
+const dustAlert = () => dust && dust.max >= 150;
+const dayName = t => new Date(t+'T12:00:00').toLocaleDateString('ar-SA',{weekday:'short'});
+
+/* ---- المباريات ---- */
+let matches = store.get('matches', null);
+async function loadMatches(){
+  try{ const r = await fetch(API+'/api/matches'); if (!r.ok) throw 0; matches = await r.json(); store.set('matches', matches); }catch(e){}
+}
+const matchTime = m => { const d = new Date(m.ts && !/[zZ+]/.test(m.ts.slice(10)) ? m.ts+'Z' : m.ts); return isNaN(d) ? null : d; };
+function matchCards(){
+  if (!matches) return '';
+  const now = Date.now();
+  const next = (matches.next||[]).map(m=>({...m, d:matchTime(m)})).filter(m=>m.d && m.d.getTime()>now-2*3600000).slice(0,8);
+  if (!next.length) return '';
+  const card = m => {
+    const today = m.d.toDateString()===new Date().toDateString();
+    const when = (today?'اليوم ':m.d.toLocaleDateString('ar-SA',{weekday:'long'})+' ')+m.d.toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'});
+    return `<div class="mcard" data-nav tabindex="0"><div class="mt">${m.homeBadge?`<img src="${esc(m.homeBadge)}/tiny" alt="">`:''}<b>${esc(m.home)}</b></div>
+      <span class="vs">ضد</span><div class="mt">${m.awayBadge?`<img src="${esc(m.awayBadge)}/tiny" alt="">`:''}<b>${esc(m.away)}</b></div>
+      <div class="muted" style="font-size:19px;${today?'color:var(--accent)':''}">${esc(when)}</div></div>`;
+  };
+  return `<section><div class="rtitle"><i style="background:#FFC978"></i>مباريات دوري روشن</div><div class="rail">${next.map(card).join('')}</div></section>`;
+}
+function checkMatchReminder(){
+  if (!matches) return;
+  const now = Date.now();
+  (matches.next||[]).forEach(m=>{ const d = matchTime(m); if (!d) return; const mins = (d.getTime()-now)/60000;
+    const key = 'mrem_'+m.home+m.away+m.ts;
+    if (mins>0 && mins<=15 && !store.get(key,false)){ store.set(key,true); toast(`⚽ تبدأ مباراة ${m.home} ضد ${m.away} بعد ${Math.ceil(mins)} دقيقة`); }
+  });
+}
+
+/* ---- البث المباشر من الحرمين ---- */
+const LIVE = [
+  {title:'الحرم المكي · مباشر', sub:'قناة القرآن الكريم', ch:'UCos52azQNBgW63_9uDJoPDA', color:'#fff', bg:'linear-gradient(135deg,#059669,#0f766e)'},
+  {title:'المسجد النبوي · مباشر', sub:'قناة السنة النبوية', ch:'UCROKYPep-UuODNwyipe6JMw', color:'#fff', bg:'linear-gradient(135deg,#2563eb,#0891b2)'}
+];
+function playLive(i){ const l = LIVE[i]; playQueue([{title:l.title, live:l.ch}], 0); }
+
+/* ---- الأذان ---- */
+const ADHAN_VIDEO = '7Go9C726vfE';
+let adhanYt = null, resumeAfterAdhan = false;
+function checkAdhan(){
+  if (!prayer || settings().adhan === false) return;
+  const now = Date.now();
+  for (const [k,ar] of PRAYERS){
+    if (k==='Sunrise') continue;
+    const t = toDate(prayer.times[k]).getTime();
+    const key = 'adhan_'+todayKey()+'_'+k;
+    if (now>=t && now<t+120000 && !store.get(key,false)){
+      store.set(key,true);
+      showAdhan(k==='Dhuhr' && isFriday() ? 'الجمعة' : ar);
+      break;
+    }
+  }
+}
+function showAdhan(name){
+  if (playerOn() && yt && yt.getPlayerState && yt.getPlayerState()===1){ yt.pauseVideo(); resumeAfterAdhan = true; paused = true; }
+  hideSaver();
+  const o = document.getElementById('overlay');
+  o.innerHTML = `<div class="ovl adhan"><div id="adhanyt" style="position:absolute;width:1px;height:1px;opacity:0"></div>
+    <div style="font-size:34px;color:#C4D6CB">${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'})}</div>
+    <div style="font-size:96px;font-weight:700;line-height:1.2">حان الآن وقت صلاة ${esc(name)}</div>
+    <div style="font-size:30px;color:#C4D6CB">${esc(city()[0])} · اللهم رب هذه الدعوة التامة والصلاة القائمة</div>
+    <button class="btn primary" data-nav onclick="closeAdhan()">إغلاق</button></div>`;
+  o.classList.add('on'); focusEl(o.querySelector('[data-nav]'));
+  const start = () => { try{ adhanYt = new YT.Player('adhanyt', {videoId:ADHAN_VIDEO, playerVars:{autoplay:1,controls:0}, events:{onStateChange:e=>{ if(e.data===0) closeAdhan(); }}}); }catch(e){} };
+  if (ytReady) start(); else setTimeout(()=>{ if (ytReady) start(); }, 3000);
+  setTimeout(()=>{ if (document.querySelector('#overlay .adhan')) closeAdhan(); }, 5*60000);
+}
+function closeAdhan(){
+  try{ adhanYt && adhanYt.destroy(); }catch(e){} adhanYt = null;
+  closeOverlay();
+  if (resumeAfterAdhan && yt){ yt.playVideo(); paused = false; } resumeAfterAdhan = false;
+}
+
+/* ---- الطبقة فوق الشاشة (أذان، نوم، راحة) ---- */
+const overlayOn = () => document.getElementById('overlay').classList.contains('on');
+function closeOverlay(){ const o = document.getElementById('overlay'); o.classList.remove('on'); o.innerHTML=''; render(true); }
+
+/* ---- وقت النوم ---- */
+function bedtimeActive(){
+  const s = settings(); if (!s.bedtime || isAdmin()) return false;
+  if (store.get('bedUnlock','') === todayKey()) return false;
+  const [bh,bm] = (s.bedtimeAt||'21:30').split(':').map(Number);
+  const now = new Date(); const mins = now.getHours()*60+now.getMinutes();
+  const bed = bh*60+bm, wake = 5*60+30;
+  return bed > wake ? (mins>=bed || mins<wake) : (mins>=bed && mins<wake);
+}
+function showBedtime(){
+  if (document.querySelector('#overlay .bed')) return;
+  if (playerOn()) closePlayer();
+  const o = document.getElementById('overlay');
+  o.innerHTML = `<div class="ovl bed"><div style="font-size:120px">🌙</div>
+    <div style="font-size:84px;font-weight:700">تصبحون على خير</div>
+    <div style="font-size:30px;color:#A3ADC4">وقت النوم · الشاشة ترجع تشتغل الصبح إن شاء الله</div>
+    <div style="font-size:26px;color:#A3ADC4">«باسمك اللهم أموت وأحيا»</div>
+    <button class="btn" data-nav onclick="bedUnlock()">${svg(I.lock,24)} فتح برمز المدير</button></div>`;
+  o.classList.add('on'); focusEl(o.querySelector('[data-nav]'));
+}
+function bedUnlock(){ store.set('pendingBedUnlock', true); closeOverlay(); go('pin'); }
+
+/* ---- مؤقت المذاكرة ---- */
+const STUDY_OK = ['quran','deen','learn','english'];
+const studyUntil = () => store.get('studyUntil', 0);
+const studyOn = () => Date.now() < studyUntil() && !isAdmin();
+function startStudy(mins){ store.set('studyUntil', Date.now()+mins*60000); toast(`بدأ وقت المذاكرة · ${mins} دقيقة 📚`); go('home'); render(true); }
+function stopStudy(){ if (!isAdmin()) return toast('إيقاف المذاكرة للمدير'); store.set('studyUntil', 0); toast('انتهى وقت المذاكرة'); render(true); }
+function checkStudyAuto(){
+  const s = settings(); if (!s.studyAuto || !prayer) return;
+  const asr = toDate(prayer.times.Asr).getTime(); const key = 'studyAuto_'+todayKey();
+  if (Date.now()>=asr+20*60000 && Date.now()<asr+40*60000 && !store.get(key,false)){ store.set(key,true); startStudy(s.studyMins||60); }
+}
+function studyBlocked(catId){ return studyOn() && !STUDY_OK.includes(catId); }
+const studyLeft = () => Math.max(0, Math.ceil((studyUntil()-Date.now())/60000));
+
+/* ---- شاشة الراحة ---- */
+let saverTimer = null, saverIdx = 0;
+function photoUrls(){
+  const k = fkey(); if (!k || !family?.photos?.length) return [];
+  return family.photos.map(p => `${API}/api/family/photo?id=${encodeURIComponent(p.id)}&key=${encodeURIComponent(k)}`);
+}
+function showSaver(){
+  if (overlayOn() || playerOn()) return;
+  const photos = photoUrls(); const np = nextPrayer(); const [v,ref] = verseToday();
+  const o = document.getElementById('overlay');
+  o.innerHTML = `<div class="ovl saver">${photos.length?`<img id="saverImg" class="kb" src="${photos[0]}" alt="">`:''}<div class="saverShade"></div>
+    <div class="saverBody">
+      <div style="font-size:150px;font-weight:600;line-height:1">${new Date().toLocaleTimeString('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit'}).replace(/\s?[صم]$/,'')}</div>
+      <div style="font-size:34px;color:#D5DBE8">${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})} · ${(()=>{try{return new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'})}catch(e){return ''}})()}</div>
+      ${np?`<div class="chip ok" style="font-size:30px;padding:14px 28px;margin-top:10px">${svg(I.moon,30)} ${esc(np.ar)} ${fmt12(np.time)}</div>`:''}
+      ${weather?`<div style="font-size:30px;color:#D5DBE8">${weather.t}° · ${esc(WCODE(weather.code))}</div>`:''}
+      <div style="font-size:34px;margin-top:24px;max-width:1200px">﴿${esc(v)}﴾ <span style="font-size:22px;color:#A3ADC4">${esc(ref)}</span></div>
+    </div></div>`;
+  o.classList.add('on');
+  clearInterval(saverTimer); saverIdx = 0;
+  if (photos.length > 1) saverTimer = setInterval(()=>{ const im = document.getElementById('saverImg'); if (!im) return clearInterval(saverTimer);
+    saverIdx = (saverIdx+1) % photos.length; im.style.opacity = 0; setTimeout(()=>{ im.src = photos[saverIdx]; im.classList.remove('kb'); void im.offsetWidth; im.classList.add('kb'); im.style.opacity = 1; }, 800); }, 20000);
+}
+function hideSaver(){ if (document.querySelector('#overlay .saver')){ clearInterval(saverTimer); closeOverlay(); return true; } return false; }
+
+/* ---- الوضع الليلي ---- */
+function applyPeriod(){
+  let p = 'day';
+  if (prayer){ const n = Date.now(), f = toDate(prayer.times.Fajr).getTime(), sr = toDate(prayer.times.Sunrise).getTime()+3*3600000,
+    a = toDate(prayer.times.Asr).getTime()+60*60000, m = toDate(prayer.times.Maghrib).getTime()+45*60000;
+    p = n < f ? 'night' : n < sr ? 'morning' : n < a ? 'day' : n < m ? 'evening' : 'night'; }
+  else { const h = new Date().getHours(); p = h<5?'night':h<10?'morning':h<16?'day':h<19?'evening':'night'; }
+  ['morning','day','evening','night'].forEach(x=>document.body.classList.toggle('p-'+x, x===p));
+}
+function applyNight(){ applyPeriod();
+  const s = settings(); let night = false;
+  if (s.nightMode !== false && prayer){ const now = Date.now(); night = now >= toDate(prayer.times.Isha).getTime()+30*60000 || now < toDate(prayer.times.Fajr).getTime(); }
+  document.body.classList.toggle('night', night);
+}
+
+/* ---- أقسام الرئيسية الجديدة ---- */
+function alertsStrip(){
+  const items = [];
+  activeMessages().slice(0,2).forEach(m => items.push(`<div class="alert msg">💬 <b>${esc(m.text)}</b>${m.from?` <span class="muted">— ${esc(m.from)}</span>`:''}</div>`));
+  if (dustAlert()) items.push(`<div class="alert dust">🌪️ <b>تنبيه غبار</b> <span class="muted">· يُتوقع غبار اليوم، سكّروا الشبابيك</span></div>`);
+  if (studyOn()) items.push(`<div class="alert study">📚 <b>وقت المذاكرة</b> <span class="muted">· باقي ${studyLeft()} دقيقة · الترفيه مقفل</span></div>`);
+  if (isFriday()) items.push(`<div class="alert fri">🕌 <b>جمعة مباركة</b> <span class="muted">· لا تنسون سورة الكهف والإكثار من الصلاة على النبي ﷺ</span></div>`);
+  return items.length ? `<div class="alerts">${items.join('')}</div>` : '';
+}
+function ramadanCard(){
+  if (!isRamadan() || !prayer) return '';
+  const now = Date.now(); const mg = toDate(prayer.times.Maghrib).getTime(); const fj = toDate(prayer.times.Fajr).getTime();
+  let label, target;
+  if (now < fj){ label='باقي على السحور (الفجر)'; target=fj; } else if (now < mg){ label='باقي على الإفطار'; target=mg; } else { label='باقي على السحور (الفجر)'; target=fj+86400000; }
+  const m = Math.max(0, Math.round((target-now)/60000));
+  return `<section class="ramadan"><div><div style="font-size:24px;color:#FFD99A">🌙 رمضان كريم · اليوم ${hijriParts().d}</div>
+    <div style="font-size:52px;font-weight:700">${label}: ${Math.floor(m/60)}:${pad2(m%60)}</div>
+    <div style="font-size:23px;color:#D9C7A8">الإفطار ${fmt12(prayer.times.Maghrib)} · التراويح بعد العشاء ${fmt12(prayer.times.Isha)}</div></div>
+    <div style="font-size:26px;max-width:640px;line-height:1.6">«اللهم إنك عفو تحب العفو فاعف عني» <span class="muted" style="font-size:18px">رواه الترمذي</span></div></section>`;
+}
+function liveAndVerse(){
+  const [v,vr] = verseToday(); const [h,hr] = hadithToday();
+  return `<div style="display:flex;gap:22px;flex-shrink:0">
+    ${LIVE.map((l,i)=>`<button class="live" data-nav onclick="playLive(${i})" style="background:${l.bg}"><span class="dot"></span><span style="font-size:27px;font-weight:700;color:${l.color}">${l.title}</span><span class="muted" style="font-size:19px">${l.sub}</span></button>`).join('')}
+    <section class="verse" data-nav tabindex="0"><div class="muted" style="font-size:19px">آية اليوم</div><div style="font-size:29px;line-height:1.6">﴿${esc(v)}﴾ <span class="muted" style="font-size:18px">${esc(vr)}</span></div>
+      <div class="muted" style="font-size:19px;margin-top:4px">حديث اليوم</div><div style="font-size:24px;line-height:1.6">«${esc(h)}» <span class="muted" style="font-size:18px">${esc(hr)}</span></div></section>
+  </div>`;
+}
+function familyBoard(){
+  const occ = occasionsList();
+  const kids = family?.kids||[];
+  const msgs = activeMessages();
+  const wk = (week||[]).slice(0,7);
+  const card = (title, body, color) => `<section class="bcard" data-nav tabindex="0"><div class="rtitle" style="font-size:24px"><i style="background:${color}"></i>${title}</div>${body}</section>`;
+  const weatherBody = wk.length ? `<div class="wk">${wk.map(d=>`<div><span>${dayName(d.t)}</span><b>${WICON(d.code)}</b><span>${d.max}°/${d.min}°</span></div>`).join('')}</div>${dust?`<div class="muted" style="font-size:18px;margin-top:6px">الغبار: ${dust.max} ميكروغرام/م³ ${dustAlert()?'· <span style="color:var(--bad)">مرتفع</span>':'· طبيعي'}</div>`:''}` : '<div class="muted">جاري التحميل…</div>';
+  const occBody = occ.map(o=>`<div class="row" style="justify-content:space-between;font-size:22px;padding:4px 0"><span>${o.mine?'🎂 ':''}${esc(o.title)}</span><span class="muted">${daysTxt(o.days)}</span></div>`).join('');
+  const linked = !!fkey();
+  const kidsBody = kids.length ? kids.slice(0,5).map(k=>{ const n = weekStars(k); return `<div class="row" style="justify-content:space-between;font-size:22px;padding:4px 0"><span>${esc(k.name)}</span><span style="color:var(--accent);font-weight:700">${'★'.repeat(Math.min(n,10))}${n>10?' +'+(n-10):''} ${n}</span></div>`; }).join('')
+    : `<div class="muted" style="font-size:20px;line-height:1.6">${linked?'أضف أسماء الأطفال من صفحة العائلة في جوالك':'اربط لوحة العائلة من إعدادات المدير'}</div>`;
+  const msgBody = msgs.length ? msgs.slice(0,3).map(m=>`<div style="font-size:21px;padding:4px 0;line-height:1.5">💬 ${esc(m.text)}${m.from?` <span class="muted" style="font-size:17px">— ${esc(m.from)}</span>`:''}</div>`).join('')
+    : `<div class="muted" style="font-size:20px;line-height:1.6">${linked?'ما فيه رسائل اليوم':'اربط لوحة العائلة من إعدادات المدير'}</div>`;
+  return `<div class="board">${card('طقس الأسبوع', weatherBody, '#A9C8FF')}${card('رسائل العائلة', msgBody, '#7FE0B0')}${card('نجوم الأسبوع', kidsBody, 'var(--accent)')}${card('المناسبات', occBody, '#FFB0CF')}</div>`;
+}
+
+/* ---- ربط لوحة العائلة: إدخال الرمز (٨ أرقام) ---- */
+let fkBuf = '';
+function viewFkey(){
+  if (!isAdmin()){ go('pin'); return ''; }
+  return header('للمدير فقط','ربط لوحة العائلة', true) + `
+  <section style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
+    <div style="font-size:34px;font-weight:600">اكتب رمز العائلة (٨ أرقام)</div>
+    <div class="dots">${[0,1,2,3,4,5,6,7].map(i=>`<i class="${i<fkBuf.length?'f':''}"></i>`).join('')}</div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-nav onclick="fkKey('${n}')">${n}</button>`).join('')}
+      <button data-nav onclick="fkKey('del')" style="font-size:26px">مسح</button><button data-nav onclick="fkKey('0')">0</button><button data-nav onclick="history.back()" style="font-size:26px">إلغاء</button></div>
+    <div class="muted" style="font-size:22px">نفس الرمز اللي تدخل فيه صفحة العائلة من جوالك</div>
+  </section>`;
+}
+async function fkKey(k){
+  if (k==='del'){ fkBuf = fkBuf.slice(0,-1); return render(true); }
+  if (fkBuf.length>=8) return; fkBuf += k;
+  if (fkBuf.length<8) return render(true);
+  const code = fkBuf; fkBuf = '';
+  try{ const r = await fetch(API+'/api/family?key='+encodeURIComponent(code)); if (!r.ok) throw 0; family = await r.json(); store.set('family', family); store.set('fkey', code); toast('تم ربط لوحة العائلة ✅'); go('settings'); }
+  catch(e){ toast('الرمز غلط'); render(); }
+}
+
+/* ---- الفحص الدوري ---- */
+let lastActivity = Date.now();
+function tick(){
+  checkAdhan(); checkStudyAuto(); checkMatchReminder(); applyNight();
+  if (bedtimeActive()) showBedtime();
+  else if (document.querySelector('#overlay .bed')) closeOverlay();
+  if (settings().saver !== false && !overlayOn() && !playerOn() && Date.now()-lastActivity > 5*60000) showSaver();
+}
+
+(async function init(){
+  fit(); readHash(); applyPeriod(); applyMouse();
+  await loadConfig();
+  render();
+  await loadPrayer(false);
+  render(true);
+  Promise.all([loadWeather(), loadFeeds(), loadFamily(), loadWeek(), loadMatches()]).then(()=>render(true));
+  applyNight(); tick(); setInterval(tick, 15000);
+  setInterval(()=>{ loadFamily().then(()=>{ if (route==='home' && !playerOn() && !overlayOn() && Date.now()-lastKey>30000) render(true); }); }, 2*60000);
+  setInterval(()=>{ loadWeek(); loadMatches(); }, 60*60000);
+  setInterval(()=>{ loadWeather(); loadFeeds().then(()=>{ if (!playerOn() && Date.now()-lastKey>60000) render(true); }); }, 30*60000);
+  setInterval(()=>{
+    if (role==='admin' && Date.now()>adminUntil){ setAdmin(false); if (route==='settings') go('home'); }
+    const k = todayKey()+'|'+city()[0]; if (!prayer || prayer.key!==k) loadPrayer(true);
+    checkMorning();
+    if (!playerOn() && Date.now()-lastKey > 60000 && !(document.activeElement && document.activeElement.tagName==='INPUT')) render(true);
+  }, 30000);
+  checkMorning();
+  checkUpdate(); setInterval(checkUpdate, 5*60000);
+})();
+</script>
+</body>
+</html>

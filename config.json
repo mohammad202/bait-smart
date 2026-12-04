@@ -1,0 +1,322 @@
+{
+  "homeName": "البيت سمارت",
+  "adminAutoLockMinutes": 10,
+  "morning": {
+    "enabled": true,
+    "offsetMinutes": 15,
+    "windowMinutes": 90,
+    "items": [
+      {
+        "title": "سورة البقرة · مشاري العفاسي",
+        "url": "https://www.youtube.com/watch?v=Zrovi_d3WQQ"
+      },
+      {
+        "title": "أذكار الصباح · مشاري العفاسي",
+        "url": "https://www.youtube.com/watch?v=OIWahnI8rSI"
+      }
+    ]
+  },
+  "categories": [
+    {
+      "id": "quran",
+      "title": "القرآن الكريم",
+      "sub": "تلاوات وتفسير",
+      "color": "#9DEBC1",
+      "bg": "#1B2A22",
+      "chip": "#2E4A3A",
+      "icon": "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6M9 11h6",
+      "items": [
+        {
+          "title": "سورة البقرة · العفاسي",
+          "url": "https://www.youtube.com/watch?v=Zrovi_d3WQQ"
+        },
+        {
+          "title": "سورة الكهف · العفاسي",
+          "url": "https://www.youtube.com/watch?v=fLHVCOLU_WI"
+        },
+        {
+          "title": "الرقية الشرعية · العفاسي",
+          "url": "https://www.youtube.com/watch?v=waxbAKa-9Fc"
+        },
+        {
+          "title": "جزء عمّ للأطفال مع الترديد",
+          "url": "https://www.youtube.com/playlist?list=PLqdUJmanBvLhz-B89Nl7C7JtibjivWplN"
+        }
+      ],
+      "channels": [
+        "UCmMcOjsVehVlEOteyrhjI2Q"
+      ],
+      "grad": "linear-gradient(135deg,#16a34a,#0d9488)"
+    },
+    {
+      "id": "deen",
+      "title": "دروس دينية",
+      "sub": "محاضرات وقصص",
+      "color": "#A9C8FF",
+      "bg": "#1A2333",
+      "chip": "#2A3A57",
+      "icon": "M12 3l3 4h-6zM6 21V11l6-4 6 4v10M10 21v-5h4v5",
+      "items": [
+        {
+          "title": "قصص الأنبياء · نبيل العوضي",
+          "url": "https://www.youtube.com/playlist?list=PLbDRORmj0gydNzexxDf-HufsQLbT3GIJl"
+        },
+        {
+          "title": "قصص الأنبياء ج2 · نبيل العوضي",
+          "url": "https://www.youtube.com/playlist?list=PLbDRORmj0gyevDGklUqlVqkxhulsF6IDq"
+        },
+        {
+          "title": "أذكار الصباح · العفاسي",
+          "url": "https://www.youtube.com/watch?v=OIWahnI8rSI"
+        },
+        {
+          "title": "أذكار المساء · العفاسي",
+          "url": "https://www.youtube.com/watch?v=TGtdZmxsM5Q"
+        },
+        {
+          "title": "أذكار بعد الصلاة · العفاسي",
+          "url": "https://www.youtube.com/watch?v=BQxnb6DzyzI"
+        }
+      ],
+      "channels": [
+        "UCpPZKwayH_pWPF20Ls0hgVw"
+      ],
+      "grad": "linear-gradient(135deg,#2563eb,#0891b2)"
+    },
+    {
+      "id": "movies",
+      "title": "الأفلام",
+      "sub": "نتفليكس · شاهد · إعلانات جديدة",
+      "color": "#FFC978",
+      "bg": "#2A2116",
+      "chip": "#4A3518",
+      "icon": "M4 6h16v13H4zM4 10h16M8 6l2 4M13 6l2 4",
+      "apps": [
+        "netflix",
+        "shahid",
+        "youtube"
+      ],
+      "channels": [
+        "UCjX3CVVmXkH9k8ilVaNn5MQ"
+      ],
+      "items": [],
+      "grad": "linear-gradient(135deg,#f59e0b,#ef4444)"
+    },
+    {
+      "id": "turkish",
+      "title": "المسلسلات التركية",
+      "sub": "شاهد · نتفليكس · يوتيوب",
+      "color": "#FFB0CF",
+      "bg": "#2A1A22",
+      "chip": "#4A2A3A",
+      "icon": "M3 5h18v12H3zM8 21h8M10 9l5 2.5-5 2.5z",
+      "apps": [
+        "shahid",
+        "netflix",
+        "youtube"
+      ],
+      "items": [],
+      "grad": "linear-gradient(135deg,#db2777,#9333ea)"
+    },
+    {
+      "id": "sport",
+      "title": "رياضة",
+      "sub": "مباريات وتمارين",
+      "color": "#FFC978",
+      "bg": "#2A2116",
+      "chip": "#4A3518",
+      "icon": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7l4 3-1.5 4.5h-5L8 10z",
+      "items": [
+        {
+          "title": "ملخصات دوري روشن · SSC",
+          "url": "https://www.youtube.com/playlist?list=PLbWCecj805OsNzQNS74EMiuQFlVGnbGmC"
+        },
+        {
+          "title": "أهداف دوري روشن · SSC",
+          "url": "https://www.youtube.com/playlist?list=PLbWCecj805OvK_EOQ5hZpGTWlSF1e0jcD"
+        }
+      ],
+      "channels": [
+        "UCtg2J1j1oWhx8_TXl8DEDfw"
+      ],
+      "grad": "linear-gradient(135deg,#f97316,#eab308)"
+    },
+    {
+      "id": "motivate",
+      "title": "تحفيز العائلة",
+      "sub": "قصص نجاح وقيم",
+      "color": "#FFB0CF",
+      "bg": "#2A1A22",
+      "chip": "#4A2A3A",
+      "icon": "M12 21s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z",
+      "items": [
+        {
+          "title": "خواطر 5 · أحمد الشقيري",
+          "url": "https://www.youtube.com/playlist?list=PLFD859E3884F28AB5"
+        },
+        {
+          "title": "خواطر 9 · أحمد الشقيري",
+          "url": "https://www.youtube.com/playlist?list=PLM7DHPAGxHOEWklGTbrQUoSEq7Ij-V7Df"
+        },
+        {
+          "title": "خواطر 10 · أحمد الشقيري",
+          "url": "https://www.youtube.com/playlist?list=PLM7DHPAGxHOG-oW-M-rLEn_eXDGX9qLnE"
+        }
+      ],
+      "channels": [
+        "UC_Ds7nedV3NqYf0zhpYti4A"
+      ],
+      "grad": "linear-gradient(135deg,#e11d48,#f472b6)"
+    },
+    {
+      "id": "learn",
+      "title": "تعليم الأطفال",
+      "sub": "حروف وعلوم ولغات",
+      "color": "#C9B8FF",
+      "bg": "#1F1B2E",
+      "chip": "#352C52",
+      "icon": "M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5M22 9v6",
+      "items": [
+        {
+          "title": "الحروف العربية · آدم ومشمش",
+          "url": "https://www.youtube.com/playlist?list=PLrSBSFHjB6e2r5q5IoqAygK4HNjkQQs2D"
+        },
+        {
+          "title": "أغاني تعليمية · آدم ومشمش",
+          "url": "https://www.youtube.com/playlist?list=PLrSBSFHjB6e2J1jIY_AdLS8AvYsS3N-p3"
+        },
+        {
+          "title": "السيرة النبوية للأطفال",
+          "url": "https://www.youtube.com/playlist?list=PLG1oN-I474Wt-eEQwMggkTYfmrzavNVxy"
+        },
+        {
+          "title": "سيرة رسول الله (رسوم متحركة)",
+          "url": "https://www.youtube.com/playlist?list=PLEbF07nYAB8JmXYI7mfq_6c-dinh6V0pC"
+        }
+      ],
+      "channels": [
+        "UC2mcPN2YDX31oaLnfZScx_g",
+        "UCozAuGJZ5MPoijz8IE_1Gtw"
+      ],
+      "grad": "linear-gradient(135deg,#7c3aed,#2563eb)"
+    },
+    {
+      "id": "english",
+      "title": "دروس إنجليزي",
+      "sub": "للكبار والأطفال",
+      "color": "#A9C8FF",
+      "bg": "#1A2333",
+      "chip": "#2A3A57",
+      "icon": "M4 5h16v12H8l-4 4zM8 9h8M8 13h5",
+      "items": [
+        {
+          "title": "كورس الإنجليزي من الصفر · ZAmericanEnglish",
+          "url": "https://www.youtube.com/playlist?list=PLp22-4PivYmIFAnru_L7fnMhSV5YffLTZ"
+        },
+        {
+          "title": "تعلّم الإنجليزي من الصفر · English With Samir",
+          "url": "https://www.youtube.com/playlist?list=PLMfVxYFkIIeggvfAB44spdFEOskc9ZsGU"
+        },
+        {
+          "title": "حروف وأغاني للأطفال · Super Simple Songs",
+          "url": "https://www.youtube.com/playlist?list=PLA97C586F2A087980"
+        },
+        {
+          "title": "A to Z للأطفال · Dream English Kids",
+          "url": "https://www.youtube.com/playlist?list=PLYzr3Vg8woe17_QzutCztHmFHW1TXbE9i"
+        }
+      ],
+      "channels": [
+        "UCHrD4qdeQc1BbpG6EPqDBcA",
+        "UCLsooMJoIpl_7ux2jvdPB-Q"
+      ],
+      "grad": "linear-gradient(135deg,#0ea5e9,#6366f1)"
+    }
+  ],
+  "apps": {
+    "shahid": {
+      "name": "شاهد",
+      "package": "net.mbc.shahidTV",
+      "url": "https://shahid.mbc.net",
+      "family": true
+    },
+    "netflix": {
+      "name": "نتفليكس",
+      "package": "com.netflix.ninja",
+      "url": "https://www.netflix.com",
+      "family": true
+    },
+    "youtube": {
+      "name": "يوتيوب",
+      "package": "com.google.android.youtube.tv",
+      "url": "https://www.youtube.com",
+      "family": true
+    }
+  },
+  "sites": [
+    {
+      "name": "جوجل",
+      "url": "https://www.google.com/?safe=active",
+      "note": "بحث",
+      "family": true
+    },
+    {
+      "name": "ويكيبيديا",
+      "url": "https://ar.wikipedia.org",
+      "note": "موسوعة",
+      "family": true
+    },
+    {
+      "name": "منصة مدرستي",
+      "url": "https://schools.madrasati.sa",
+      "note": "تعليم",
+      "family": true
+    }
+  ],
+  "news": {
+    "title": "الأخبار",
+    "channels": [
+      "UCahpxixMCwoANAftn6IxkTg"
+    ],
+    "enabled": true
+  },
+  "household": [
+    {
+      "title": "قرآن ودعاء الصباح",
+      "when": "بعد الفجر"
+    },
+    {
+      "title": "مذاكرة الأطفال",
+      "when": "بعد العصر"
+    },
+    {
+      "title": "أذكار المساء",
+      "when": "المغرب"
+    },
+    {
+      "title": "وقت العائلة",
+      "when": "بعد العشاء"
+    }
+  ],
+  "homeRails": [
+    "quran",
+    "learn",
+    "english",
+    "deen",
+    "motivate",
+    "sport",
+    "movies"
+  ],
+  "friday": {
+    "items": [
+      {
+        "title": "سورة الكهف · مشاري العفاسي",
+        "url": "https://www.youtube.com/watch?v=fLHVCOLU_WI"
+      },
+      {
+        "title": "أذكار الصباح · مشاري العفاسي",
+        "url": "https://www.youtube.com/watch?v=OIWahnI8rSI"
+      }
+    ]
+  }
+}
