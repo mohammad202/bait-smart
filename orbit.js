@@ -17,7 +17,11 @@ function orbitItems() {
     { kind: 'go', id: 'browse', title: 'البحث', bg: 'linear-gradient(135deg,#0ea5e9,#1e3a8a)', fg: '#fff', emoji: '🔎', sub: 'بحث وتصفح' },
     { kind: 'go', id: 'remote', title: 'جوالك ريموت', bg: 'linear-gradient(135deg,#334155,#0f172a)', fg: '#fff', emoji: '📱', sub: 'تحكم' },
   ];
-  return [...apps, ...cats, ...extra];
+  const dev = (typeof deviceApps === 'function' ? deviceApps() : []).map((a) => {
+    const ic = appIcon(a.pkg) || '';
+    return { kind: 'pkg', id: a.pkg, title: a.label, bg: ic[0] === 'B' ? `#111 url(${ic.slice(1)}) center/cover` : '#1c2433', fg: '#fff', label: ic[0] === 'B' ? '' : a.label, img: ic[0] === 'I' ? ic.slice(1) : '', sub: 'تطبيق مثبّت' };
+  });
+  return [...apps, ...dev, ...cats, ...extra];
 }
 
 function orbitLayout(animate) {
@@ -45,6 +49,7 @@ function orbitOpen(i) {
   const it = ORB.items[ORB.sel]; if (!it) return;
   store.set('orbSel', ORB.sel);
   if (it.kind === 'app') openApp(it.id);
+  else if (it.kind === 'pkg') openPkg(it.id);
   else if (it.kind === 'cat') go('cat', it.id);
   else go(it.id);
 }
@@ -53,7 +58,7 @@ function viewOrbit() {
   ORB.items = orbitItems();
   ORB.sel = Math.min(store.get('orbSel', 0), ORB.items.length - 1);
   const cards = ORB.items.map((it, i) => `<button class="orb-item" onclick="orbitOpen(${i})" style="background:${esc(it.bg)};color:${esc(it.fg)}">
-      ${it.emoji ? `<span class="orb-e">${it.emoji}</span>` : it.icon && typeof I !== 'undefined' && I[it.icon] ? `<span class="orb-e">${svg(I[it.icon], 70)}</span>` : ''}
+      ${it.img ? `<img src="${it.img}" alt="" style="width:90px;height:90px">` : it.emoji ? `<span class="orb-e">${it.emoji}</span>` : it.icon && typeof I !== 'undefined' && I[it.icon] ? `<span class="orb-e">${svg(I[it.icon], 70)}</span>` : ''}
       <span class="orb-l">${esc(it.label || it.title)}</span></button>`).join('');
   setTimeout(() => { orbitLayout(false); const f = document.getElementById('orbFocus'); if (f) f.focus({ preventScroll: true }); }, 0);
   return header('🪐 عالم التطبيقات', 'المدار', true) + `<main class="orb-world">

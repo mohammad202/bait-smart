@@ -405,6 +405,10 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 .pring{position:relative;width:84px;height:84px;flex-shrink:0}
 .pr-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
 .pr-in b{font-size:22px;font-variant-numeric:tabular-nums}.pr-in span{font-size:14px;color:var(--mute)}
+.app.devapp{background:#1c1c22;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;padding:0}
+.app.devapp img.bn{width:100%;height:100%;object-fit:cover}
+.app.devapp img.ic{width:72px;height:72px}
+.app.devapp span{font-size:20px;font-weight:600;padding:0 10px;text-align:center;line-height:1.2;max-height:2.4em;overflow:hidden}
 </style>
 </head>
 <body>
@@ -661,6 +665,29 @@ function installedApps(){
   const ids = Object.keys(CFG.apps||{});
   if (window.SmartHome && typeof SmartHome.hasApp === 'function') return ids.filter(id => { try{ return SmartHome.hasApp(CFG.apps[id].package); }catch(e){ return true; } });
   return ids;
+}
+/* كل التطبيقات المثبّتة على التلفزيون (غير اللي في القائمة) */
+let DEV_APPS = null; const APP_ICONS = {};
+function deviceApps(){
+  if (DEV_APPS) return DEV_APPS;
+  if (!(window.SmartHome && typeof SmartHome.listApps === 'function')) return (DEV_APPS = []);
+  const known = new Set(Object.values(CFG.apps||{}).map(a=>a.package));
+  try{ DEV_APPS = JSON.parse(SmartHome.listApps()).filter(a => !known.has(a.pkg)).sort((a,b)=>a.label.localeCompare(b.label,'ar')); }catch(e){ DEV_APPS = []; }
+  return DEV_APPS;
+}
+function appIcon(pkg){
+  if (APP_ICONS[pkg] === undefined){ try{ APP_ICONS[pkg] = SmartHome.appIcon(pkg) || ''; }catch(e){ APP_ICONS[pkg] = ''; } }
+  return APP_ICONS[pkg];
+}
+function openPkg(pkg){
+  if (!isAdmin()) return toast('هذا التطبيق يحتاج موافقة المدير');
+  if (window.SmartHome) SmartHome.startApplication(pkg);
+}
+function allAppsRow(){
+  const list = deviceApps(); if (!list.length) return '';
+  return `<section><div class="rtitle">كل التطبيقات (${list.length})</div><div class="rail apps">${list.map(a=>{
+    const ic = appIcon(a.pkg), banner = ic[0]==='B', src = ic.slice(1), locked = !isAdmin();
+    return `<button class="app devapp ${locked?'lock':''}" data-nav onclick="openPkg(${jsq(a.pkg)})">${src?`<img src="${src}" alt="" class="${banner?'bn':'ic'}">`:''}${banner?'':`<span>${esc(a.label)}</span>`}</button>`; }).join('')}</div></section>`;
 }
 function appsRow(){
   const ids = installedApps(); if (!ids.length) return '';
@@ -934,6 +961,7 @@ function viewHome(){
     ${alertsStrip()}
     ${ramadanCard()}
     ${appsRow()}
+    ${allAppsRow()}
     <section><div class="rtitle">الأقسام</div><div class="rail">${tiles}</div></section>
     <div class="group"><div class="gtitle">🏠 البيت اليوم</div>
       ${prayerStrip()}
