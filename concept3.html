@@ -115,6 +115,20 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 .ft em{font-style:normal;width:54px;height:54px;border-radius:16px;background:rgba(34,211,238,.12);display:flex;align-items:center;justify-content:center;font-size:26px}
 .ft b{display:block;font-size:21px}.ft span{font-size:16px;color:#a1a1aa}
 
+
+/* ===== مودات البيت (Halde) ===== */
+.room{position:absolute;inset:0;background:url(https://picsum.photos/id/1048/1920/1080) center/cover;filter:brightness(.45) saturate(.8)}
+.warm{position:absolute;inset:0;background:radial-gradient(28% 34% at 38% 46%,rgba(255,170,90,.45),transparent 70%),radial-gradient(18% 22% at 62% 40%,rgba(255,190,120,.3),transparent 70%);mix-blend-mode:screen}
+.hot{position:absolute;display:flex;align-items:center;gap:10px;font-size:20px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px}
+.hot i{width:12px;height:12px;border-radius:50%;background:#ffb86b;box-shadow:0 0 14px #ffb86b}
+.gp{position:absolute;right:150px;top:130px;bottom:60px;width:470px;border-radius:30px;background:rgba(20,16,12,.55);border:1px solid rgba(255,255,255,.12);padding:28px;display:flex;flex-direction:column;gap:16px}
+.scn{display:grid;grid-template-columns:1fr 1fr;gap:12px}.scn div{height:96px;border-radius:20px;background:rgba(255,255,255,.07);padding:14px 16px;font-size:20px;display:flex;flex-direction:column;justify-content:space-between}.scn div.on{background:linear-gradient(135deg,rgba(255,160,80,.5),rgba(255,110,60,.25));box-shadow:inset 0 0 0 1px rgba(255,190,130,.6)}
+.tg{display:flex;justify-content:space-between;align-items:center;font-size:22px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.sw{width:64px;height:36px;border-radius:999px;background:rgba(255,255,255,.18);position:relative}.sw::after{content:"";position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;background:#fff}
+.sw.on{background:#ff8a3d}.sw.on::after{right:auto;left:4px}
+.dot{font-family:ui-monospace,monospace;font-size:64px;letter-spacing:4px;color:#ffd7a8;text-shadow:0 0 18px rgba(255,170,90,.5)}
+.toast2{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);padding:16px 28px;border-radius:999px;background:rgba(20,16,12,.8);border:1px solid rgba(255,190,130,.35);font-size:22px}
+
 #pick{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;font-family:system-ui}
 #pick button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;background:#fff;cursor:pointer}#pick button.on{background:#8b5cf6;color:#fff}
 </style></head><body><div id="tv">
@@ -230,6 +244,24 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   <div style="position:absolute;left:0;right:0;top:640px;text-align:center"><div style="font-size:30px;color:#f5d0fe">سمارت يسمعك…</div><div style="font-size:54px;font-weight:600;margin-top:16px">«كم باقي على صلاة العشاء؟»</div><div style="font-size:30px;color:#c4b5fd;margin-top:20px">⏱ 00:04</div></div>
   <div style="position:absolute;left:50%;bottom:90px;transform:translateX(-50%);width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 0 0 18px rgba(236,72,153,.15),0 0 0 40px rgba(236,72,153,.07),0 0 80px rgba(236,72,153,.7)">🎤</div>
 </section>
+<section class="v" id="modes">
+  <div class="room"></div><div class="warm"></div>
+  <div class="top"><div class="b">مود <span>البيت</span></div><div class="sp"></div>9:45 م</div>
+  <div class="hot" style="left:600px;top:420px"><i></i>الصالة · العائلة تشاهد</div>
+  <div class="hot" style="left:1000px;top:360px"><i></i>المذاكرة · مقفلة الألعاب</div>
+  <div class="hot" style="left:360px;top:640px"><i style="background:#7dd3fc;box-shadow:0 0 14px #7dd3fc"></i>الأذان · بعد ١:٥٥</div>
+  <div style="position:absolute;left:80px;bottom:150px"><div style="font-size:84px;font-weight:300">مساء العائلة</div><div style="font-size:24px;color:rgba(255,255,255,.75)">صوت هادي · بدون ألعاب بعد ٩ · تذكير النوم ١١</div></div>
+  <aside class="gp">
+    <div class="k">المودات</div>
+    <div class="scn"><div class="on">🌙<b>مساء العائلة</b></div><div>📚<b>وقت المذاكرة</b></div><div>☕<b>جاكم ضيوف</b></div><div>😴<b>وقت النوم</b></div><div>🕌<b>يوم الجمعة</b></div><div>🌅<b>صباح البيت</b></div></div>
+    <div class="tg">🔒 قفل الألعاب والمتصفح<span class="sw on"></span></div>
+    <div class="tg">🔉 الصوت الهادي<span class="sw on"></span></div>
+    <div class="tg">🕌 إيقاف وقت الأذان<span class="sw on"></span></div>
+    <div class="tg">🧸 محتوى الأطفال بس<span class="sw"></span></div>
+    <div style="margin-top:auto"><div class="k">وقت المشاهدة اليوم</div><div class="dot">02:14</div></div>
+  </aside>
+  <div class="toast2">✓ تم تشغيل «مساء العائلة»</div>
+</section>
 <!-- ٥ ريموت الجوال (Nuvio) -->
 <section class="v" id="remote">
   <div class="dark"></div>
@@ -264,7 +296,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   </div>
 </section>
 </div>
-<div id="pick"><button data-v="cat">القسم</button><button data-v="search">البحث</button><button data-v="quiz">المسابقة</button><button data-v="saver">شاشة التوقف</button><button data-v="remote">ريموت الجوال</button><button data-v="ai">سمارت</button><button data-v="aivoice">سمارت بالصوت</button></div>
+<div id="pick"><button data-v="cat">القسم</button><button data-v="search">البحث</button><button data-v="quiz">المسابقة</button><button data-v="saver">شاشة التوقف</button><button data-v="remote">ريموت الجوال</button><button data-v="ai">سمارت</button><button data-v="modes">مود البيت</button><button data-v="aivoice">سمارت بالصوت</button></div>
 <script>
 function show(v){document.querySelectorAll('.v').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);}
 document.getElementById('pick').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
