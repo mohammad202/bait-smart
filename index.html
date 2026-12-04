@@ -1045,6 +1045,12 @@ document.addEventListener('keydown', e=>{
     if (typing && (k==='ArrowLeft'||k==='ArrowRight')) return;
     e.preventDefault(); moveFocus(map[k]); return;
   }
+  // زر OK من تطبيق التلفزيون يوصل كحدث مصطنع، والمتصفح ما يضغط الزر من نفسه — نضغطه إحنا
+  if ((k==='Enter' || k==='Select') && !e.isTrusted){
+    const a = document.activeElement;
+    if (a && a !== document.body){ e.preventDefault(); if (a.tagName==='INPUT'){ a.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'})); if (a.id==='q' && typeof doSearch==='function') doSearch(a.value); } else a.click(); }
+    return;
+  }
   if (route==='pin' && !playerOn() && /^[0-9]$/.test(k)){ e.preventDefault(); pinKey(k); return; }
   if (route==='fkey' && !playerOn() && /^[0-9]$/.test(k)){ e.preventDefault(); fkKey(k); return; }
   if (k==='Escape' || k==='GoBack' || k==='BrowserBack' || (k==='Backspace' && !typing)){
