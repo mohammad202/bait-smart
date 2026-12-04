@@ -39,6 +39,54 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 .dpad b{position:absolute;inset:34%;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 30px rgba(139,92,246,.6)}
 .dpad i{position:absolute;color:#c4b5fd;font-style:normal;font-size:28px}
 .pb{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 30px}.pb span{height:62px;border-radius:18px;background:#1a1824;display:flex;align-items:center;justify-content:center;font-size:20px}
+
+/* ===== بحث مطوّر ===== */
+.s2{position:absolute;inset:0;display:grid;grid-template-columns:1fr 760px;gap:40px;padding:140px 150px 60px 80px}
+.s2 .prev{position:relative;border-radius:28px;overflow:hidden;background:center/cover}
+.s2 .prev::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.95),rgba(0,0,0,.2) 60%)}
+.s2 .pb2{position:absolute;right:40px;left:40px;bottom:36px;z-index:2;display:flex;flex-direction:column;gap:12px}
+.wave{display:flex;gap:6px;align-items:center;height:60px}.wave i{width:6px;border-radius:6px;background:linear-gradient(#22d3ee,#a855f7);animation:wv 1s ease-in-out infinite alternate}
+@keyframes wv{from{height:12px}to{height:56px}}
+.res{display:flex;gap:18px;align-items:center;padding:14px;border-radius:20px}.res.on{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+.res .im{width:190px;height:106px;border-radius:12px;background:center/cover;flex-shrink:0}
+.res .t{font-size:24px;font-weight:600}.res .s{font-size:18px;color:rgba(255,255,255,.55)}
+.sug{display:flex;gap:10px;flex-wrap:wrap}.sug span{padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.08);font-size:20px}
+/* ===== مسابقة مطوّرة ===== */
+.qz{position:absolute;inset:0;display:grid;grid-template-columns:1fr 420px;gap:40px;padding:130px 150px 60px 80px}
+.qcard{position:relative;border-radius:36px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:44px;background:center/cover}
+.qcard::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(8,5,20,.96) 35%,rgba(8,5,20,.4))}
+.qcard>*{position:relative}
+.timer{position:absolute;top:34px;left:34px;width:120px;height:120px;border-radius:50%;background:conic-gradient(#22d3ee 0 62%,rgba(255,255,255,.12) 0);display:flex;align-items:center;justify-content:center}
+.timer b{width:96px;height:96px;border-radius:50%;background:#0b0816;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:30px}
+.ans div{height:120px;border-radius:22px;display:flex;align-items:center;gap:20px;padding:0 30px;font-size:36px;font-weight:700;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.ans span{width:56px;height:56px;border-radius:14px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px}
+.board{border-radius:32px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:30px;display:flex;flex-direction:column;gap:14px}
+.pr2{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);font-size:24px}
+.pr2 .av{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px}
+.pr2 .sc{margin-inline-start:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.pr2.top1{background:linear-gradient(90deg,rgba(250,204,21,.25),rgba(250,204,21,.05));box-shadow:inset 0 0 0 1px rgba(250,204,21,.5)}
+.join{margin-top:auto;display:flex;gap:16px;align-items:center;font-size:20px;color:rgba(255,255,255,.7)}
+.join .q{width:110px;height:110px;border-radius:14px;background:#fff;padding:10px}.join .q i{display:block;width:100%;height:100%;background:repeating-conic-gradient(#000 0 25%,#fff 0 50%) 0 0/18px 18px}
+/* ===== ريموت مطوّر ===== */
+.ph{position:absolute;width:430px;height:900px;border-radius:64px;background:linear-gradient(180deg,#16122a,#09070f);border:10px solid #22202c;top:90px;overflow:hidden;box-shadow:0 50px 100px rgba(0,0,0,.7),0 0 120px rgba(124,58,237,.15)}
+.ph .hd{display:flex;justify-content:space-between;align-items:center;padding:44px 30px 10px;font-size:20px;color:#c4b5fd}.ph .hd b{color:#fff;font-size:22px}
+.radar2{position:relative;width:330px;height:330px;margin:40px auto;border-radius:50%;background:radial-gradient(circle,transparent 0 30%,rgba(139,92,246,.25) 30.4% 31%,transparent 31.5% 60%,rgba(139,92,246,.25) 60.4% 61%,transparent 61.5%)}
+.radar2::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,rgba(139,92,246,.5),transparent 25%)}
+.dev{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:15px;color:#ddd6fe}.dev i{display:flex;width:64px;height:64px;margin:0 auto 6px;border-radius:18px;background:#1f1a33;align-items:center;justify-content:center;font-style:normal;font-size:30px;box-shadow:0 0 0 1px rgba(139,92,246,.4)}
+.dev.on i{background:linear-gradient(135deg,#8b5cf6,#6d28d9);box-shadow:0 0 30px rgba(139,92,246,.8)}
+.dp2{position:relative;width:310px;height:310px;margin:16px auto 10px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#2b2445,#141020 70%);box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 20px 40px rgba(0,0,0,.5)}
+.dp2 b{position:absolute;inset:33%;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 40px rgba(139,92,246,.7),inset 0 2px 0 rgba(255,255,255,.3)}
+.dp2 i{position:absolute;color:#ddd6fe;font-style:normal;font-size:26px}
+.rock{display:flex;justify-content:space-between;padding:0 30px;margin-top:6px}
+.rock div{width:76px;height:150px;border-radius:40px;background:#1a1626;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:18px 0;font-size:22px;color:#c4b5fd}
+.rock .mid{flex:1;margin:0 14px;height:150px;border-radius:30px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:none;padding:0}
+.rock .mid span{border-radius:20px;background:#1a1626;display:flex;align-items:center;justify-content:center;font-size:22px}
+.mode{display:flex;margin:18px 30px;border-radius:999px;background:#1a1626;padding:6px}.mode span{flex:1;text-align:center;padding:10px;border-radius:999px;font-size:17px;color:#a1a1aa}.mode span.on{background:#fff;color:#000;font-weight:600}
+.appsr{display:flex;gap:10px;padding:0 30px}.appsr span{flex:1;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.nav{position:absolute;bottom:0;left:0;right:0;height:96px;background:#0e0b17;display:flex;justify-content:space-around;align-items:center;font-size:24px;color:#71717a}
+.nav .orb{width:72px;height:72px;margin-top:-40px;border-radius:50%;background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);box-shadow:0 0 40px rgba(168,85,247,.8)}
+
 #pick{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;font-family:system-ui}
 #pick button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;background:#fff;cursor:pointer}#pick button.on{background:#8b5cf6;color:#fff}
 </style></head><body><div id="tv">
@@ -66,34 +114,47 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 <section class="v" id="search">
   <div class="dark"></div>
   <div class="top"><div class="b">البحث</div><div class="sp"></div>9:45 م</div>
-  <div style="position:absolute;right:150px;left:80px;top:150px;display:flex;flex-direction:column;gap:26px">
-    <div class="sbox"><div class="mic"></div><span>سورة الكه<span style="opacity:.4">|</span></span><span style="margin-inline-start:auto;font-size:22px;color:rgba(255,255,255,.5)">قل «يا سمارت» أو اكتب</span></div>
-    <div class="key"><span>ا</span><span>ب</span><span>ت</span><span>ث</span><span>ج</span><span>ح</span><span>خ</span><span>د</span><span>ذ</span><span>ر</span><span>ز</span><span>س</span><span>ش</span><span>ص</span><span>ض</span><span>ط</span><span>ظ</span><span>ع</span><span>غ</span><span class="on">ف</span><span>ق</span><span>ك</span><span>ل</span><span>م</span><span>ن</span><span>ه</span><span>و</span><span>ي</span></div>
-    <div class="row"><div class="chip on">النتائج هنا</div><div class="chip">يوتيوب</div><div class="chip">كل تطبيقات الشاشة</div><div class="chip">الإنترنت</div></div>
-    <div class="k" style="margin-top:6px">أفضل النتائج</div>
-    <div class="row">
-      <div class="th on"><div class="im" style="background-image:url(https://picsum.photos/id/1036/600/340)"></div><div class="t">سورة الكهف كاملة</div><div class="s">القرآن الكريم · قبل يومين</div></div>
-      <div class="th"><div class="im" style="background-image:url(https://picsum.photos/id/1018/600/340)"></div><div class="t">تفسير سورة الكهف</div><div class="s">دروس دينية</div></div>
-      <div class="th"><div class="im" style="background-image:url(https://picsum.photos/id/1015/600/340)"></div><div class="t">قصة أصحاب الكهف</div><div class="s">للأطفال</div></div>
-      <div class="th"><div class="im" style="background:linear-gradient(135deg,#0BD3A8,#1A73E8);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700">شاهد</div><div class="t">ابحث في شاهد</div><div class="s">تطبيق</div></div>
+  <div class="s2">
+    <div style="display:flex;flex-direction:column;gap:22px;min-width:0">
+      <div class="sbox" style="height:110px"><div class="mic"></div><div style="display:flex;flex-direction:column"><span style="font-size:18px;color:#c4b5fd">سمارت يسمعك…</span><span>سورة الكهف</span></div><div class="wave" style="margin-inline-start:auto"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.5s"></i></div></div>
+      <div class="sug"><span>🕘 الحرم مباشر</span><span>🕘 قصص الأنبياء</span><span>✨ برامج للأطفال</span><span>✨ ملخص الهلال</span><span>✨ مسلسل تركي جديد</span></div>
+      <div class="k">النتائج</div>
+      <div class="res on"><div class="im" style="background-image:url(https://picsum.photos/id/1036/400/230)"></div><div><div class="t">سورة الكهف كاملة</div><div class="s">القرآن الكريم · ماهر المعيقلي · ٤٥ د</div></div></div>
+      <div class="res"><div class="im" style="background-image:url(https://picsum.photos/id/1018/400/230)"></div><div><div class="t">تفسير سورة الكهف</div><div class="s">دروس دينية · قبل يومين</div></div></div>
+      <div class="res"><div class="im" style="background-image:url(https://picsum.photos/id/1015/400/230)"></div><div><div class="t">قصة أصحاب الكهف</div><div class="s">للأطفال · كرتون</div></div></div>
+      <div class="row" style="margin-top:auto"><div class="chip">▶ يوتيوب</div><div class="chip">🔎 كل تطبيقات الشاشة</div><div class="chip">🌐 الإنترنت</div><div class="chip">⌨️ لوحة الحروف</div></div>
     </div>
+    <div class="prev" style="background-image:url(https://picsum.photos/id/1036/900/1000)"><div class="pb2">
+      <div class="k" style="color:#c4b5fd">✦ أفضل نتيجة</div><h1 style="font-size:64px;font-weight:700">سورة الكهف</h1>
+      <div style="font-size:22px;color:rgba(255,255,255,.8);line-height:1.6">تلاوة خاشعة تشتغل كل جمعة بعد الفجر</div>
+      <div class="row"><div class="btnw">▶ شغّل</div><div class="btng">+ المفضلة</div></div></div></div>
   </div>
 </section>
 
 <!-- ٣ المسابقة -->
 <section class="v" id="quiz">
   <div class="dark"></div>
-  <div class="top"><div class="b">مسابقة <span>العائلة</span></div><div class="sp"></div>سؤال ٣ من ١٠ · ديني</div>
-  <div style="position:absolute;right:150px;left:80px;top:160px;display:flex;flex-direction:column;gap:30px">
-    <div style="height:8px;border-radius:8px;background:rgba(255,255,255,.12)"><div style="width:62%;height:100%;border-radius:8px;background:linear-gradient(90deg,#22d3ee,#8b5cf6)"></div></div>
-    <h1 style="font-size:64px;font-weight:600;text-align:center;margin:20px 0">من أول الخلفاء الراشدين؟</h1>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
-      <div class="opt" style="background:rgba(244,63,94,.18);border:2px solid #f43f5e">▲ أبو بكر الصديق</div>
-      <div class="opt" style="background:rgba(59,130,246,.18);border:2px solid #3b82f6">◆ عمر بن الخطاب</div>
-      <div class="opt" style="background:rgba(245,158,11,.18);border:2px solid #f59e0b">● علي بن أبي طالب</div>
-      <div class="opt" style="background:rgba(34,197,94,.18);border:2px solid #22c55e">■ عثمان بن عفان</div>
+  <div class="top"><div class="b">مسابقة <span>العائلة</span></div><div class="sp"></div>🕌 ديني · سؤال ٣ من ١٠</div>
+  <div class="qz">
+    <div class="qcard" style="background-image:url(https://picsum.photos/id/1043/1200/900)">
+      <div class="timer"><b>12</b></div>
+      <div class="k" style="color:#22d3ee">سؤال ٣</div>
+      <h1 style="font-size:66px;font-weight:700;line-height:1.3;margin-top:8px">من أول الخلفاء الراشدين؟</h1>
+      <div class="ans">
+        <div style="background:linear-gradient(135deg,#f43f5e,#be123c)"><span>▲</span>أبو بكر الصديق</div>
+        <div style="background:linear-gradient(135deg,#3b82f6,#1d4ed8)"><span>◆</span>عمر بن الخطاب</div>
+        <div style="background:linear-gradient(135deg,#f59e0b,#d97706)"><span>●</span>علي بن أبي طالب</div>
+        <div style="background:linear-gradient(135deg,#22c55e,#15803d)"><span>■</span>عثمان بن عفان</div>
+      </div>
     </div>
-    <div class="row" style="justify-content:center"><div class="pl">🦄 سارة ✓</div><div class="pl">🦁 فهد ✓</div><div class="pl" style="opacity:.5">🐻 أبو فهد …</div></div>
+    <div class="board">
+      <div class="k">🏆 الترتيب</div>
+      <div class="pr2 top1"><div class="av" style="background:#4c1d95">🦄</div>سارة<span class="sc">1,840</span></div>
+      <div class="pr2"><div class="av" style="background:#7c2d12">🦁</div>فهد<span class="sc">1,520</span></div>
+      <div class="pr2"><div class="av" style="background:#713f12">🐻</div>أبو فهد<span class="sc">960</span></div>
+      <div class="pr2" style="opacity:.6"><div class="av" style="background:#14532d">🐸</div>نورة<span class="sc">… يجاوب</span></div>
+      <div class="join"><div class="q"><i></i></div><div>انضم من جوالك<br><b style="color:#fff;font-size:30px;letter-spacing:4px">482 913</b></div></div>
+    </div>
   </div>
 </section>
 
@@ -112,21 +173,34 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 <!-- ٥ ريموت الجوال (Nuvio) -->
 <section class="v" id="remote">
   <div class="dark"></div>
-  <div style="position:absolute;right:150px;top:200px;width:700px;display:flex;flex-direction:column;gap:20px">
+  <div style="position:absolute;right:150px;top:220px;width:560px;display:flex;flex-direction:column;gap:20px">
     <div class="k">على جوالك</div><h1 class="big">الريموت</h1>
-    <div style="font-size:26px;line-height:1.7;color:rgba(255,255,255,.8)">دائرة تحكم بنفسجية مثل Nuvio، لوحة لمس، كيبورد للبحث، وكرة سمارت تكلّمها وتفتح لك اللي تبيه.</div>
+    <div style="font-size:25px;line-height:1.8;color:rgba(255,255,255,.8)">• يلقى التلفزيون لحاله في البيت<br>• دائرة تحكم + صوت وقنوات<br>• لوحة لمس وكيبورد للبحث<br>• تطبيقاتك بضغطة<br>• كرة سمارت تكلّمها</div>
   </div>
-  <div class="phone" style="left:520px">
-    <div style="padding:40px 30px 0;display:flex;justify-content:space-between;color:#c4b5fd;font-size:20px"><span>⏻</span><b style="color:#fff">تلفزيون الصالة</b><span>🎤</span></div>
-    <div class="dpad"><i style="top:14px;left:50%;transform:translateX(-50%)">▲</i><i style="bottom:14px;left:50%;transform:translateX(-50%)">▼</i><i style="right:18px;top:50%;transform:translateY(-50%)">▶</i><i style="left:18px;top:50%;transform:translateY(-50%)">◀</i><b>OK</b></div>
-    <div class="pb"><span>↩︎</span><span>⌂</span><span>⏯</span><span>⏪</span><span>⌨️</span><span>⏩</span></div>
-    <div style="margin:22px 30px;height:150px;border-radius:24px;background:radial-gradient(circle,#2a2440 1px,transparent 1.5px) 0 0/16px 16px,#141220;display:flex;align-items:center;justify-content:center;color:rgba(196,181,253,.6);font-size:18px">لوحة لمس</div>
+  <div class="ph" style="left:80px">
+    <div class="hd"><span>✕</span><b>البحث عن الأجهزة</b><span>⟳</span></div>
+    <div class="radar2">
+      <div class="dev on" style="left:50%;top:50%"><i>📺</i>تلفزيون الصالة</div>
+      <div class="dev" style="left:20%;top:24%"><i>📺</i>غرفة النوم</div>
+      <div class="dev" style="left:82%;top:70%"><i>🖥️</i>المجلس</div>
+    </div>
+    <div style="text-align:center;color:#c4b5fd;font-size:18px">وجدنا ٣ شاشات</div>
+    <div style="margin:30px;height:64px;border-radius:20px;background:linear-gradient(135deg,#8b5cf6,#6d28d9);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600">اتصال بتلفزيون الصالة</div>
   </div>
-  <div class="phone" style="left:80px">
-    <div style="padding:40px 30px 0;color:#fff;font-size:24px;font-weight:600;text-align:center">سمارت</div>
-    <div style="width:220px;height:220px;margin:70px auto 30px;border-radius:50%;background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);box-shadow:0 0 80px rgba(168,85,247,.7);position:relative"><div style="position:absolute;inset:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.35) 22%,#140b24 72%)"></div></div>
+  <div class="ph" style="left:540px">
+    <div class="hd"><span>⏻</span><b>تلفزيون الصالة</b><span>⚙︎</span></div>
+    <div class="dp2"><i style="top:16px;left:50%;transform:translateX(-50%)">▲</i><i style="bottom:16px;left:50%;transform:translateX(-50%)">▼</i><i style="right:20px;top:50%;transform:translateY(-50%)">▶</i><i style="left:20px;top:50%;transform:translateY(-50%)">◀</i><b>OK</b></div>
+    <div class="rock"><div>+<small style="font-size:13px">صوت</small>−</div><div class="mid"><span>↩︎</span><span>⌂</span><span>⏯</span><span>⏪</span><span>🔇</span><span>⏩</span></div><div>▲<small style="font-size:13px">قناة</small>▼</div></div>
+    <div class="mode"><span class="on">🕹 الأسهم</span><span>☝️ لمس</span><span>⌨️ كيبورد</span></div>
+    <div class="appsr"><span style="background:#000;color:#E50914">NETFLIX</span><span style="background:linear-gradient(135deg,#0BD3A8,#1A73E8)">شاهد</span><span style="background:#f00">YouTube</span></div>
+    <div class="nav"><span>🎮</span><span>📺</span><div class="orb"></div><span>🔎</span><span>⚙︎</span></div>
+  </div>
+  <div class="ph" style="left:1000px;transform:scale(.9);transform-origin:top left;opacity:.95">
+    <div class="hd"><span>‹</span><b>سمارت</b><span>⌨︎</span></div>
+    <div style="width:230px;height:230px;margin:80px auto 30px;border-radius:50%;background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);box-shadow:0 0 100px rgba(168,85,247,.8);position:relative"><div style="position:absolute;inset:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.35) 22%,#140b24 72%)"></div></div>
     <div style="text-align:center;font-size:22px;color:#e9e3ff;padding:0 30px;line-height:1.6">«ابي شي نشوفه أنا والعيال الليلة»</div>
-    <div style="margin:40px auto 0;width:84px;height:84px;border-radius:50%;background:#2a2440;display:flex;align-items:center;justify-content:center;font-size:34px">🎤</div>
+    <div style="margin:20px 30px;padding:16px;border-radius:18px;background:#1a1626;font-size:18px;color:#ddd6fe;line-height:1.6">🤖 أبشر! فتحت لكم قسم الأفلام العائلية على التلفزيون</div>
+    <div class="wave" style="justify-content:center"><i></i><i style="animation-delay:.2s"></i><i style="animation-delay:.4s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.3s"></i></div>
   </div>
 </section>
 </div>
