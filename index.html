@@ -362,6 +362,29 @@ body.jarvis .aorb i:nth-child(2){background:conic-gradient(from 180deg,transpare
 body.jarvis .aorb i:nth-child(3){background:radial-gradient(circle,#bff8ff 0,var(--j) 35%,#02121c 70%)}
 body.jarvis .areply{color:#e6fbff}
 body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color:var(--j)}
+
+/* ===== عالم التطبيقات (المدار) ===== */
+.orb-world{flex:1;position:relative;min-height:0;overflow:hidden;perspective:1600px}
+.orb-rings{position:absolute;left:50%;top:46%;width:0;height:0}
+.orb-rings i{position:absolute;left:0;top:0;border-radius:50%;border:2px solid rgba(0,229,255,.18);transform:translate(-50%,-50%) rotateX(72deg)}
+.orb-rings i:nth-child(1){width:1500px;height:1500px}
+.orb-rings i:nth-child(2){width:1100px;height:1100px;border-style:dashed;animation:orbspin 40s linear infinite}
+.orb-rings i:nth-child(3){width:700px;height:700px;border-color:rgba(0,229,255,.3)}
+@keyframes orbspin{to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}
+.orb-stage{position:absolute;left:50%;top:44%;width:0;height:0}
+.orb-item{position:absolute;left:0;top:0;width:290px;height:200px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:800;box-shadow:0 30px 60px rgba(0,0,0,.55);will-change:transform}
+.orb-item .orb-e{font-size:72px;line-height:1}
+.orb-item .orb-l{padding:0 18px;text-align:center;line-height:1.15}
+.orb-item.on{box-shadow:0 0 0 4px #fff,0 0 70px rgba(0,229,255,.65),0 30px 60px rgba(0,0,0,.6)}
+.orb-cap{position:absolute;left:0;right:0;bottom:120px;text-align:center}
+.orb-t{font-size:58px;font-weight:800;text-shadow:0 0 30px rgba(0,229,255,.5)}
+.orb-s{font-size:24px;color:var(--mute);margin-top:6px}
+.orb-hint{position:absolute;left:0;right:0;bottom:50px;text-align:center;color:var(--mute);font-size:22px}
+.orb-hit{position:absolute;inset:0;opacity:0}
+.orb-hit:focus{box-shadow:none!important;transform:none!important}
+/* بوابة الانتقال بين الصفحات */
+#app.portal{animation:portal .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes portal{from{clip-path:circle(0% at 50% 50%);opacity:.3}to{clip-path:circle(150% at 50% 50%);opacity:1}}
 </style>
 </head>
 <body>
@@ -391,6 +414,7 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 <script src="game.js"></script>
 <script src="race.js"></script>
 <script src="remote.js"></script>
+<script src="orbit.js"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -866,7 +890,7 @@ function viewHome(){
     <div class="prow">${pbox}</div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
 
-  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button><button class="ctile" data-nav onclick="go('remote')"><span class="ico" style="font-size:34px">📱</span>جوالك ريموت</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+  const tiles = `<button class="ctile" data-nav onclick="go('orbit')" style="background:radial-gradient(circle at 30% 30%,#22d3ee,#1e3a8a 70%)!important"><span class="ico" style="font-size:34px">🪐</span>عالم التطبيقات</button><button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button><button class="ctile" data-nav onclick="go('remote')"><span class="ico" style="font-size:34px">📱</span>جوالك ريموت</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
     + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
 
   let rails = '';
@@ -1127,7 +1151,7 @@ function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d || !
 function render(keepFocus){
   if (playerOn()) return;
   const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
-  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome), remote:(window.viewRemote||viewHome)}[route] || viewHome;
+  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome), remote:(window.viewRemote||viewHome), orbit:(window.viewOrbit||viewHome)}[route] || viewHome;
   const html = v(); if (!html) return;
   const app = document.getElementById('app');
   if (keepFocus && html === render.last) return;   // ما تغيّر شي: لا وميض ولا ضياع تحديد
@@ -1194,6 +1218,7 @@ document.addEventListener('keydown', e=>{
     if (map[k]){ e.preventDefault(); mouseMove(map[k]); return; }
     if (k==='Enter' || k===' ' || k==='Select'){ e.preventDefault(); mouseClick(); return; }
   }
+  if (route==='orbit' && !playerOn() && !overlayOn() && (k==='ArrowLeft' || k==='ArrowRight')){ e.preventDefault(); orbitMove(k==='ArrowLeft' ? 1 : -1); return; }
   if (map[k]){
     if (typing && (k==='ArrowLeft'||k==='ArrowRight')) return;
     e.preventDefault(); moveFocus(map[k]); return;
