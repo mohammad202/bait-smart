@@ -143,6 +143,9 @@ body.p-night #sky{background:radial-gradient(60% 70% at 90% 0%,rgba(79,70,229,.3
 
 .greet{font-size:26px;color:#E8ECF5}
 .alert:empty{display:none}
+body.realmouse #mouse{display:none!important}
+body.realmouse .app:hover,body.realmouse .vcard:hover,body.realmouse .ctile:hover,body.realmouse .live:hover{transform:scale(1.07);box-shadow:0 0 0 4px #fff,0 16px 34px rgba(0,0,0,.45)!important;z-index:2}
+body.realmouse [data-nav]{cursor:pointer}
 #keydbg{position:fixed;top:10px;left:10px;z-index:95;padding:4px 10px;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:14px;display:none;pointer-events:none}
 #mouse{position:fixed;z-index:90;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(255,255,255,.92);border:4px solid #4C8DFF;pointer-events:none;display:none;box-sizing:border-box}
 body.mouse #mouse{display:block}
@@ -806,6 +809,25 @@ function mouseClick(){
   const b = el.closest('[data-nav],button,a'); if (b){ b.focus({preventScroll:true}); b.click(); setTimeout(mousePlace, 60); }
 }
 function applyMouse(){ document.body.classList.toggle('mouse', mouseOn()); if (mouseOn()) mousePlace(); }
+
+
+/* ============ الماوس الحقيقي (لابتوب/كمبيوتر) ============ */
+let realMouseT = null;
+document.addEventListener('mousemove', e => {
+  if (!e.isTrusted) return;
+  document.body.classList.add('realmouse');
+  clearTimeout(realMouseT); realMouseT = setTimeout(()=>document.body.classList.remove('realmouse'), 8000);
+}, {passive:true});
+document.addEventListener('wheel', e => {
+  const rl = e.target.closest && e.target.closest('.rail');
+  if (rl && Math.abs(e.deltaY) > Math.abs(e.deltaX)){ rl.scrollLeft -= e.deltaY; e.preventDefault(); }
+}, {passive:false});
+/* سحب القوائم بالماوس */
+let drag = null;
+document.addEventListener('mousedown', e => { const rl = e.target.closest && e.target.closest('.rail'); if (rl) drag = {rl, x:e.clientX, sl:rl.scrollLeft, moved:false}; });
+document.addEventListener('mousemove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 6) drag.moved = true; drag.rl.scrollLeft = drag.sl - dx/SCALE; });
+document.addEventListener('mouseup', () => { setTimeout(()=>{ drag = null; }, 0); });
+document.addEventListener('click', e => { if (drag && drag.moved){ e.stopPropagation(); e.preventDefault(); } }, true);
 
 /* التطبيق يرسل أزرار الريموت هنا مباشرة */
 window.__key = function(key){ document.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles:true, cancelable:true})); };
