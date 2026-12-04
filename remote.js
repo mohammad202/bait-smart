@@ -50,6 +50,7 @@ function remoteMsg(conn, m) {
     case 'text': qBuf = String(m.v || '').slice(0, 60); if (route !== 'browse') go('browse'); setTimeout(() => { qShow(); }, 300); break;
     case 'search': qBuf = String(m.v || '').slice(0, 60); searchWhere(['device', 'youtube', 'kids', 'web'].includes(m.where) ? m.where : 'youtube'); break;
     case 'app': openApp(String(m.id || '')); break;
+    case 'ask': if (window.__voice) __voice(String(m.v || '').slice(0, 120)); break;
     case 'voice': if (route !== 'browse') go('browse'); setTimeout(voiceSearch, 300); break;
     case 'seek': if (playerOn() && typeof seekBy === 'function') seekBy(Number(m.s) || 0); break;
   }

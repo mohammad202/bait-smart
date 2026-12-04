@@ -302,6 +302,15 @@ h1{font-weight:700;letter-spacing:-.5px}
 .kbd button{height:64px;border-radius:16px;background:rgba(255,255,255,.08);font-size:30px;font-weight:600}
 .kbd button.wide{grid-column:span 3;font-size:24px}
 .caret{color:var(--mute);font-weight:300;margin-inline-start:4px}
+#assist{position:fixed;left:50%;bottom:6%;z-index:90;transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;display:flex;align-items:center;gap:22px;max-width:80vw;padding:22px 34px 22px 26px;border-radius:48px;background:#141418;border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#assist.on{opacity:1;transform:translate(-50%,0)}
+.aorb{position:relative;width:64px;height:64px;flex-shrink:0}
+.aorb i{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#0a84ff,#bf5af2,#ff375f,#ff9f0a,#0a84ff);animation:aspin 2.4s linear infinite;opacity:.85}
+.aorb i:nth-child(2){inset:6px;animation-duration:3.2s;animation-direction:reverse;opacity:.6}
+.aorb i:nth-child(3){inset:14px;background:#141418}
+@keyframes aspin{to{transform:rotate(360deg)}}
+.aheard{color:rgba(235,235,245,.6);font-size:clamp(14px,1.6vw,22px)}
+.areply{color:#fff;font-size:clamp(18px,2.2vw,32px);font-weight:600;line-height:1.4}
 </style>
 </head>
 <body>
@@ -1564,5 +1573,6 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
+<script src="assistant.js"></script>
 </body>
 </html>

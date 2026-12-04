@@ -55,6 +55,10 @@ button:active{transform:scale(.94);background:#3a3a3c}
       <button onclick="sendSearch('kids')">كيدز</button><button onclick="sendSearch('web')">الإنترنت</button>
     </div>
 
+    <div class="card" style="display:flex;gap:8px">
+      <input id="ask" placeholder="🤖 كلّم الشاشة… (شغّل القرآن، كم باقي على الصلاة)" enterkeyhint="send">
+      <button class="primary" style="padding:0 18px" onclick="sendAsk()">↵</button>
+    </div>
     <div id="pad"><div class="ring"></div><span class="ar" style="top:8%">▲</span><span class="ar" style="bottom:8%">▼</span><span class="ar" style="right:8%">▶</span><span class="ar" style="left:8%">◀</span><div class="ok">OK</div><div class="hint">اسحب للتنقل · اضغط للاختيار</div></div>
 
     <div class="row r3">
@@ -106,6 +110,8 @@ function show(on){ $('sJoin').classList.toggle('hidden', on); $('app').classList
 const send = o => { if (conn && conn.open){ try{ conn.send(o); }catch(e){} } else { setSt('غير متصل'); } };
 const key = k => { send({t:'key', k}); buzz(12); };
 function sendSearch(where){ const v=$('q').value.trim(); if (!v && where!=='device') return $('q').focus(); send({t:'search', v, where}); buzz(30); $('q').blur(); }
+function sendAsk(){ const v=$('ask').value.trim(); if (!v) return $('ask').focus(); send({t:'ask', v}); buzz(30); $('ask').value=''; $('ask').blur(); }
+$('ask').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendAsk(); } });
 $('q').addEventListener('input', ()=>send({t:'text', v:$('q').value}));
 $('q').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendSearch('youtube'); } });
 function drawApps(apps){ $('apps').innerHTML = apps.map(a=>`<button data-app="${encodeURIComponent(a.id)}">${a.name.replace(/</g,'&lt;')}</button>`).join(''); }
