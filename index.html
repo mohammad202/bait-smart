@@ -385,6 +385,26 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 /* بوابة الانتقال بين الصفحات */
 #app.portal{animation:portal .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes portal{from{clip-path:circle(0% at 50% 50%);opacity:.3}to{clip-path:circle(150% at 50% 50%);opacity:1}}
+
+/* ===== مقدمة التشغيل ===== */
+#boot{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 45%,#03202c 0,#010409 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e6fbff;transition:opacity .6s,transform .6s}
+#boot.out{opacity:0;transform:scale(1.15)}
+.b-core{position:relative;width:min(34vh,260px);height:min(34vh,260px)}
+.b-core i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#00e5ff;border-left-color:rgba(0,229,255,.4);animation:jspin 1.6s linear infinite}
+.b-core i:nth-child(2){inset:12%;border-top-color:#7df9ff;animation-duration:2.4s;animation-direction:reverse}
+.b-core i:nth-child(3){inset:24%;border:2px dashed rgba(0,229,255,.5);animation-duration:6s}
+.b-core b{position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle,#fff 0,#7df9ff 30%,#00a7c4 60%,transparent 72%);animation:bpulse 1.2s ease-in-out infinite alternate}
+@keyframes bpulse{from{transform:scale(.85);opacity:.75}to{transform:scale(1.05);opacity:1}}
+.b-name{font-size:min(7vh,56px);font-weight:800;letter-spacing:2px;text-shadow:0 0 30px rgba(0,229,255,.7)}
+.b-sub{font-size:min(3.4vh,26px);color:rgba(170,230,245,.8)}
+.b-bar{width:min(50vw,420px);height:4px;border-radius:4px;background:rgba(0,229,255,.15);overflow:hidden}
+.b-bar span{display:block;height:100%;width:0;background:#00e5ff;box-shadow:0 0 12px #00e5ff;animation:bbar 2.4s ease-out forwards}
+@keyframes bbar{to{width:100%}}
+.b-log{font-size:min(2.4vh,18px);color:#7df9ff;min-height:1.4em}
+/* عداد الصلاة الدائري */
+.pring{position:relative;width:84px;height:84px;flex-shrink:0}
+.pr-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.pr-in b{font-size:22px;font-variant-numeric:tabular-nums}.pr-in span{font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -411,6 +431,7 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 <div id="keydbg"></div>
 <div id="toast"></div>
 
+<script src="fx.js"></script>
 <script src="game.js"></script>
 <script src="race.js"></script>
 <script src="remote.js"></script>
@@ -848,7 +869,7 @@ function header(kicker, title, backable){
                  : `<div class="logo">${svg(I.home,40,'var(--accent)',1.8)}</div>`}
       <div><div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1></div>
     </div>
-    <div class="chips">
+    <div class="chips">${typeof prayerRing==='function'?prayerRing():''}
       <button class="chip role" data-nav onclick="go('${admin?'settings':'pin'}')" style="${admin?'background:var(--accent);color:#1A1205':''}">${svg(I.shield,24)} ${admin?'المدير · الإعدادات':'الأسرة'}</button>
       ${weather?`<div class="chip">${weather.t}° · ${esc(WCODE(weather.code))} <span class="muted" style="font-size:19px">${weather.max}° / ${weather.min}°</span></div>`:''}
       <div class="chip ok">${svg(I.moon,24)} ${esc(npTxt)}</div>
@@ -1041,6 +1062,7 @@ function viewSettings(){
       <div class="setrow"><span>مؤقت المذاكرة الحين</span><span class="row" style="gap:12px">${[30,45,60].map(m=>`<button class="btn" data-nav onclick="startStudy(${m})">${m} د</button>`).join('')}${studyUntil()>Date.now()?`<button class="btn danger" data-nav onclick="stopStudy()">إيقاف</button>`:''}</span></div>
       <div class="setrow"><span>شاشة الراحة · الوضع الليلي</span><span class="row" style="gap:12px"><button class="btn ${settings().saver!==false?'primary':''}" data-nav onclick="toggleSet('saver',true)">الراحة ${settings().saver!==false?'✓':'✗'}</button><button class="btn ${settings().nightMode!==false?'primary':''}" data-nav onclick="toggleSet('nightMode',true)">الليلي ${settings().nightMode!==false?'✓':'✗'}</button><button class="btn" data-nav onclick="showSaver()">تجربة</button></span></div>
       <div class="setrow"><span>شاشة التوقف للتلفزيون كله (حتى داخل نتفليكس)</span><button class="btn" data-nav onclick="(window.SmartHome&&SmartHome.dreamSettings)?SmartHome.dreamSettings():toast('حدّث التطبيق من is.gd/baitapp')">اختر «البيت سمارت»</button></div>
+      <div class="setrow"><span>أصوات التنقل</span><button class="btn" data-nav onclick="store.set('sfx', store.get('sfx',true)===false); render(true)">${store.get('sfx',true)===false?'🔇 مطفأة':'🔊 شغّالة'}</button></div>
       <div class="setrow"><span>شكل الواجهة</span><button class="btn" data-nav onclick="store.set('theme', store.get('theme','jarvis')==='jarvis'?'apple':'jarvis'); document.body.classList.toggle('jarvis'); render(true)">${store.get('theme','jarvis')==='jarvis'?'🛰️ جارفس ← غيّر لـ Apple':' Apple ← غيّر لـ جارفس'}</button></div>
       <div class="setrow"><span>حجم الشاشة (إذا الأطراف مقصوصة صغّرها)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="setZoom(-0.02)">− أصغر</button><b style="font-size:24px;min-width:70px;text-align:center">${Math.round(Number(store.get('zoom',0.94))*100)}%</b><button class="btn" data-nav onclick="setZoom(0.02)">+ أكبر</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
@@ -1637,6 +1659,7 @@ function tick(){
   }catch(e){}
 })();
 (async function init(){
+  if (window.bootIntro) bootIntro();
   document.body.classList.toggle('jarvis', store.get('theme','jarvis')==='jarvis');
   fit(); readHash(); applyPeriod(); applyMouse();
   await loadConfig();
