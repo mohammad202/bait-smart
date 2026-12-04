@@ -508,13 +508,13 @@ body .cine #cInfo h1{color:#fff!important;text-shadow:0 4px 30px rgba(0,0,0,.5)!
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js"></script>
-<script src="game.js"></script>
-<script src="race.js"></script>
-<script src="remote.js"></script>
-<script src="orbit.js"></script>
-<script src="hud.js"></script>
-<script src="cine.js"></script>
+<script src="fx.js?v=1796413357"></script>
+<script src="game.js?v=1796413357"></script>
+<script src="race.js?v=1796413357"></script>
+<script src="remote.js?v=1796413357"></script>
+<script src="orbit.js?v=1796413357"></script>
+<script src="hud.js?v=1796413357"></script>
+<script src="cine.js?v=1796413357"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1400,7 +1400,7 @@ async function checkUpdate(){ if (DREAM) return;
     const t = await (await fetch('index.html?ts='+Date.now(), {cache:'no-store'})).text();
     if (myVersion===null){ myVersion = t.length+':'+t.slice(-200); return; }
     const v = t.length+':'+t.slice(-200);
-    if (v!==myVersion && !playerOn() && Date.now()-lastKey > 120000) location.reload();
+    if (v!==myVersion && !playerOn() && Date.now()-lastKey > 120000) location.replace(location.pathname + '?r=' + Date.now() + location.hash);
   }catch(e){}
 }
 window.addEventListener('resize', fit);
@@ -1791,6 +1791,6 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js"></script>
+<script src="assistant.js?v=1796413357"></script>
 </body>
 </html>
