@@ -97,6 +97,8 @@ input.search{flex:1;height:100%;background:transparent;border:0;outline:none;fon
 .ovl.bed{background:#070A12}
 .ovl.saver{background:#05070D;align-items:flex-start;justify-content:flex-end;text-align:right}
 .ovl.saver img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .8s}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.ovl.saver img.kb{animation:kb 30s ease-out forwards}
 .kb{}
 @keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.12) translate(-1%,-1%)}}
 .saverShade{position:absolute;inset:0;background:linear-gradient(to top, rgba(5,7,13,.92) 0%, rgba(5,7,13,.35) 55%, rgba(5,7,13,.15) 100%)}
@@ -1301,7 +1303,11 @@ function photoUrls(){
 }
 function showSaver(){
   if (overlayOn() || playerOn()) return;
-  const photos = photoUrls(); const np = nextPrayer(); const [v,ref] = verseToday();
+  // صور العائلة أولاً، وإذا ما فيه: مناظر طبيعية مجانية الترخيص (Unsplash عبر Picsum)
+  const NATURE = [10,11,15,16,17,28,29,54,59,62,110,124,127,128];
+  let photos = photoUrls();
+  if (!photos.length) photos = NATURE.slice().sort(()=>Math.random()-.5).map(i=>`https://picsum.photos/id/${i}/1920/1080`);
+  const np = nextPrayer(); const [v,ref] = verseToday();
   const o = document.getElementById('overlay');
   o.innerHTML = `<div class="ovl saver">${photos.length?`<img id="saverImg" class="kb" src="${photos[0]}" alt="">`:''}<div class="saverShade"></div>
     <div class="saverBody">
