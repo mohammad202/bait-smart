@@ -1065,6 +1065,9 @@ function fit(){
   a.style.transformOrigin = 'top left'; a.style.position = 'absolute';
   a.style.transform = `scale(${s})`;
   a.style.left = Math.max(0,(W-1920*s)/2)+'px'; a.style.top = Math.max(0,(H-1080*s)/2)+'px';
+  // شاشة الراحة والأذان والمشغّل لازم تتصغّر مثل الشاشة، وإلا تطلع ضخمة ومقصوصة على التلفزيون
+  ['overlay','player'].forEach(id=>{ const el = document.getElementById(id); if (!el) return;
+    Object.assign(el.style, {width:'1920px', height:'1080px', right:'auto', bottom:'auto', transformOrigin:'top left', transform:`scale(${s})`, left:a.style.left, top:a.style.top}); });
 }
 /* تحديث تلقائي: إذا تغيّر التطبيق على الرابط، يعيد التحميل لحاله وقت ما أحد يستخدمه */
 let myVersion = null;
