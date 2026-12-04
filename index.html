@@ -239,10 +239,65 @@ body:not(.mouse) .bcard:focus,body:not(.mouse) .verse:focus,body:not(.mouse) .mc
 .gpod .gnm{font-size:32px;min-width:0;text-align:center}
 .gpod .gstep{width:100%;border-radius:20px 20px 0 0;background:rgba(255,255,255,.15)}
 .gpod.p0 .gstep{height:260px;background:linear-gradient(#F5A524,#b45309)}.gpod.p1 .gstep{height:190px;background:linear-gradient(#cbd5e1,#64748b)}.gpod.p2 .gstep{height:140px;background:linear-gradient(#d97706,#7c2d12)}
+
+/* ================= ثيم Apple TV الهادئ (2.0) ================= */
+:root{--bg:#0a0a0c;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);--line:rgba(255,255,255,.08);--ink:#f5f5f7;--mute:rgba(235,235,245,.6);--accent:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
+html,body{background:#0a0a0c}
+#sky{background:#0a0a0c!important}
+#ambient{position:fixed;inset:-40px;z-index:0;background-size:cover;background-position:center;opacity:.55;transition:background-image .6s,opacity .6s;image-rendering:auto}
+#ambient::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.35) 0%,rgba(10,10,12,.82) 45%,#0a0a0c 80%)}
+#nightShade{z-index:2}
+/* التحديد: ترتفع البطاقة بنعومة بدل الإطار الأبيض السميك */
+[data-nav]{transition:transform .18s var(--ease)}
+[data-nav]:focus{box-shadow:0 0 0 3px rgba(255,255,255,.95),0 18px 40px rgba(0,0,0,.55);transform:scale(1.05);z-index:2;position:relative}
+.vcard:focus,.app:focus,.ctile:focus,.mcard:focus{transform:scale(1.07)}
+.btn:focus,.chip:focus,.sbtn:focus{transform:scale(1.06)}
+body.slow [data-nav]{transition:none}
+/* العنوان */
+h1{font-weight:700;letter-spacing:-.5px}
+.kicker{color:var(--mute)}
+.logo{background:rgba(255,255,255,.1)!important;border-radius:20px}
+.chip{background:rgba(255,255,255,.1)!important;color:var(--ink)!important;border:0}
+.chip.ok{color:#a7f3d0!important}
+/* العرض الكبير */
+.shelf{background:#000;border-radius:0}
+.sshade{background:linear-gradient(to left,rgba(10,10,12,.9) 0%,rgba(10,10,12,.45) 40%,rgba(10,10,12,0) 70%),linear-gradient(to top,#0a0a0c 0%,rgba(10,10,12,0) 50%)!important}
+.stitle{font-weight:700;letter-spacing:-.5px}
+.sbtn{background:#fff!important;color:#000!important;border-radius:999px!important;font-weight:700}
+.sdot{background:rgba(255,255,255,.35)!important}.sdot.on{background:#fff!important}
+.pill{background:rgba(255,255,255,.16)!important;color:#fff!important;border-radius:999px}
+/* الصفوف والبطاقات */
+.rtitle{font-size:26px!important;font-weight:600;color:rgba(235,235,245,.75)}
+.rtitle i{display:none!important}
+.gtitle{font-size:34px;font-weight:700;letter-spacing:-.3px}
+.gtitle::first-letter{font-size:inherit}
+.group{border-top:0!important}
+.vcard{background:transparent!important;border-radius:16px!important}
+.vcard .im{border-radius:16px!important;overflow:hidden}
+.vcard .t{color:var(--ink)}
+.ctile{background:rgba(255,255,255,.08)!important;color:var(--ink)!important;border-radius:24px!important}
+.ctile .ico{border-radius:16px}
+.ctile.locked{opacity:.35}
+.app{border-radius:22px!important}
+.card,.bcard,.alert,.ramadan,.live,.verse,.mcard,.pp,.setrow{border:0!important}
+.card,.bcard,.verse,.mcard{background:var(--card)!important;border-radius:28px!important}
+.live{border-radius:28px!important}
+.alert{background:rgba(255,255,255,.07)!important;border-radius:20px!important}
+.btn{border-radius:999px!important;background:rgba(255,255,255,.12)!important;color:var(--ink)!important}
+.btn.primary{background:#fff!important;color:#000!important}
+.pad button{border-radius:50%!important;background:rgba(255,255,255,.1)!important}
+.dots i{border-color:rgba(255,255,255,.5)!important}.dots i.f{background:#fff!important}
+/* المسابقة */
+.gjoin{background:rgba(255,255,255,.07)!important}
+.gcode span{width:72px;height:92px;font-size:56px;border-radius:16px}
+.gcat{background:rgba(255,255,255,.08)!important;opacity:1}.gcat.on{background:#fff!important;color:#000;box-shadow:none}
+.gopt{border-radius:28px}
+#toast{border-radius:999px!important;background:rgba(40,40,46,.95)!important}
 </style>
 </head>
 <body>
 <div id="sky"><i></i><i></i><i></i></div>
+<div id="ambient"></div>
 <div id="app"></div>
 <div id="player">
   <div id="yt"></div>
@@ -298,6 +353,8 @@ const I = {
 };
 const svg = (d,size=30,stroke='currentColor',w=1.9)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* قيمة نصية آمنة داخل onclick="..." (بدل '${esc(x)}') */
+const jsq = s => esc(JSON.stringify(String(s??'')));
 
 /* ============ التخزين المحلي ============ */
 const store = {
@@ -326,6 +383,23 @@ async function hashPin(pin){
   let h = 5381; for (const c of salt+pin) h = ((h<<5)+h+c.charCodeAt(0))|0; return 'x'+h;
 }
 const hasPin = () => !!store.get('pin', null);
+const hex = b => [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function pbkdf(pin, salt){
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode(salt), iterations:150000}, k, 256));
+}
+async function makePin(pin){
+  if (!(window.crypto && crypto.subtle)) return hashPin(pin);
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  return {v:2, salt, hash: await pbkdf(pin, salt)};
+}
+async function checkPin(pin){
+  const st = store.get('pin', null); if (!st) return false;
+  if (typeof st === 'object' && st.v===2) return (await pbkdf(pin, st.salt)) === st.hash;
+  // رمز قديم: نتحقق منه ونرقّيه تلقائياً
+  if (await hashPin(pin) === st){ try{ store.set('pin', await makePin(pin)); }catch(e){} return true; }
+  return false;
+}
 function setAdmin(on){
   role = on ? 'admin' : 'family';
   adminUntil = on ? Date.now() + (CFG.adminAutoLockMinutes||10)*60000 : 0;
@@ -379,7 +453,11 @@ function allChannelIds(){
 async function loadFeeds(){
   const ids = allChannelIds(); if (!ids.length) return;
   try{
-    feeds = await apiGet('/api/feeds?ids=' + ids.join(',')); store.set('feeds', {data:feeds, at:Date.now()});
+    // أول شي من ملف GitHub (مجاني ودائم)، وإذا ما لقيناه من Netlify
+    let got = null;
+    try{ const r = await fetch('data/feeds.json?t='+Math.floor(Date.now()/600000)); if (r.ok){ const j = await r.json(); if (j.channels && Object.keys(j.channels).length) got = j.channels; } }catch(e){}
+    if (!got) got = await apiGet('/api/feeds?ids=' + ids.join(','));
+    feeds = got; store.set('feeds', {data:feeds, at:Date.now()});
   }catch(e){}
 }
 function videosFor(channels, limit){
@@ -448,6 +526,7 @@ function setShelf(i){
     body.querySelector('.pill').textContent = v.cat + (isNew(v)?' · جديد':''); body.querySelector('.pill').style.background = v.color;
     body.querySelector('.stitle').textContent = v.title; body.querySelector('.smeta').textContent = (v.ch||'')+' · '+ago(v.published);
     document.querySelectorAll('.sdot').forEach((d,j)=>d.classList.toggle('on', j===shelfIdx));
+    const amb = document.getElementById('ambient'); if (amb) amb.style.backgroundImage = `url(https://i.ytimg.com/vi/${v.v}/default.jpg)`;
     bg.style.opacity = 1; body.style.opacity = 1; }, 350);
 }
 setInterval(()=>{ if (route==='home' && !playerOn() && !overlayOn() && Date.now()-lastKey > 7000 && document.getElementById('sbg')) setShelf(shelfIdx+1); }, 9000);
@@ -468,7 +547,7 @@ function appsRow(){
   const ids = installedApps(); if (!ids.length) return '';
   return `<section><div class="rtitle">تطبيقات المشاهدة</div><div class="rail apps">${ids.map(id=>{ const a = CFG.apps[id], l = APP_LOOK[id]||{bg:'#333',fg:'#fff',label:a.name};
     const locked = !a.family && !isAdmin();
-    return `<button class="app ${locked?'lock':''}" data-nav onclick="openApp('${esc(id)}')" style="background:${l.bg}"><span style="color:${l.fg}">${esc(l.label)}</span></button>`; }).join('')}</div></section>`;
+    return `<button class="app ${locked?'lock':''}" data-nav onclick="openApp(${jsq(id)})" style="background:${l.bg}"><span style="color:${l.fg}">${esc(l.label)}</span></button>`; }).join('')}</div></section>`;
 }
 function prayerStrip(){
   if (!prayer) return '';
@@ -651,14 +730,14 @@ function viewHome(){
     <div class="prow">${pbox}</div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
 
-  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat','${esc(c.id)}')`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+  const tiles = `<button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
     + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
 
   let rails = '';
   railCats.forEach(c=>{
     if (studyBlocked(c.id)) return;
     let extra = '';
-    if (c.apps) extra = c.apps.map(id=>CFG.apps?.[id]).filter(Boolean).map((a,j)=>`<button class="ptile" data-nav onclick="openApp('${esc(c.apps[j])}')" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">افتح التطبيق</span></button>`).join('');
+    if (c.apps) extra = c.apps.map(id=>CFG.apps?.[id]).filter(Boolean).map((a,j)=>`<button class="ptile" data-nav onclick="openApp(${jsq(c.apps[j])})" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">افتح التطبيق</span></button>`).join('');
     rails += rail(c.id, (c.id==='movies'?'الأفلام':'جديد · '+c.title), c.color, videosFor(c.channels, 10), extra);
   });
   if (CFG.news?.enabled && !studyOn()) rails += rail('news', CFG.news.title||'الأخبار', '#FF9C9C', videosFor(CFG.news.channels, 10));
@@ -692,12 +771,12 @@ function viewCat(){
   let html = header('الأقسام', c.title, true) + '<main class="scroll">';
   if (apps.length){
     html += `<section><div class="rtitle"><i style="background:${esc(c.color)}"></i>المنصات</div><div class="rail">
-      ${apps.map(([id,a])=>{ const locked=!a.family&&!admin; return `<button class="ptile ${locked?'lock':''}" data-nav onclick="openApp('${esc(id)}')" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">${locked?'يحتاج موافقة المدير':'افتح التطبيق'}</span></button>`}).join('')}
+      ${apps.map(([id,a])=>{ const locked=!a.family&&!admin; return `<button class="ptile ${locked?'lock':''}" data-nav onclick="openApp(${jsq(id)})" style="background:${esc(c.chip)}"><span style="color:${esc(c.color)}">${esc(a.name)}</span><span class="muted" style="font-size:19px;font-weight:500">${locked?'يحتاج موافقة المدير':'افتح التطبيق'}</span></button>`}).join('')}
     </div></section>`;
   }
   if (items.length){
     html += `<section><div class="rtitle"><i style="background:${esc(c.color)}"></i>قوائم مختارة</div><div class="rail">
-      ${items.map((it,i)=>`<button class="ptile" data-nav onclick="playCat('${esc(c.id)}',${i})" style="background:${esc(c.bg)};flex-basis:336px;padding:0 24px;text-align:center"><span style="color:${esc(c.color)}">${svg(I.play,44)}</span><span style="font-size:23px;font-weight:600;line-height:1.35">${esc(it.title)}</span></button>`).join('')}
+      ${items.map((it,i)=>`<button class="ptile" data-nav onclick="playCat(${jsq(c.id)},${i})" style="background:${esc(c.bg)};flex-basis:336px;padding:0 24px;text-align:center"><span style="color:${esc(c.color)}">${svg(I.play,44)}</span><span style="font-size:23px;font-weight:600;line-height:1.35">${esc(it.title)}</span></button>`).join('')}
     </div></section>`;
   }
   (c.channels||[]).forEach(id=>{ const v = videosFor([id], 12); if (v.length) html += rail(c.id+'_'+id, 'أحدث · '+(feeds[id]?.title||''), c.color, v); });
@@ -758,16 +837,16 @@ async function pinKey(k){
   if (pinStage==='new'){ pinFirst = entered; pinStage='confirm'; return render(); }
   if (pinStage==='confirm'){
     if (entered!==pinFirst){ pinStage='new'; toast('الرمزين مو نفس بعض، جرّب مرة ثانية'); return render(); }
-    store.set('pin', await hashPin(entered)); pinStage='enter'; setAdmin(true); toast('تم حفظ رمز المدير'); return go('settings');
+    store.set('pin', await makePin(entered)); pinStage='enter'; setAdmin(true); toast('تم حفظ رمز المدير'); return go('settings');
   }
-  const fails = store.get('pinFails',{n:0,until:0});
-  if (Date.now() < fails.until){ toast('محاولات كثيرة، انتظر دقيقة'); return render(); }
-  if (await hashPin(entered) === store.get('pin')){
-    store.set('pinFails',{n:0,until:0}); setAdmin(true);
+  const fails = Object.assign({n:0,until:0,round:0}, store.get('pinFails',{}));
+  if (Date.now() < fails.until){ toast(`محاولات كثيرة، انتظر ${Math.ceil((fails.until-Date.now())/60000)} دقيقة`); return render(); }
+  if (await checkPin(entered)){
+    store.set('pinFails',{n:0,until:0,round:0}); setAdmin(true);
     if (store.get('pendingBedUnlock',false)){ store.set('pendingBedUnlock',false); store.set('bedUnlock', todayKey()); toast('تم فتح الشاشة الليلة'); go('home'); return; }
     toast('أهلاً بالمدير'); go('settings');
   } else {
-    fails.n++; if (fails.n>=5){ fails.until = Date.now()+60000; fails.n=0; }
+    fails.n++; if (fails.n>=5){ fails.until = Date.now() + [1,5,15,60][Math.min(fails.round,3)]*60000; fails.n=0; fails.round++; }
     store.set('pinFails',fails); toast('الرمز غلط'); render();
   }
 }
@@ -1100,6 +1179,7 @@ const dayName = t => new Date(t+'T12:00:00').toLocaleDateString('ar-SA',{weekday
 /* ---- المباريات ---- */
 let matches = store.get('matches', null);
 async function loadMatches(){
+  try{ const r = await fetch('data/matches.json?t='+Math.floor(Date.now()/600000)); if (r.ok){ matches = await r.json(); store.set('matches', matches); return; } }catch(e){}
   try{ matches = await apiGet('/api/matches?v=2'); store.set('matches', matches); }catch(e){}
 }
 const matchTime = m => { const d = new Date(m.ts && !/[zZ+]/.test(m.ts.slice(10)) ? m.ts+'Z' : m.ts); return isNaN(d) ? null : d; };
@@ -1214,7 +1294,7 @@ const studyLeft = () => Math.max(0, Math.ceil((studyUntil()-Date.now())/60000));
 let saverTimer = null, saverIdx = 0;
 function photoUrls(){
   const k = fkey(); if (!k || !family?.photos?.length) return [];
-  return family.photos.map(p => `${API}/api/family/photo?id=${encodeURIComponent(p.id)}&key=${encodeURIComponent(k)}`);
+  return family.photos.map(p => `${API||'https://smart-home-tv.netlify.app'}/api/family/photo?id=${encodeURIComponent(p.id)}&` + (p.t ? `t=${p.t}` : `key=${encodeURIComponent(k)}`));
 }
 function showSaver(){
   if (overlayOn() || playerOn()) return;
@@ -1300,17 +1380,17 @@ function viewFkey(){
   if (!isAdmin()){ go('pin'); return ''; }
   return header('للمدير فقط','ربط لوحة العائلة', true) + `
   <section style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
-    <div style="font-size:34px;font-weight:600">اكتب رمز العائلة (٨ أرقام)</div>
-    <div class="dots">${[0,1,2,3,4,5,6,7].map(i=>`<i class="${i<fkBuf.length?'f':''}"></i>`).join('')}</div>
+    <div style="font-size:34px;font-weight:600">اكتب رمز العائلة (١٢ رقم)</div>
+    <div class="dots">${[...Array(12).keys()].map(i=>`<i class="${i<fkBuf.length?'f':''}"></i>`).join('')}</div>
     <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-nav onclick="fkKey('${n}')">${n}</button>`).join('')}
-      <button data-nav onclick="fkKey('del')" style="font-size:26px">مسح</button><button data-nav onclick="fkKey('0')">0</button><button data-nav onclick="history.back()" style="font-size:26px">إلغاء</button></div>
+      <button data-nav onclick="fkKey('del')" style="font-size:26px">مسح</button><button data-nav onclick="fkKey('0')">0</button><button data-nav onclick="fkKey('ok')" style="font-size:26px">تم ✓</button></div>
     <div class="muted" style="font-size:22px">نفس الرمز اللي تدخل فيه صفحة العائلة من جوالك</div>
   </section>`;
 }
 async function fkKey(k){
   if (k==='del'){ fkBuf = fkBuf.slice(0,-1); return render(true); }
-  if (fkBuf.length>=8) return; fkBuf += k;
-  if (fkBuf.length<8) return render(true);
+  if (k==='ok'){ if (fkBuf.length<8) return toast('الرمز ناقص'); }
+  else { if (fkBuf.length>=12) return; fkBuf += k; if (fkBuf.length<12) return render(true); }
   const code = fkBuf; fkBuf = '';
   try{ family = await apiGet('/api/family?key='+encodeURIComponent(code)); store.set('family', family); store.set('fkey', code); toast('تم ربط لوحة العائلة ✅'); go('settings'); }
   catch(e){ toast('الرمز غلط'); render(); }

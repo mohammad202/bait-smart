@@ -110,14 +110,14 @@ async function gameOpen() {
     ]);
   } catch (e) { G.err = 'تعذّر تحميل المسابقة، تأكد من الإنترنت'; gRedraw(); return; }
   const start = () => {
-    G.code = String(1000 + Math.floor(Math.random() * 9000));
+    G.code = String(100000 + Math.floor(Math.random() * 900000));
     const peer = new Peer('bsgame-' + G.code, { debug: 0 });
     G.peer = peer;
     peer.on('open', () => gRedraw());
     peer.on('error', (e) => { if (e.type === 'unavailable-id') { peer.destroy(); start(); } else { G.err = 'مشكلة في الاتصال: ' + e.type; gRedraw(); } });
     peer.on('connection', (conn) => {
       conn.on('data', (m) => gameMsg(conn, m));
-      conn.on('close', () => { const p = G.players[conn.peer]; if (p) { p.online = false; gRedraw(); } });
+      conn.on('close', () => { const p = G.players[conn.__pid]; if (p) { p.online = false; gRedraw(); } });
     });
   };
   start();
@@ -137,14 +137,18 @@ function gameMsg(conn, m) {
   if (!m || typeof m !== 'object') return;
   if (m.t === 'join') {
     const name = String(m.name || 'لاعب').slice(0, 16), avatar = String(m.avatar || '🙂').slice(0, 4);
-    const old = G.players[conn.peer];
-    G.players[conn.peer] = { id: conn.peer, name, avatar, score: old ? old.score : 0, conn, online: true, last: 0 };
-    gSend(G.players[conn.peer], { t: 'joined', phase: G.phase });
-    if (G.phase === 'question') gSendQuestion(G.players[conn.peer]);
-    toast(`${avatar} ${name} انضم للمسابقة`);
+    // معرّف ثابت للاعب: لو انقطع ورجع يحتفظ بنقاطه
+    const pid = /^[\w-]{8,40}$/.test(m.pid || '') ? m.pid : conn.peer;
+    conn.__pid = pid;
+    const old = G.players[pid];
+    if (!old && gplayers().length >= 20) { try { conn.send({ t: 'closed' }); } catch (e) {} return; }
+    G.players[pid] = { id: pid, name, avatar, score: old ? old.score : 0, conn, online: true, last: old ? old.last : 0 };
+    gSend(G.players[pid], { t: 'joined', phase: G.phase });
+    if (G.phase === 'question' && !G.answers[pid]) gSendQuestion(G.players[pid]);
+    toast(old ? `${avatar} ${name} رجع للمسابقة` : `${avatar} ${name} انضم للمسابقة`);
     gRedraw();
   } else if (m.t === 'answer' && G.phase === 'question') {
-    const p = G.players[conn.peer]; if (!p || G.answers[p.id] || m.q !== G.qi) return;
+    const p = G.players[conn.__pid]; if (!p || G.answers[p.id] || m.q !== G.qi) return;
     const choice = Number(m.choice); if (!(choice >= 0 && choice < 4)) return;
     const elapsed = (Date.now() - G.qStart) / 1000;
     G.answers[p.id] = { choice, elapsed };

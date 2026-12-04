@@ -7,80 +7,85 @@
 <title>لوحة العائلة · البيت سمارت</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0B0F1A;--card:#141B2D;--card2:#1C2540;--ink:#EEF1F8;--mute:#A3ADC4;--accent:#F5A524;--bad:#FF9C9C;--ok:#7FE0B0}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;font-size:17px}
-main{max-width:680px;margin:0 auto;padding:20px 16px 60px;display:flex;flex-direction:column;gap:18px}
-h1{margin:0;font-size:26px}
-h2{margin:0 0 10px;font-size:20px}
-section{background:var(--card);border-radius:20px;padding:18px}
-input,select{width:100%;font:inherit;color:inherit;background:var(--card2);border:1px solid #2A3350;border-radius:12px;padding:12px 14px}
-label{display:block;font-size:15px;color:var(--mute);margin:10px 0 6px}
-button{font:inherit;border:0;border-radius:12px;padding:12px 18px;background:var(--card2);color:var(--ink);font-weight:600;cursor:pointer;min-height:44px}
-button.primary{background:var(--accent);color:#1A1205}
-button.danger{background:#2A1A1A;color:var(--bad)}
-.row{display:flex;gap:10px;align-items:center}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1E2740}
-.item:last-child{border:0}
-.muted{color:var(--mute);font-size:14px}
-.stars{color:var(--accent);font-weight:700}
-.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+:root{color-scheme:light dark;--bg:#f2f2f7;--card:#fff;--card2:#e5e5ea;--ink:#000;--mute:#8e8e93;--sep:rgba(60,60,67,.18);--accent:#007aff;--bad:#ff3b30;--ok:#34c759;--star:#ff9f0a}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#fff;--mute:#98989f;--sep:rgba(84,84,88,.6);--accent:#0a84ff;--bad:#ff453a;--ok:#30d158;--star:#ffd60a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,'SF Pro Text','IBM Plex Sans Arabic',system-ui,sans-serif;font-size:17px}
+main{max-width:640px;margin:0 auto;padding:12px 16px 60px;display:flex;flex-direction:column;gap:22px}
+.large{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);margin:0 -16px;padding:8px 20px 10px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;transition:font-size .2s}
+body.scrolled h1{font-size:20px}
+h2{margin:0 4px 8px;font-size:13px;font-weight:500;color:var(--mute);text-transform:none}
+section{background:transparent;padding:0}
+.group{background:var(--card);border-radius:14px;overflow:hidden}
+.group>*:not(:last-child){border-bottom:.5px solid var(--sep)}
+.pad{padding:12px 16px}
+input,select{width:100%;font:inherit;color:inherit;background:transparent;border:0;padding:12px 16px;min-height:44px;outline:none}
+input[type=file]{padding:12px 16px}
+label{display:block;font-size:13px;color:var(--mute);margin:0;padding:10px 16px 0}
+button{font:inherit;border:0;border-radius:999px;padding:8px 16px;background:var(--card2);color:var(--accent);font-weight:600;cursor:pointer;min-height:36px}
+button.primary{background:var(--accent);color:#fff}
+button.danger{background:transparent;color:var(--bad)}
+button.block{display:block;width:100%;border-radius:0;background:var(--card);min-height:48px;font-size:17px}
+.row{display:flex;gap:8px;align-items:center}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;min-height:48px}
+.muted{color:var(--mute);font-size:13px}
+.note{color:var(--mute);font-size:13px;margin:6px 4px 0}
+.stars{color:var(--star);font-weight:600;font-size:14px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px}
 .photos div{position:relative}
-.photos img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;display:block}
-.photos button{position:absolute;top:6px;left:6px;padding:4px 10px;min-height:0;font-size:13px}
-#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--card2);padding:12px 20px;border-radius:12px;display:none}
-.hidden{display:none}
+.photos img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.photos button{position:absolute;top:6px;left:6px;padding:2px 10px;min-height:0;font-size:13px;background:rgba(0,0,0,.55);color:#fff}
+#msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(30,30,32,.92);color:#fff;padding:12px 20px;border-radius:999px;display:none;font-size:15px;backdrop-filter:blur(20px)}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <div><div class="muted">البيت سمارت</div><h1>لوحة العائلة</h1></div>
+  <div class="large"><div class="muted">البيت سمارت</div><h1>لوحة العائلة</h1></div>
 
   <section id="login">
     <h2>الدخول</h2>
-    <label for="key">رمز العائلة (٨ أرقام)</label>
-    <input id="key" inputmode="numeric" autocomplete="off" maxlength="8">
-    <div class="row" style="margin-top:12px"><button class="primary" onclick="login()">دخول</button></div>
+    <div class="group">
+      <label for="key">رمز العائلة</label>
+      <input id="key" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="١٢ رقم">
+      <button class="block" onclick="login()">دخول</button>
+    </div>
   </section>
 
-  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:22px">
     <section>
       <h2>رسالة على الشاشة</h2>
-      <label for="mtext">الرسالة</label>
-      <input id="mtext" maxlength="200" placeholder="مثال: الغداء الساعة ٢ إن شاء الله">
-      <div class="row">
-        <div style="flex:1"><label for="mfrom">من</label><input id="mfrom" maxlength="30" placeholder="أبوكم"></div>
-        <div style="flex:1"><label for="mdays">تبقى كم يوم</label>
-          <select id="mdays"><option value="1">يوم</option><option value="2">يومين</option><option value="3">٣ أيام</option><option value="7">أسبوع</option></select></div>
+      <div class="group">
+        <input id="mtext" maxlength="200" placeholder="الرسالة… مثال: الغداء الساعة ٢">
+        <input id="mfrom" maxlength="30" placeholder="من (مثال: أبوكم)">
+        <div class="item"><span>تبقى على الشاشة</span><select id="mdays" style="width:auto;padding:0;min-height:0;color:var(--mute)"><option value="1">يوم</option><option value="2">يومين</option><option value="3">٣ أيام</option><option value="7">أسبوع</option></select></div>
+        <button class="block" onclick="addMessage()">أرسل للشاشة</button>
       </div>
-      <div class="row" style="margin-top:12px"><button class="primary" onclick="addMessage()">أرسل للشاشة</button></div>
-      <div id="messages" style="margin-top:10px"></div>
+      <div class="group" id="messages" style="margin-top:12px"></div>
     </section>
 
     <section>
       <h2>نجوم الأطفال</h2>
-      <div id="kids"></div>
-      <label for="kname">إضافة طفل</label>
-      <div class="row"><input id="kname" maxlength="30" placeholder="الاسم"><button onclick="addKid()">إضافة</button></div>
+      <div class="group"><div id="kids"></div>
+        <div class="item"><input id="kname" maxlength="30" placeholder="اسم طفل جديد" style="padding:0"><button onclick="addKid()">إضافة</button></div></div>
     </section>
 
     <section>
       <h2>المناسبات وأعياد الميلاد</h2>
-      <div class="muted">الأعياد ورمضان واليوم الوطني ويوم التأسيس تطلع لحالها.</div>
-      <div id="occasions" style="margin-top:8px"></div>
-      <div class="row">
-        <div style="flex:2"><label for="otitle">المناسبة</label><input id="otitle" maxlength="50" placeholder="عيد ميلاد سارة"></div>
-        <div style="flex:1"><label for="odate">التاريخ</label><input id="odate" type="date"></div>
-      </div>
-      <div class="row" style="margin-top:12px"><button onclick="addOccasion()">إضافة</button></div>
+      <div class="group"><div id="occasions"></div>
+        <input id="otitle" maxlength="50" placeholder="المناسبة (عيد ميلاد سارة)">
+        <div class="item"><span>التاريخ</span><input id="odate" type="date" style="width:auto;padding:0;min-height:0"></div>
+        <button class="block" onclick="addOccasion()">إضافة مناسبة</button></div>
+      <div class="note">الأعياد ورمضان واليوم الوطني ويوم التأسيس تطلع لحالها.</div>
     </section>
 
     <section>
       <h2>صور شاشة الراحة</h2>
-      <div class="muted">تطلع على التلفزيون لما ما أحد يستخدمه. الصور محمية برمز العائلة.</div>
-      <label for="pfile">إضافة صور</label>
-      <input id="pfile" type="file" accept="image/*" multiple onchange="addPhotos(this.files)">
-      <div id="photos" class="photos" style="margin-top:12px"></div>
+      <div class="group"><div id="photos" class="photos"></div>
+        <label for="pfile" class="block" style="padding:14px 16px;color:var(--accent);font-size:17px;font-weight:600;cursor:pointer">+ إضافة صور</label>
+        <input id="pfile" type="file" accept="image/*" multiple onchange="addPhotos(this.files)" class="hidden"></div>
+      <div class="note">تطلع على التلفزيون لما ما أحد يستخدمه. الصور محمية برمز العائلة.</div>
     </section>
   </div>
 </main>
@@ -103,16 +108,16 @@ async function login(){
   catch(e){ toast(e.message); }
 }
 async function refresh(){
-  const r = await fetch(API+'/api/family?key='+encodeURIComponent(KEY)); D = await r.json(); draw();
+  const r = await fetch(API+'/api/family', {headers:{'x-family-key':KEY}}); D = await r.json(); draw();
 }
 async function act(action, extra, okMsg){ try{ D = await api(action, extra); draw(); if (okMsg) toast(okMsg); }catch(e){ toast(e.message); } }
 function weekStars(k){ return k.stars.filter(s => Date.now()-s.at < 7*86400000).length; }
 function draw(){
-  $('messages').innerHTML = D.messages.map(m=>`<div class="item"><div>${esc(m.text)}<div class="muted">${esc(m.from||'')} · ${new Date(m.at).toLocaleDateString('ar-SA-u-nu-latn')}</div></div><button class="danger" onclick="act('delMessage',{id:'${m.id}'})">حذف</button></div>`).join('') || '<div class="muted">ما فيه رسائل.</div>';
+  $('messages').innerHTML = D.messages.map(m=>`<div class="item"><div>${esc(m.text)}<div class="muted">${esc(m.from||'')} · ${new Date(m.at).toLocaleDateString('ar-SA-u-nu-latn')}</div></div><button class="danger" data-a="delMessage" data-id="${esc(m.id)}">حذف</button></div>`).join('') || '<div class="muted pad">ما فيه رسائل.</div>';
   $('kids').innerHTML = D.kids.map(k=>`<div class="item"><div><b>${esc(k.name)}</b><div class="stars">★ ${weekStars(k)} هذا الأسبوع</div></div>
-    <div class="row"><button class="primary" onclick="act('star',{id:'${k.id}'},'+1 نجمة لـ ${esc(k.name)}')">+ نجمة</button><button onclick="act('star',{id:'${k.id}',remove:true})">−</button><button class="danger" onclick="if(confirm('حذف ${esc(k.name)}؟'))act('delKid',{id:'${k.id}'})">حذف</button></div></div>`).join('') || '<div class="muted">أضف أسماء الأطفال.</div>';
-  $('occasions').innerHTML = D.occasions.map(o=>`<div class="item"><div>${esc(o.title)}<div class="muted">${esc(o.date.split('-').reverse().join('/'))}</div></div><button class="danger" onclick="act('delOccasion',{id:'${o.id}'})">حذف</button></div>`).join('');
-  $('photos').innerHTML = D.photos.map(p=>`<div><img src="${API}/api/family/photo?id=${p.id}&key=${encodeURIComponent(KEY)}" alt=""><button class="danger" onclick="act('delPhoto',{id:'${p.id}'})">حذف</button></div>`).join('');
+    <div class="row"><button class="primary" data-a="star" data-id="${esc(k.id)}">+ نجمة</button><button data-a="unstar" data-id="${esc(k.id)}">−</button><button class="danger" data-a="delKid" data-id="${esc(k.id)}">حذف</button></div></div>`).join('') || '<div class="muted pad">أضف أسماء الأطفال.</div>';
+  $('occasions').innerHTML = D.occasions.map(o=>`<div class="item"><div>${esc(o.title)}<div class="muted">${esc(o.date.split('-').reverse().join('/'))}</div></div><button class="danger" data-a="delOccasion" data-id="${esc(o.id)}">حذف</button></div>`).join('');
+  $('photos').innerHTML = D.photos.map(p=>`<div><img src="${API}/api/family/photo?id=${encodeURIComponent(p.id)}&${p.t?'t='+encodeURIComponent(p.t):'key='+encodeURIComponent(KEY)}" alt=""><button data-a="delPhoto" data-id="${esc(p.id)}">حذف</button></div>`).join('');
 }
 function addMessage(){ const text=$('mtext').value; act('addMessage',{text, from:$('mfrom').value, days:$('mdays').value},'وصلت الرسالة للشاشة'); $('mtext').value=''; }
 function addKid(){ act('addKid',{name:$('kname').value}); $('kname').value=''; }
@@ -128,6 +133,16 @@ async function addPhotos(files){
   }
   $('pfile').value='';
 }
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const id = b.dataset.id, a = b.dataset.a, kid = (D.kids||[]).find(k=>k.id===id);
+  if (a==='star') return act('star',{id}, '+1 نجمة لـ ' + (kid?kid.name:''));
+  if (a==='unstar') return act('star',{id, remove:true});
+  if (a==='delKid'){ if (confirm('حذف ' + (kid?kid.name:'') + '؟')) act('delKid',{id}); return; }
+  if (a==='delPhoto'){ if (confirm('حذف الصورة؟')) act('delPhoto',{id}); return; }
+  act(a,{id});
+});
+addEventListener('scroll', ()=>document.body.classList.toggle('scrolled', scrollY>30), {passive:true});
 if (KEY){ $('key').value = KEY; login(); }
 </script>
 </body>
