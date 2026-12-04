@@ -573,15 +573,14 @@ function checkMorning(){ if (DREAM) return;
   const start = new Date(toDate(prayer.times.Fajr).getTime() + morningOffset()*60000);
   const end = new Date(start.getTime() + (CFG.morning?.windowMinutes||90)*60000);
   const now = new Date();
-  if (now>=start && now<end && store.get('morningDone','')!==todayKey()){
-    store.set('morningDone', todayKey());
-    startMorning();
+  if (now>=start && now<end && store.get('morningDone','')!==todayKey() && navigator.onLine !== false && !playerOn()){
+    if (startMorning() !== false) store.set('morningDone', todayKey());
   }
 }
 function startMorning(){
   let q = (CFG.morning?.items||[]).filter(i=>i.url);
   if (isFriday() && CFG.friday?.items?.length) q = CFG.friday.items.filter(i=>i.url);
-  if (!q.length){ toast('قائمة الصباح فاضية، أضف روابطها من ملف الإعدادات'); return; }
+  if (!q.length){ toast('قائمة الصباح فاضية، أضف روابطها من ملف الإعدادات'); return false; }
   playQueue(q, 0);
 }
 
@@ -620,7 +619,9 @@ function openItem(){
   const vars = {autoplay:1, controls:0, rel:0, modestbranding:1, playsinline:1, iv_load_policy:3, hl:'ar'};
   if (list){ vars.listType='playlist'; vars.list=list; }
   const go = () => {
-    if (yt){ yt.destroy(); yt=null; document.getElementById('player').insertAdjacentHTML('afterbegin','<div id="yt"></div>'); }
+    if (yt){ try{ yt.destroy(); }catch(e){} yt=null; }
+    const cur = document.getElementById('yt');
+    if (!cur || cur.tagName !== 'DIV'){ if (cur) cur.remove(); document.getElementById('player').insertAdjacentHTML('afterbegin','<div id="yt"></div>'); }
     yt = new YT.Player('yt', { width:'100%', height:'100%', videoId: v || undefined, playerVars: vars,
       events:{ onStateChange: onYTState, onError: (e)=>{ const it=queue[qi]; if ((e.data===101||e.data===150||e.data===153) && window.SmartHome && SmartHome.openInApp){ SmartHome.openInApp(it.url,'com.google.android.youtube.tv'); closePlayer(); return; } toast('تعذّر تشغيل هذا الفيديو'); nextItem(); } } });
     paused = false; setPlayLabel();
@@ -1047,7 +1048,13 @@ function render(keepFocus){
   const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
   const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome)}[route] || viewHome;
   const html = v(); if (!html) return;
-  document.getElementById('app').innerHTML = html;
+  const app = document.getElementById('app');
+  if (keepFocus && html === render.last) return;   // ما تغيّر شي: لا وميض ولا ضياع تحديد
+  const sc = app.querySelector('.scroll'), scTop = keepFocus && sc ? sc.scrollTop : 0;
+  const rails = keepFocus ? [...app.querySelectorAll('.rail')].map(r=>r.scrollLeft) : [];
+  render.last = html;
+  app.innerHTML = html;
+  if (keepFocus){ const s2 = app.querySelector('.scroll'); if (s2) s2.scrollTop = scTop; app.querySelectorAll('.rail').forEach((r,i)=>{ if (rails[i]!=null) r.scrollLeft = rails[i]; }); }
   const list = navList();
   const start = (route==='home' && idx<0) ? document.querySelector('#app .sbtn') : null;
   focusEl(start || list[idx>=0 && idx<list.length ? idx : 0]);
@@ -1514,6 +1521,15 @@ function tick(){
   if (settings().saver !== false && !overlayOn() && !playerOn() && Date.now()-lastActivity > 5*60000) showSaver();
 }
 
+(function cleanStore(){
+  try{
+    const today = todayKey();
+    Object.keys(localStorage).forEach(k=>{
+      if (/^bs_(adhan_|studyAuto_)/.test(k) && !k.includes(today)) localStorage.removeItem(k);
+      if (/^bs_mrem_/.test(k)){ const m = k.match(/(\d{4}-\d{2}-\d{2})/); if (m && Date.now()-new Date(m[1]).getTime() > 7*86400000) localStorage.removeItem(k); }
+    });
+  }catch(e){}
+})();
 (async function init(){
   fit(); readHash(); applyPeriod(); applyMouse();
   await loadConfig();
