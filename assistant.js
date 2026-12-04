@@ -98,15 +98,30 @@ async function askAI(text) {
   aiHistory.push({ role: 'user', content: text });
   aiHistory = aiHistory.slice(-10);
   assistBubble(text, '…أفكّر');
+  const sys = AI_SYSTEM + '\n\nمعلومات الحين:\n' + aiContext();
+  let out;
+  if (/^AIza/.test(aiKey())) {
+    // Gemini المجاني من جوجل
+    const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent', {
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': aiKey() },
+      body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: aiHistory.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { maxOutputTokens: 400, responseMimeType: 'application/json' } }),
+    });
+    if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error('key');
+    if (r.status === 429) { aiHistory.pop(); throw new Error('limit'); }
+    if (!r.ok) throw new Error('http ' + r.status);
+    const j = await r.json();
+    out = ((j.candidates || [])[0]?.content?.parts || []).map((x) => x.text || '').join('').trim();
+  } else {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': aiKey(), 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: AI_MODEL, max_tokens: 400, system: AI_SYSTEM + '\n\nمعلومات الحين:\n' + aiContext(), messages: aiHistory }),
+    body: JSON.stringify({ model: AI_MODEL, max_tokens: 400, system: sys, messages: aiHistory }),
   });
   if (r.status === 401) throw new Error('key');
   if (!r.ok) throw new Error('http ' + r.status);
   const j = await r.json();
-  const out = (j.content || []).map((c) => c.text || '').join('').trim();
+  out = (j.content || []).map((c) => c.text || '').join('').trim();
+  }
   aiHistory.push({ role: 'assistant', content: out });
   let d; try { d = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch (e) { d = { say: out, action: { type: 'none' } }; }
   reply(text, String(d.say || '').slice(0, 400));
@@ -135,7 +150,7 @@ function aiAct(a) {
     if (assistCommand(text)) return;
     if (aiKey()) {
       try { await askAI(text); return; }
-      catch (e) { if (e.message === 'key') reply(text, 'مفتاح الذكاء غلط أو منتهي، غيّره من الجوال'); else reply(text, 'ما قدرت أوصل للذكاء الحين، بدوّر لك بدالها'); }
+      catch (e) { if (e.message === 'key') reply(text, 'مفتاح الذكاء غلط أو منتهي، غيّره من الجوال'); else if (e.message === 'limit') reply(text, 'خلص رصيد اليوم المجاني، بكرة يرجع. بدوّر لك بدالها'); else reply(text, 'ما قدرت أوصل للذكاء الحين، بدوّر لك بدالها'); }
     } else reply(text, 'أدوّر لك على «' + text + '»');
     searchVoice(text);
   };
