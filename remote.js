@@ -38,7 +38,7 @@ function remoteMsg(conn, m) {
   if (m.t === 'hello') {
     const pid = /^[\w-]{8,40}$/.test(m.pid || '') ? m.pid : ''; if (!pid) return;
     conn.__pid = pid; conn.__name = String(m.name || 'جوال').slice(0, 20);
-    if (rmPaired()[pid]) { conn.__ok = true; RM.conns[pid] = conn; rmSend(conn, { t: 'ok', apps: rmApps() }); toast(`📱 ${conn.__name} متصل كريموت`); }
+    if (rmPaired()[pid]) { conn.__ok = true; RM.conns[pid] = conn; rmSend(conn, { t: 'ok', apps: rmApps(), ai: !!store.get('aiKey','') }); toast(`📱 ${conn.__name} متصل كريموت`); }
     else { RM.pending = conn; rmSend(conn, { t: 'wait' }); rmAsk(conn); }
     return;
   }
@@ -51,6 +51,7 @@ function remoteMsg(conn, m) {
     case 'search': qBuf = String(m.v || '').slice(0, 60); searchWhere(['device', 'youtube', 'kids', 'web'].includes(m.where) ? m.where : 'youtube'); break;
     case 'app': openApp(String(m.id || '')); break;
     case 'ask': if (window.__voice) __voice(String(m.v || '').slice(0, 120)); break;
+    case 'aikey': { const k = String(m.v || '').trim(); if (k === '') { store.set('aiKey', ''); toast('تم حذف مفتاح الذكاء'); } else if (/^sk-ant-[\w-]{20,}$/.test(k)) { store.set('aiKey', k); toast('🤖 تم تفعيل سمارت الذكي'); say('هلا! أنا سمارت، صرت جاهز. اسألني أي شي'); } else toast('المفتاح شكله غلط'); rmSend(conn, { t: 'aikey', on: !!store.get('aiKey', '') }); break; }
     case 'voice': if (route !== 'browse') go('browse'); setTimeout(voiceSearch, 300); break;
     case 'seek': if (playerOn() && typeof seekBy === 'function') seekBy(Number(m.s) || 0); break;
   }

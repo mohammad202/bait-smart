@@ -73,6 +73,12 @@ button:active{transform:scale(.94);background:#3a3a3c}
     </div>
     <div class="muted">التطبيقات</div>
     <div class="apps" id="apps"></div>
+    <details class="card" style="margin-top:8px">
+      <summary class="muted" style="cursor:pointer">🤖 تفعيل سمارت الذكي (مثل جارفس) <span id="aist"></span></summary>
+      <p class="muted" style="line-height:1.7">الصق مفتاح Anthropic API (يبدأ بـ sk-ant-). ينحفظ في التلفزيون بس، وما ينرفع لأي مكان.</p>
+      <input id="aikey" placeholder="sk-ant-…" autocomplete="off" dir="ltr">
+      <div class="row r2" style="margin-top:10px"><button class="primary" onclick="send({t:'aikey',v:$('aikey').value});$('aikey').value=''">حفظ</button><button onclick="send({t:'aikey',v:''})">حذف المفتاح</button></div>
+    </details>
   </div>
 </main>
 <script>
@@ -99,6 +105,7 @@ async function join(){
     conn.on('open', ()=>conn.send({t:'hello', pid, name}));
     conn.on('data', m=>{
       if (m.t==='wait'){ $('jmsg').textContent='📺 وافق من التلفزيون (اضغط «سماح»)'; }
+      if (m.t==='ok' || m.t==='aikey'){ $('aist').textContent = (m.ai||m.on) ? '· مفعّل ✅' : ''; }
       if (m.t==='ok'){ show(true); setSt('متصل', true); buzz(60); drawApps(m.apps||[]); }
       if (m.t==='denied'){ $('jmsg').textContent='انرفض الطلب من التلفزيون'; }
     });
