@@ -52,6 +52,7 @@ function remoteMsg(conn, m) {
     case 'app': openApp(String(m.id || '')); break;
     case 'ask': if (window.__voice) __voice(String(m.v || '').slice(0, 120)); break;
     case 'aikey': { const k = String(m.v || '').trim(); if (k === '') { store.set('aiKey', ''); toast('تم حذف مفتاح الذكاء'); } else if (/^sk-ant-[\w-]{20,}$/.test(k) || /^AIza[\w-]{30,}$/.test(k)) { store.set('aiKey', k); toast('🤖 تم تفعيل سمارت الذكي'); say('هلا! أنا سمارت، صرت جاهز. اسألني أي شي'); } else toast('المفتاح شكله غلط'); rmSend(conn, { t: 'aikey', on: !!store.get('aiKey', '') }); break; }
+    case 'go': if (['game','race','browse','orbit','home','remote'].includes(m.r)) { if (playerOn()) closePlayer(); go(m.r); } break;
     case 'voice': if (route !== 'browse') go('browse'); setTimeout(voiceSearch, 300); break;
     case 'seek': if (playerOn() && typeof seekBy === 'function') seekBy(Number(m.s) || 0); break;
   }

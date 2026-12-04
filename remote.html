@@ -3,84 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#000">
+<meta name="theme-color" content="#0b0912">
 <title>ريموت البيت سمارت</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#fff;--mute:rgba(235,235,245,.6);--card:#1c1c1e;--card2:#2c2c2e;--accent:#0a84ff}
+:root{--ink:#f5f3ff;--mute:rgba(221,214,254,.6);--card:#17131f;--card2:#211b2e;--line:rgba(167,139,250,.22);--acc:#8b5cf6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-html,body{margin:0;min-height:100%;background:#000;color:var(--ink);font-family:-apple-system,'SF Pro Text',system-ui,sans-serif;overscroll-behavior:none}
-main{max-width:460px;margin:0 auto;padding:14px 16px 30px;display:flex;flex-direction:column;gap:16px}
-.top{display:flex;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:28px;font-weight:700}
-.dot{width:10px;height:10px;border-radius:50%;background:#ff453a;display:inline-block;margin-inline-start:6px}.dot.on{background:#30d158}
-.card{background:var(--card);border-radius:22px;padding:14px}
-input{width:100%;font:inherit;font-size:20px;color:#fff;background:var(--card2);border:0;border-radius:14px;padding:13px 14px;outline:none;-webkit-user-select:text;user-select:text}
-button{font:inherit;border:0;color:#fff;background:var(--card2);border-radius:16px;font-weight:600;min-height:48px;cursor:pointer;transition:transform .08s}
-button:active{transform:scale(.94);background:#3a3a3c}
-.primary{background:#fff;color:#000}
+html,body{margin:0;min-height:100%;color:var(--ink);font-family:'IBM Plex Sans Arabic',-apple-system,system-ui,sans-serif;background:radial-gradient(90% 50% at 50% 0%,#2a1650 0,#0b0912 60%) fixed;overscroll-behavior:none}
+main{max-width:440px;margin:0 auto;padding:14px 18px 120px;display:flex;flex-direction:column;gap:18px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:4px 2px}
+.hd .t{display:flex;flex-direction:column;align-items:center}.hd .t b{font-size:19px}
+#st{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px;cursor:pointer}
+.dot{width:8px;height:8px;border-radius:50%;background:#f43f5e;box-shadow:0 0 8px #f43f5e}.dot.on{background:#22c55e;box-shadow:0 0 8px #22c55e}
+.ib{width:46px;height:46px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:20px;color:#ddd6fe;border:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:16px}
+input{width:100%;font:inherit;font-size:18px;color:#fff;background:var(--card2);border:1px solid transparent;border-radius:16px;padding:14px 16px;outline:none;-webkit-user-select:text;user-select:text}
+input:focus{border-color:var(--acc)}
+input::placeholder{color:rgba(221,214,254,.4)}
+button{font:inherit;border:0;color:var(--ink);background:var(--card2);border-radius:16px;font-weight:600;min-height:48px;cursor:pointer;transition:transform .08s,background .15s}
+button:active{transform:scale(.93)}
+.pri{background:linear-gradient(135deg,#a78bfa,#6d28d9);color:#fff;box-shadow:0 10px 30px rgba(109,40,217,.45)}
 .hidden{display:none!important}
-.muted{color:var(--mute);font-size:14px}
-/* لوحة اللمس مثل ريموت Apple */
-#pad{position:relative;aspect-ratio:1;border-radius:36px;background:radial-gradient(circle at 50% 50%,#2c2c2e 0,#1c1c1e 70%);touch-action:none;display:flex;align-items:center;justify-content:center}
-#pad .hint{position:absolute;bottom:16px;width:100%;text-align:center;color:var(--mute);font-size:13px;pointer-events:none}
-#pad .ring{position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none}
-#pad .ok{width:34%;aspect-ratio:1;border-radius:50%;background:#3a3a3c;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;pointer-events:none}
-#pad .ar{position:absolute;color:rgba(255,255,255,.35);font-size:22px;pointer-events:none}
-.row{display:grid;gap:10px}
-.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}.r2{grid-template-columns:1fr 1fr}
+.muted{color:var(--mute);font-size:13px}
+.gstar{background:linear-gradient(135deg,#4f8cff,#a855f7 50%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+/* الدائرة */
+.dpad{position:relative;width:min(300px,78vw);aspect-ratio:1;margin:6px auto 0;border-radius:50%;background:radial-gradient(circle at 50% 38%,#2c2447,#15111f 72%);box-shadow:inset 0 0 0 1px rgba(167,139,250,.35),0 24px 50px rgba(0,0,0,.55)}
+.dpad button{position:absolute;background:none;min-height:0;color:#ddd6fe;font-size:30px;width:30%;height:30%;border-radius:50%}
+.dpad .u{top:2%;left:35%}.dpad .d{bottom:2%;left:35%}.dpad .r{right:2%;top:35%}.dpad .l{left:2%;top:35%}
+.dpad .ok{inset:33%;width:auto;height:auto;background:linear-gradient(135deg,#a78bfa,#6d28d9);color:#fff;font-size:24px;font-weight:700;box-shadow:0 0 40px rgba(139,92,246,.7),inset 0 2px 0 rgba(255,255,255,.3)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.row3 button{height:58px;font-size:22px;color:#ddd6fe}
+.seg{display:flex;background:var(--card2);border-radius:999px;padding:5px}
+.seg button{flex:1;min-height:42px;border-radius:999px;background:none;font-size:15px;color:#a1a1aa;font-weight:500}
+.seg button.on{background:#fff;color:#000;font-weight:700}
+#pad{position:relative;height:300px;border-radius:30px;background:radial-gradient(circle,#2a2440 1.2px,transparent 1.6px) 0 0/18px 18px,var(--card);border:1px solid var(--line);touch-action:none;display:flex;align-items:center;justify-content:center;color:rgba(196,181,253,.55);font-size:15px}
 .apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.apps button{min-height:58px;font-size:15px}
+.apps button{min-height:60px;font-size:14px;font-weight:800;letter-spacing:.2px}
+.ai{display:flex;gap:10px;align-items:center}
+.ai .s{font-size:30px}
+.nav{position:fixed;left:0;right:0;bottom:0;height:84px;background:rgba(14,11,23,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:5}
+.nav button{background:none;min-height:0;font-size:24px;color:#a1a1aa;width:56px;height:56px}
+.nav .orb{width:72px;height:72px;margin-top:-36px;border-radius:50%;background:#16122a;box-shadow:0 0 0 1px rgba(167,139,250,.45),0 0 30px rgba(139,92,246,.55);font-size:36px}
+.lbl{font-size:13px;color:var(--mute);margin:2px 4px 8px}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><h1>📱 الريموت</h1><span class="muted" id="st">غير متصل<span class="dot" id="dot"></span></span></div>
+  <div class="hd">
+    <button class="ib" onclick="key('Escape')" aria-label="رجوع"><i class="bi bi-arrow-return-right"></i></button>
+    <div class="t"><b>البيت سمارت</b><span id="st">غير متصل<span class="dot" id="dot"></span></span></div>
+    <button class="ib" onclick="send({t:'home'})" aria-label="الرئيسية"><i class="bi bi-house-door"></i></button>
+  </div>
 
-  <section id="sJoin" class="card" style="display:flex;flex-direction:column;gap:10px">
-    <label class="muted" for="code">رقم الريموت (من شاشة «جوالك ريموت»)</label>
-    <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align:center;font-size:26px;letter-spacing:6px">
-    <label class="muted" for="name">اسم جوالك</label>
-    <input id="name" maxlength="20" placeholder="مثلاً: جوال أبو فهد">
-    <button class="primary" onclick="join()">اتصال</button>
+  <section id="sJoin" class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div style="text-align:center;font-size:56px;line-height:1;margin:8px 0"><i class="bi bi-tv gstar"></i></div>
+    <div style="text-align:center;font-weight:700;font-size:20px">اربط جوالك بالتلفزيون</div>
+    <div class="muted" style="text-align:center">افتح «جوالك ريموت» في التلفزيون واكتب الرقم اللي يطلع</div>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="000000" style="text-align:center;font-size:30px;letter-spacing:8px">
+    <input id="name" maxlength="20" placeholder="اسم جوالك (مثلاً: جوال أبو فهد)">
+    <button class="pri" onclick="join()">اتصال</button>
     <div id="jmsg" class="muted" style="text-align:center"></div>
   </section>
 
-  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:16px">
-    <div class="card" style="display:flex;gap:8px">
-      <input id="q" placeholder="ابحث… (اكتب بكيبورد جوالك)" enterkeyhint="search">
-      <button class="primary" style="padding:0 18px" onclick="sendSearch('youtube')">🔎</button>
+  <div id="app" class="hidden" style="display:flex;flex-direction:column;gap:18px">
+    <div class="seg"><button class="on" data-m="arrows"><i class="bi bi-dpad"></i> الأسهم</button><button data-m="touch"><i class="bi bi-hand-index"></i> لمس</button><button data-m="keys"><i class="bi bi-keyboard"></i> كيبورد</button></div>
+
+    <div id="mArrows">
+      <div class="dpad">
+        <button class="u" onclick="key('ArrowUp')"><i class="bi bi-chevron-up"></i></button>
+        <button class="d" onclick="key('ArrowDown')"><i class="bi bi-chevron-down"></i></button>
+        <button class="r" onclick="key('ArrowRight')"><i class="bi bi-chevron-right"></i></button>
+        <button class="l" onclick="key('ArrowLeft')"><i class="bi bi-chevron-left"></i></button>
+        <button class="ok" onclick="key('Enter')">OK</button>
+      </div>
     </div>
-    <div class="row r4">
-      <button onclick="sendSearch('youtube')">يوتيوب</button><button onclick="sendSearch('device')">كل الشاشة</button>
-      <button onclick="sendSearch('kids')">كيدز</button><button onclick="sendSearch('web')">الإنترنت</button>
+    <div id="mTouch" class="hidden"><div id="pad">اسحب للتنقل · اضغط للاختيار</div></div>
+    <div id="mKeys" class="hidden card" style="display:flex;flex-direction:column;gap:10px">
+      <input id="q" placeholder="ابحث… النتائج تطلع على التلفزيون" enterkeyhint="search">
+      <div class="row3" style="grid-template-columns:repeat(4,1fr)"><button style="font-size:14px" onclick="sendSearch('youtube')"><i class="bi bi-youtube"></i></button><button style="font-size:14px" onclick="sendSearch('device')">كل الشاشة</button><button style="font-size:14px" onclick="sendSearch('kids')">كيدز</button><button style="font-size:14px" onclick="sendSearch('web')"><i class="bi bi-globe2"></i></button></div>
     </div>
 
-    <div class="card" style="display:flex;gap:8px">
-      <input id="ask" placeholder="🤖 كلّم الشاشة… (شغّل القرآن، كم باقي على الصلاة)" enterkeyhint="send">
-      <button class="primary" style="padding:0 18px" onclick="sendAsk()">↵</button>
+    <div class="row3">
+      <button onclick="send({t:'seek',s:-10})"><i class="bi bi-skip-backward-fill"></i></button>
+      <button onclick="key('MediaPlayPause')"><i class="bi bi-play-fill"></i></button>
+      <button onclick="send({t:'seek',s:10})"><i class="bi bi-skip-forward-fill"></i></button>
     </div>
-    <div id="pad"><div class="ring"></div><span class="ar" style="top:8%">▲</span><span class="ar" style="bottom:8%">▼</span><span class="ar" style="right:8%">▶</span><span class="ar" style="left:8%">◀</span><div class="ok">OK</div><div class="hint">اسحب للتنقل · اضغط للاختيار</div></div>
 
-    <div class="row r3">
-      <button onclick="key('Escape')">↩︎ رجوع</button>
-      <button onclick="send({t:'home'})">⌂ الرئيسية</button>
-      <button onclick="send({t:'voice'})">🎤 صوت</button>
+    <div class="card ai">
+      <span class="s"><i class="bi bi-stars gstar"></i></span>
+      <input id="ask" placeholder="كلّم سمارت… «شغّل القرآن»" enterkeyhint="send" style="flex:1">
+      <button class="pri" style="width:52px" onclick="sendAsk()"><i class="bi bi-send-fill"></i></button>
     </div>
-    <div class="row r3">
-      <button onclick="send({t:'seek',s:-10})">⏪ 10</button>
-      <button onclick="key('MediaPlayPause')">⏯</button>
-      <button onclick="send({t:'seek',s:10})">10 ⏩</button>
-    </div>
-    <div class="muted">التطبيقات</div>
-    <div class="apps" id="apps"></div>
-    <details class="card" style="margin-top:8px">
-      <summary class="muted" style="cursor:pointer">🤖 تفعيل سمارت الذكي (مثل جارفس) <span id="aist"></span></summary>
-      <p class="muted" style="line-height:1.7">الصق مفتاح Gemini المجاني (يبدأ بـ AIza) أو مفتاح Anthropic (يبدأ بـ sk-ant-). ينحفظ في التلفزيون بس، وما ينرفع لأي مكان.</p>
+
+    <div><div class="lbl">التطبيقات</div><div class="apps" id="apps"></div></div>
+
+    <details class="card">
+      <summary class="muted" style="cursor:pointer"><i class="bi bi-cpu"></i> تفعيل سمارت الذكي <span id="aist"></span></summary>
+      <p class="muted" style="line-height:1.7">الصق مفتاح Gemini المجاني (يبدأ بـ AIza) أو مفتاح Anthropic (يبدأ بـ sk-ant-). ينحفظ في التلفزيون بس.</p>
       <input id="aikey" placeholder="AIza… أو sk-ant-…" autocomplete="off" dir="ltr">
-      <div class="row r2" style="margin-top:10px"><button class="primary" onclick="send({t:'aikey',v:$('aikey').value});$('aikey').value=''">حفظ</button><button onclick="send({t:'aikey',v:''})">حذف المفتاح</button></div>
+      <div class="row3" style="grid-template-columns:1fr 1fr;margin-top:10px"><button class="pri" onclick="send({t:'aikey',v:$('aikey').value});$('aikey').value=''">حفظ</button><button onclick="send({t:'aikey',v:''})">حذف المفتاح</button></div>
     </details>
   </div>
 </main>
+<nav class="nav">
+  <button onclick="send({t:'go',r:'game'})" aria-label="المسابقة"><i class="bi bi-controller"></i></button>
+  <button onclick="send({t:'go',r:'race'})" aria-label="السباق"><i class="bi bi-flag"></i></button>
+  <button class="orb" onclick="send({t:'voice'})" aria-label="سمارت"><i class="bi bi-stars gstar"></i></button>
+  <button onclick="send({t:'go',r:'browse'})" aria-label="البحث"><i class="bi bi-search"></i></button>
+  <button onclick="send({t:'go',r:'orbit'})" aria-label="التطبيقات"><i class="bi bi-grid"></i></button>
+</nav>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -89,7 +121,7 @@ let peer=null, conn=null;
 $('code').value = (location.hash.replace(/\D/g,'').slice(0,6)) || localStorage.getItem('bs_rmcode') || '';
 $('name').value = localStorage.getItem('bs_rmname') || '';
 const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
-function setSt(t, on){ $('st').firstChild.textContent = t; $('dot').classList.toggle('on', !!on); }
+function setSt(t, on){ $('st').firstChild.textContent = t+' '; $('dot').classList.toggle('on', !!on); }
 function loadPeer(){ return new Promise((res,rej)=>{ if (window.Peer) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
 async function join(){
   const code=$('code').value.replace(/\D/g,''), name=$('name').value.trim()||'جوال';
@@ -121,7 +153,9 @@ function sendAsk(){ const v=$('ask').value.trim(); if (!v) return $('ask').focus
 $('ask').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendAsk(); } });
 $('q').addEventListener('input', ()=>send({t:'text', v:$('q').value}));
 $('q').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendSearch('youtube'); } });
-function drawApps(apps){ $('apps').innerHTML = apps.map(a=>`<button data-app="${encodeURIComponent(a.id)}">${a.name.replace(/</g,'&lt;')}</button>`).join(''); }
+const LOOK={netflix:['#000','#E50914','NETFLIX'],shahid:['linear-gradient(135deg,#0BD3A8,#1A73E8)','#fff','شاهد'],youtube:['#f00','#fff','YouTube'],prime:['#0f171e','#00A8E1','prime'],disney:['linear-gradient(135deg,#0B1A4A,#1E4DB7)','#fff','Disney+'],appletv:['#111','#fff','Apple TV'],starzplay:['#5a2bd6','#fff','STARZ'],osn:['#111','#fff','OSN+'],youtubekids:['#ff3d00','#fff','Kids']};
+function drawApps(apps){ $('apps').innerHTML = apps.map(a=>{ const l=LOOK[a.id]||['var(--card2)','#fff',a.name]; return `<button data-app="${encodeURIComponent(a.id)}" style="background:${l[0]};color:${l[1]}">${String(l[2]).replace(/</g,'&lt;')}</button>`; }).join(''); }
+document.querySelector('.seg').addEventListener('click', e=>{ const b=e.target.closest('[data-m]'); if(!b) return; document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b)); $('mArrows').classList.toggle('hidden',b.dataset.m!=='arrows'); $('mTouch').classList.toggle('hidden',b.dataset.m!=='touch'); $('mKeys').classList.toggle('hidden',b.dataset.m!=='keys'); if(b.dataset.m==='keys') setTimeout(()=>$('q').focus(),50); buzz(10); });
 $('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]'); if (b){ send({t:'app', id:decodeURIComponent(b.dataset.app)}); buzz(30); } });
 
 /* لوحة اللمس: سحب = أسهم، ضغطة = OK */
