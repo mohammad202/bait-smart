@@ -87,6 +87,34 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
 .nav{position:absolute;bottom:0;left:0;right:0;height:96px;background:#0e0b17;display:flex;justify-content:space-around;align-items:center;font-size:24px;color:#71717a}
 .nav .orb{width:72px;height:72px;margin-top:-40px;border-radius:50%;background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);box-shadow:0 0 40px rgba(168,85,247,.8)}
 
+
+/* ===== شاشة سمارت (المساعد) ===== */
+.ai2{position:absolute;inset:0;background:radial-gradient(50% 45% at 50% 42%,rgba(124,58,237,.28),transparent 70%),radial-gradient(40% 40% at 15% 90%,rgba(34,211,238,.12),transparent 70%),#05040a}
+.orb2{position:absolute;left:50%;top:300px;width:340px;height:340px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9) 0,rgba(255,255,255,.2) 14%,transparent 30%),conic-gradient(from 210deg,#7c3aed,#ec4899,#f97316,#22d3ee,#6366f1,#7c3aed);
+  box-shadow:0 0 120px rgba(168,85,247,.65),inset 0 0 60px rgba(0,0,0,.45);filter:saturate(1.2)}
+.orb2::after{content:"";position:absolute;inset:-26px;border-radius:50%;border:1px solid rgba(196,181,253,.25)}
+.hi{position:absolute;left:0;right:0;top:500px;text-align:center}
+.hi .a{font-size:26px;color:#c4b5fd}.hi .b{font-size:60px;font-weight:700;margin-top:6px}
+.qa{position:absolute;left:0;right:0;top:640px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;padding:0 300px}
+.qa span{height:60px;padding:0 26px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px;font-size:22px}
+.qa span.on{background:rgba(139,92,246,.25);border-color:#a78bfa}
+.prompt{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:1000px;border-radius:30px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 0 1px rgba(139,92,246,.15);overflow:hidden}
+.prompt .tx{padding:26px 30px;font-size:28px;color:#fff}
+.prompt .think{display:flex;justify-content:space-between;padding:12px 30px;background:linear-gradient(90deg,rgba(99,102,241,.35),rgba(34,211,238,.18));font-size:20px;color:#e0e7ff}
+.prompt .bar{display:flex;align-items:center;gap:12px;padding:16px 22px}
+.prompt .bar span{height:48px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.08);display:flex;align-items:center;font-size:18px;color:#d4d4d8}
+.prompt .bar .mic3{margin-inline-start:auto;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 0 30px rgba(236,72,153,.6)}
+.agents{position:absolute;right:150px;top:150px;width:330px;display:flex;flex-direction:column;gap:14px}
+.ag{border-radius:22px;padding:18px 20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);position:relative}
+.ag b{font-size:22px;display:block}.ag span{font-size:17px;color:#a1a1aa}
+.ag i{position:absolute;left:18px;top:20px;width:12px;height:12px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e}
+.ag .pg{height:6px;border-radius:6px;background:rgba(255,255,255,.1);margin-top:12px;overflow:hidden}.ag .pg div{height:100%;background:linear-gradient(90deg,#22d3ee,#8b5cf6)}
+.feat{position:absolute;left:80px;top:150px;width:330px;display:flex;flex-direction:column;gap:14px}
+.ft{display:flex;gap:14px;align-items:center;border-radius:22px;padding:18px;background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.18)}
+.ft em{font-style:normal;width:54px;height:54px;border-radius:16px;background:rgba(34,211,238,.12);display:flex;align-items:center;justify-content:center;font-size:26px}
+.ft b{display:block;font-size:21px}.ft span{font-size:16px;color:#a1a1aa}
+
 #pick{position:fixed;left:12px;bottom:12px;z-index:9;display:flex;gap:6px;flex-wrap:wrap;font-family:system-ui}
 #pick button{border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;background:#fff;cursor:pointer}#pick button.on{background:#8b5cf6;color:#fff}
 </style></head><body><div id="tv">
@@ -170,6 +198,38 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   </div>
 </section>
 
+<section class="v" id="ai">
+  <div class="ai2"></div>
+  <div class="top"><div class="b">سمارت <span>· مساعد البيت</span></div><div class="sp"></div>9:45 م</div>
+  <div class="feat">
+    <div class="ft"><em>🔒</em><div><b>خاص وآمن</b><span>المفتاح في التلفزيون بس</span></div></div>
+    <div class="ft"><em>💡</em><div><b>اقتراحات ذكية</b><span>يعرف وقت الصلاة والطقس</span></div></div>
+    <div class="ft"><em>⚡</em><div><b>ينفّذ على طول</b><span>يفتح التطبيقات والأقسام</span></div></div>
+  </div>
+  <div class="agents">
+    <div class="k" style="margin-bottom:4px">مهام سمارت الشغّالة</div>
+    <div class="ag"><i></i><b>🕌 منبّه الصلاة</b><span>العشاء بعد ١:٥٥</span><div class="pg"><div style="width:72%"></div></div></div>
+    <div class="ag"><i></i><b>📚 وقت المذاكرة</b><span>يقفل الألعاب من ٤ إلى ٦</span></div>
+    <div class="ag"><i style="background:#f59e0b;box-shadow:0 0 12px #f59e0b"></i><b>🌪️ مراقب الغبار</b><span>متوسط · ينبّهكم إذا ارتفع</span></div>
+    <div class="ag"><i></i><b>⚽ مباراة الهلال</b><span>تذكير قبل ١٥ دقيقة</span></div>
+  </div>
+  <div class="orb2"></div>
+  <div class="hi"><div class="a">هلا! أنا سمارت</div><div class="b">وش أقدر أسوي لكم اليوم؟</div></div>
+  <div class="qa"><span class="on">🎬 وش نشوف الليلة؟</span><span>📝 ساعدني في الواجب</span><span>🌐 ترجم</span><span>🧸 قصة قبل النوم</span><span>🍽️ وش نطبخ؟</span><span>🕌 أذكار المساء</span></div>
+  <div class="prompt">
+    <div class="tx">ابي شي نشوفه أنا والعيال الليلة، يكون مضحك ومناسب</div>
+    <div class="think"><span>✦ سمارت يفكّر…</span><span>شوف الخطوات ›</span></div>
+    <div class="bar"><span>＋</span><span>⚡ سريع</span><span>🧠 ذكي</span><span>🔊 رد بالصوت</span><div class="mic3">🎤</div></div>
+  </div>
+</section>
+<section class="v" id="aivoice">
+  <div class="ai2" style="background:radial-gradient(60% 60% at 50% 100%,rgba(236,72,153,.45),transparent 70%),radial-gradient(50% 40% at 50% 45%,rgba(124,58,237,.3),transparent 70%),#05040a"></div>
+  <svg style="position:absolute;left:0;top:300px" width="1920" height="300" viewBox="0 0 1920 300"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs>
+  <g fill="none" stroke="url(#g)" stroke-width="2" opacity=".85">
+  <path d="M0 150 C300 40 500 260 800 150 S1300 40 1500 150 1800 250 1920 150"/><path d="M0 150 C320 70 520 230 820 150 S1280 60 1500 160 1820 230 1920 150" opacity=".7"/><path d="M0 150 C280 100 540 200 780 150 S1320 90 1520 140 1780 210 1920 150" opacity=".5"/><path d="M0 150 C340 20 480 280 840 150 S1260 20 1480 170 1840 270 1920 150" opacity=".4"/></g></svg>
+  <div style="position:absolute;left:0;right:0;top:640px;text-align:center"><div style="font-size:30px;color:#f5d0fe">سمارت يسمعك…</div><div style="font-size:54px;font-weight:600;margin-top:16px">«كم باقي على صلاة العشاء؟»</div><div style="font-size:30px;color:#c4b5fd;margin-top:20px">⏱ 00:04</div></div>
+  <div style="position:absolute;left:50%;bottom:90px;transform:translateX(-50%);width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:56px;box-shadow:0 0 0 18px rgba(236,72,153,.15),0 0 0 40px rgba(236,72,153,.07),0 0 80px rgba(236,72,153,.7)">🎤</div>
+</section>
 <!-- ٥ ريموت الجوال (Nuvio) -->
 <section class="v" id="remote">
   <div class="dark"></div>
@@ -204,7 +264,7 @@ h1.big{font-size:96px;font-weight:700;line-height:1}
   </div>
 </section>
 </div>
-<div id="pick"><button data-v="cat">القسم</button><button data-v="search">البحث</button><button data-v="quiz">المسابقة</button><button data-v="saver">شاشة التوقف</button><button data-v="remote">ريموت الجوال</button></div>
+<div id="pick"><button data-v="cat">القسم</button><button data-v="search">البحث</button><button data-v="quiz">المسابقة</button><button data-v="saver">شاشة التوقف</button><button data-v="remote">ريموت الجوال</button><button data-v="ai">سمارت</button><button data-v="aivoice">سمارت بالصوت</button></div>
 <script>
 function show(v){document.querySelectorAll('.v').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('#pick button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));history.replaceState(null,'','#'+v);}
 document.getElementById('pick').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)};
