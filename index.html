@@ -1301,6 +1301,24 @@ function photoUrls(){
   const k = fkey(); if (!k || !family?.photos?.length) return [];
   return family.photos.map(p => `${API||'https://smart-home-tv.netlify.app'}/api/family/photo?id=${encodeURIComponent(p.id)}&` + (p.t ? `t=${p.t}` : `key=${encodeURIComponent(k)}`));
 }
+const DUAS = [
+  ['رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','البقرة: 201'],
+  ['رَبِّ اشْرَحْ لِي صَدْرِي ۝ وَيَسِّرْ لِي أَمْرِي','طه: 25-26'],
+  ['رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا','الفرقان: 74'],
+  ['رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ','إبراهيم: 40'],
+  ['رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِن لَّدُنكَ رَحْمَةً','آل عمران: 8'],
+  ['رَّبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','الإسراء: 24'],
+  ['لَّا إِلَٰهَ إِلَّا أَنتَ سُبْحَانَكَ إِنِّي كُنتُ مِنَ الظَّالِمِينَ','الأنبياء: 87'],
+  ['حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ','آل عمران: 173'],
+  ['رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنتَ السَّمِيعُ الْعَلِيمُ','البقرة: 127'],
+  ['رَبِّ زِدْنِي عِلْمًا','طه: 114'],
+  ['اللهم إني أسألك العفو والعافية في الدنيا والآخرة','رواه أبو داود وابن ماجه'],
+  ['يا مقلّب القلوب ثبّت قلبي على دينك','رواه الترمذي'],
+  ['اللهم إنك عفوٌّ تحب العفو فاعفُ عني','رواه الترمذي'],
+  ['اللهم أعنّي على ذكرك وشكرك وحسن عبادتك','رواه أبو داود والنسائي'],
+  ['اللهم إني أسألك علمًا نافعًا ورزقًا طيبًا وعملًا متقبّلًا','رواه ابن ماجه'],
+];
+const duaHTML = d => `<div style="font-size:40px;line-height:1.6;max-width:1300px">🤲 ${esc(d[0])}</div><div style="font-size:22px;color:#A3ADC4">${esc(d[1])}</div>`;
 function showSaver(){
   if (overlayOn() || playerOn()) return;
   // صور العائلة أولاً، وإذا ما فيه: مناظر طبيعية مجانية الترخيص (Unsplash عبر Picsum)
@@ -1315,11 +1333,12 @@ function showSaver(){
       <div style="font-size:34px;color:#D5DBE8">${new Date().toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})} · ${(()=>{try{return new Date().toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'})}catch(e){return ''}})()}</div>
       ${np?`<div class="chip ok" style="font-size:30px;padding:14px 28px;margin-top:10px">${svg(I.moon,30)} ${esc(np.ar)} ${fmt12(np.time)}</div>`:''}
       ${weather?`<div style="font-size:30px;color:#D5DBE8">${weather.t}° · ${esc(WCODE(weather.code))}</div>`:''}
-      <div style="font-size:34px;margin-top:24px;max-width:1200px">﴿${esc(v)}﴾ <span style="font-size:22px;color:#A3ADC4">${esc(ref)}</span></div>
+      <div id="saverDua" style="margin-top:24px;transition:opacity .8s">${duaHTML(DUAS[Math.floor(Math.random()*DUAS.length)])}</div>
     </div></div>`;
   o.classList.add('on');
   clearInterval(saverTimer); saverIdx = 0;
   if (photos.length > 1) saverTimer = setInterval(()=>{ const im = document.getElementById('saverImg'); if (!im) return clearInterval(saverTimer);
+    const du = document.getElementById('saverDua'); if (du){ du.style.opacity = 0; setTimeout(()=>{ du.innerHTML = duaHTML(DUAS[Math.floor(Math.random()*DUAS.length)]); du.style.opacity = 1; }, 800); }
     saverIdx = (saverIdx+1) % photos.length; im.style.opacity = 0; setTimeout(()=>{ im.src = photos[saverIdx]; im.classList.remove('kb'); void im.offsetWidth; im.classList.add('kb'); im.style.opacity = 1; }, 800); }, 20000);
 }
 function hideSaver(){ if (document.querySelector('#overlay .saver')){ clearInterval(saverTimer); closeOverlay(); return true; } return false; }
