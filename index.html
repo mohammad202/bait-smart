@@ -673,7 +673,7 @@ function openApp(id){
 }
 function openSite(s){
   if (!s.family && !isAdmin()) return toast('هذا الموقع يحتاج موافقة المدير');
-  location.href = s.url;
+  openWeb(s.url);
 }
 let qBuf = '', qLang = 'ar';
 const KB_AR = 'ابتثجحخدذرزسشصضطظعغفقكلمنهويةىءأإآؤئ0123456789', KB_EN = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -720,9 +720,20 @@ function searchWhere(where){
   if (SH && typeof SH.openInApp==='function') return SH.openInApp(url, pkg);
   location.href = url;
 }
+/* المواقع والبحث تنفتح في متصفح TV Bro (مفتوح المصدر، مصمم للريموت) إذا كان مثبّت */
+const TVBRO = 'com.phlox.tvwebbrowser';
+function openWeb(url){
+  const SH = window.SmartHome;
+  if (SH && typeof SH.hasApp==='function'){
+    if (SH.hasApp(TVBRO)) return SH.openInApp(url, TVBRO);
+    toast('ثبّت متصفح TV Bro من المتجر عشان التصفح يصير أسهل بالريموت');
+    if (SH.openInApp('market://details?id='+TVBRO, 'com.android.vending')) return;
+  }
+  location.href = url;
+}
 function doSearch(q){
-  q = (q||'').trim(); if (!q) return;
-  location.href = 'https://www.google.com/search?safe=active&q=' + encodeURIComponent(q);
+  q = (q||'').trim(); if (!q) return toast('اكتب كلمة البحث أول');
+  openWeb('https://www.google.com/search?safe=active&q=' + encodeURIComponent(q));
 }
 
 /* ============ الواجهة ============ */
