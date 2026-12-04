@@ -1,0 +1,90 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>البيت سمارت · سينمائي</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;height:100%;overflow:hidden}
+#tv{width:1920px;height:1080px;position:absolute;top:0;right:0;transform-origin:top right;overflow:hidden;color:#fff;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#000}
+.art{position:absolute;inset:0;background:center/cover;transition:opacity .6s}
+.shade{position:absolute;inset:0;background:linear-gradient(to left,rgba(0,0,0,.88) 0%,rgba(0,0,0,.55) 32%,rgba(0,0,0,.05) 62%),linear-gradient(to top,#000 0%,rgba(0,0,0,.75) 20%,rgba(0,0,0,0) 45%),linear-gradient(to bottom,rgba(0,0,0,.6),rgba(0,0,0,0) 18%)}
+/* الشريط الجانبي الرفيع */
+.rail{position:absolute;right:0;top:0;bottom:0;width:96px;display:flex;flex-direction:column;align-items:center;padding-top:110px;gap:10px;background:linear-gradient(to left,rgba(0,0,0,.65),rgba(0,0,0,0))}
+.ri{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.55)}
+.ri svg{width:28px;height:28px}
+.ri.on{color:#fff;background:rgba(255,255,255,.14)}
+.ai{margin-top:auto;margin-bottom:40px;width:56px;height:56px;border-radius:50%;background:conic-gradient(from 200deg,#7c3aed,#ec4899,#f59e0b,#22d3ee,#7c3aed);box-shadow:0 0 30px rgba(168,85,247,.6);position:relative}
+.ai::after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,rgba(255,255,255,.3) 25%,#140b24 70%)}
+/* أعلى */
+.top{position:absolute;top:44px;right:140px;left:80px;display:flex;align-items:center;gap:22px}
+.brand{font-size:30px;font-weight:700;letter-spacing:.5px}.brand span{color:rgba(255,255,255,.55);font-weight:400}
+.top .sp{flex:1}
+.tl{font-size:22px;color:rgba(255,255,255,.8);display:flex;align-items:center;gap:8px}
+.tl b{font-weight:600;color:#fff}
+.ic{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85)}
+.ic svg{width:26px;height:26px}
+/* المحتوى */
+.info{position:absolute;right:150px;top:250px;width:760px;display:flex;flex-direction:column;gap:20px}
+.info h1{font-size:110px;font-weight:700;line-height:1;letter-spacing:-1px;text-shadow:0 4px 30px rgba(0,0,0,.4)}
+.badge{align-self:flex-start;font-size:18px;font-weight:600;color:#1a1200;background:#d4a72c;border-radius:6px;padding:4px 14px}
+.meta{display:flex;gap:16px;align-items:center;font-size:22px;color:rgba(255,255,255,.85)}
+.meta i{font-style:normal;border:1px solid rgba(255,255,255,.5);border-radius:6px;padding:0 10px;font-size:18px}
+.meta s{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.6);text-decoration:none}
+.desc{font-size:24px;line-height:1.65;color:rgba(255,255,255,.82);max-width:680px}
+.genres{font-size:21px;color:rgba(255,255,255,.75)}.genres b{color:rgba(255,255,255,.35);font-weight:300;margin:0 10px}
+.act{display:flex;gap:14px;margin-top:10px}
+.watch{height:72px;padding:0 38px;border-radius:12px;background:#fff;color:#000;font-size:25px;font-weight:600;display:flex;align-items:center;gap:12px}
+.plus{width:72px;height:72px;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:34px}
+/* شريط المصغّرات */
+.strip{position:absolute;left:80px;right:150px;bottom:64px;display:flex;align-items:flex-end;gap:16px}
+.lbl{position:absolute;right:150px;bottom:210px;font-size:22px;color:rgba(255,255,255,.7)}
+.th{width:250px;height:140px;border-radius:14px;background:center/cover;flex-shrink:0;position:relative;opacity:.72}
+.th.on{opacity:1;box-shadow:0 0 0 4px #fff;transform:scale(1.08);transform-origin:bottom}
+.th span{position:absolute;right:12px;bottom:10px;font-size:17px;font-weight:600;text-shadow:0 1px 6px #000}
+.arr{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:24px;align-self:center}
+/* شريط الصلاة الرفيع */
+.prayer{position:absolute;left:80px;top:250px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.prayer .k{font-size:20px;color:rgba(255,255,255,.6)}
+.prayer .v{font-size:56px;font-weight:300;font-variant-numeric:tabular-nums}
+.prayer .n{font-size:20px;color:rgba(255,255,255,.75)}
+.prayer hr{width:60px;border:0;border-top:2px solid rgba(255,255,255,.4);margin:14px 0}
+</style></head><body><div id="tv">
+<div class="art" style="background-image:url(https://picsum.photos/id/1036/1920/1080)"></div>
+<div class="shade"></div>
+<nav class="rail">
+  <div class="ri on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8v10H3z"/></svg></div>
+  <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></div>
+  <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3z"/></svg></div>
+  <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></div>
+  <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="10" rx="5"/><path d="M8 12v3M6.5 13.5h3"/></svg></div>
+  <div class="ri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+  <div class="ai" title="سمارت"></div>
+</nav>
+<header class="top">
+  <div class="brand">البيت <span>سمارت</span></div>
+  <div class="sp"></div>
+  <div class="tl">الجمعة ٤ ديسمبر · <b>9:45 م</b></div>
+  <div class="tl">⛅ <b>21°</b></div>
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></div>
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12v18l-6-4-6 4z"/></svg></div>
+  <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></div>
+</header>
+<section class="info">
+  <h1 id="t">سورة الكهف</h1>
+  <div class="badge">✦ يوم الجمعة</div>
+  <div class="meta"><span>ماهر المعيقلي</span><s></s><i>للجميع</i><s></s><span>٤٥ د</span><s></s><span>القرآن الكريم</span></div>
+  <p class="desc">تلاوة خاشعة لسورة الكهف، تشتغل تلقائياً كل جمعة بعد الفجر. نوّروا بيتكم بنورها بين الجمعتين.</p>
+  <div class="genres">قرآن<b>|</b>تلاوة<b>|</b>جمعة</div>
+  <div class="act"><div class="watch">▶ شغّل الحين</div><div class="plus">+</div></div>
+</section>
+<aside class="prayer"><div class="k">الصلاة الجاية</div><div class="v">١:٥٥</div><div class="n">العشاء · ١١:٤٠ م</div><hr><div class="k">آية اليوم</div><div class="n" style="max-width:300px;line-height:1.6">﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾</div></aside>
+<div class="lbl">مقترح لكم</div>
+<div class="strip">
+  <div class="th on" style="background-image:url(https://picsum.photos/id/1036/500/280)"><span>سورة الكهف</span></div>
+  <div class="th" style="background-image:url(https://picsum.photos/id/1018/500/280)"><span>الحرم المكي · مباشر</span></div>
+  <div class="th" style="background-image:url(https://picsum.photos/id/1043/500/280)"><span>قصص الأنبياء</span></div>
+  <div class="th" style="background-image:url(https://picsum.photos/id/1039/500/280)"><span>ملخص روشن</span></div>
+  <div class="th" style="background-image:url(https://picsum.photos/id/1050/500/280)"><span>دروس إنجليزي</span></div>
+  <div class="arr">‹</div>
+</div>
+</div>
+<script>function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);document.getElementById('tv').style.transform=`scale(${s})`;}fit();addEventListener('resize',fit);</script>
+</body></html>
