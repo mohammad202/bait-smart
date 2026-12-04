@@ -246,8 +246,10 @@ body:not(.mouse) .bcard:focus,body:not(.mouse) .verse:focus,body:not(.mouse) .mc
 :root{--bg:#0a0a0c;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.11);--line:rgba(255,255,255,.08);--ink:#f5f5f7;--mute:rgba(235,235,245,.6);--accent:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
 html,body{background:#0a0a0c}
 #sky{background:#0a0a0c!important}
-#ambient{position:fixed;inset:-40px;z-index:0;background-size:cover;background-position:center;opacity:.55;transition:background-image .6s,opacity .6s;image-rendering:auto}
-#ambient::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.35) 0%,rgba(10,10,12,.82) 45%,#0a0a0c 80%)}
+#ambient{position:fixed;inset:-40px;z-index:0;background-size:cover;background-position:center;opacity:.22;transition:background-image .6s,opacity .6s;image-rendering:auto}
+#ambient::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,10,12,.6) 0%,rgba(10,10,12,.92) 40%,#0a0a0c 70%)}
+/* العنوان ثابت فوق المحتوى بخلفية، عشان ما يتداخل معه وقت التمرير */
+.top{position:relative;z-index:5;background:linear-gradient(#0a0a0c 70%,rgba(10,10,12,0));margin:-44px -80px -28px;padding:44px 80px 28px}
 #nightShade{z-index:2}
 /* التحديد: ترتفع البطاقة بنعومة بدل الإطار الأبيض السميك */
 [data-nav]{transition:transform .18s var(--ease)}
