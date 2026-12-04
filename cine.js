@@ -1,0 +1,93 @@
+/* =====================================================================
+   الرئيسية السينمائية (مثل Apple TV): صورة تغطي الشاشة، عنوان كبير،
+   شريط مقترحات تحت، وشريط أيقونات رفيع على الجنب
+   ===================================================================== */
+'use strict';
+const cineOn = () => store.get('homeStyle', 'cine') === 'cine';
+let CINE = { items: [], i: 0 };
+
+function cineItems() {
+  const cats = CFG.categories || [];
+  const railCats = (CFG.homeRails || []).map((id) => cats.find((c) => c.id === id)).filter(Boolean);
+  const list = [];
+  // أول بطاقة: القرآن الصباح/الجمعة
+  list.push({ kind: 'morning', title: isFriday() ? 'سورة الكهف' : 'القرآن ودعاء الصباح', badge: isFriday() ? 'يوم الجمعة' : 'كل يوم بعد الفجر',
+    meta: ['القرآن الكريم', 'للجميع', 'بعد الأذان بـ ' + morningOffset() + ' د'], desc: 'يشتغل تلقائياً كل صباح، ونوّروا بيتكم فيه بأي وقت.',
+    img: 'https://picsum.photos/id/1036/1920/1080', thumb: 'https://picsum.photos/id/1036/500/280' });
+  const seen = new Set();
+  railCats.forEach((c) => videosFor(c.channels, 3).slice(0, 2).forEach((v) => {
+    if (seen.has(v.v)) return; seen.add(v.v);
+    list.push({ kind: 'video', v: v.v, title: v.title, badge: c.title + (isNew(v) ? ' · جديد' : ''), meta: [v.ch || '', ago(v.published)].filter(Boolean),
+      img: `https://i.ytimg.com/vi/${v.v}/maxresdefault.jpg`, fb: v.thumb, thumb: `https://i.ytimg.com/vi/${v.v}/mqdefault.jpg` });
+  }));
+  return list.slice(0, 10);
+}
+
+function cineRail() {
+  const ic = (cls, label, act, on) => `<button class="ri ${on ? 'on' : ''}" data-nav aria-label="${label}" onclick="${act}"><i class="bi bi-${cls}"></i><span>${label}</span></button>`;
+  return `<nav class="crail">
+    ${ic('house-door-fill', 'الرئيسية', "go('home')", true)}
+    ${ic('collection-play', 'الأقسام', "go('orbit')")}
+    ${ic('book', 'القرآن', "go('cat','quran')")}
+    ${ic('controller', 'الألعاب', "go('game')")}
+    ${ic('search', 'البحث', "go('browse')")}
+    ${ic('phone', 'الريموت', "go('remote')")}
+    <button class="ri ai" data-nav aria-label="سمارت" onclick="go('browse');setTimeout(voiceSearch,300)"><i class="bi bi-stars gstar"></i></button>
+    ${ic('gear', 'الإعدادات', isAdmin() ? "go('settings')" : "go('pin')")}
+  </nav>`;
+}
+
+function cineSet(i, focusThumb) {
+  const n = CINE.items.length; if (!n) return;
+  CINE.i = (i + n) % n; const it = CINE.items[CINE.i];
+  const art = document.getElementById('cArt'), info = document.getElementById('cInfo');
+  if (!art || !info) return;
+  art.style.opacity = 0; info.style.opacity = 0;
+  setTimeout(() => {
+    art.onerror = () => { art.onerror = null; if (it.fb) art.src = it.fb; };
+    art.src = it.img;
+    info.innerHTML = cineInfo(it);
+    document.querySelectorAll('.cth').forEach((t, j) => t.classList.toggle('on', j === CINE.i));
+    art.style.opacity = 1; info.style.opacity = 1;
+  }, 220);
+}
+function cineInfo(it) {
+  return `<h1>${esc(it.title)}</h1><div class="cbadge">✦ ${esc(it.badge)}</div>
+    <div class="cmeta">${it.meta.map((m) => `<span>${esc(m)}</span>`).join('<s></s>')}</div>
+    ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}`;
+}
+function cinePlay(i) {
+  const it = CINE.items[i == null ? CINE.i : i]; if (!it) return;
+  if (it.kind === 'morning') return startMorning();
+  const vids = CINE.items.filter((x) => x.kind === 'video');
+  playQueue(vids.map((x) => ({ title: x.title, url: 'https://www.youtube.com/watch?v=' + x.v })), Math.max(0, vids.indexOf(it)));
+}
+
+function viewCine() {
+  CINE.items = cineItems(); if (CINE.i >= CINE.items.length) CINE.i = 0;
+  const it = CINE.items[CINE.i];
+  const now = new Date();
+  const np = nextPrayer();
+  const [vt, vr] = verseToday();
+  const time = now.toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
+  return `<div class="cine">
+    <img id="cArt" class="cart" src="${esc(it.img)}" ${it.fb ? `onerror="this.onerror=null;this.src='${esc(it.fb)}'"` : ''} alt="">
+    <div class="cshade"></div>
+    ${cineRail()}
+    <header class="ctop">
+      <div class="cbrand">${esc(CFG.homeName || 'البيت سمارت')}</div><div class="sp"></div>
+      <div class="ctl">${esc(now.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }))} · <b>${esc(time)}</b></div>
+      ${weather ? `<div class="ctl"><i class="bi bi-cloud-sun"></i> <b>${weather.t}°</b></div>` : ''}
+    </header>
+    <section class="cinfo"><div id="cInfo">${cineInfo(it)}</div>
+      <div class="cact"><button class="cwatch" data-nav onclick="cinePlay()"><i class="bi bi-play-fill"></i> شغّل الحين</button>
+        <button class="cplus" data-nav aria-label="القرآن ودعاء الصباح" onclick="startMorning()"><i class="bi bi-moon-stars"></i></button></div>
+    </section>
+    <aside class="cside">
+      ${np ? `<div class="k">الصلاة الجاية</div><div class="v">${np.mins != null ? (np.mins >= 60 ? Math.floor(np.mins / 60) + ':' + String(np.mins % 60).padStart(2, '0') : np.mins + ' د') : fmt12(np.time)}</div><div class="n">${esc(np.ar)} · ${fmt12(np.time)}</div><hr>` : ''}
+      <div class="k">آية اليوم</div><div class="n vrs">﴿${esc(vt)}﴾</div>
+    </aside>
+    <div class="clbl">مقترح لكم</div>
+    <div class="cstrip">${CINE.items.map((x, i) => `<button class="cth ${i === CINE.i ? 'on' : ''}" data-nav onfocus="cineSet(${i})" onclick="cinePlay(${i})"><img src="${esc(x.thumb)}" alt="" loading="lazy"><span>${esc(x.title)}</span></button>`).join('')}</div>
+  </div>`;
+}
