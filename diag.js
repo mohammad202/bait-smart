@@ -65,11 +65,33 @@ function viewDiag() {
       <div class="dcard"><div class="k">الواجهات المبنية</div><b>${SCREENS.length + PHONE_PAGES.length}</b><span>${SCREENS.length} للتلفزيون · ${PHONE_PAGES.length} للجوال</span></div>
       <div class="dcard ${DIAG.res.length && ok === DIAG.res.length ? 'good' : ''}"><div class="k">نتيجة الفحص</div><b>${DIAG.running ? '…' : ok + ' من ' + DIAG.res.length}</b><span>${DIAG.running ? 'جاري الفحص' : DIAG.at ? (ok === DIAG.res.length ? 'كل شي سليم' : (DIAG.res.length - ok) + ' يحتاج انتباه') : ''}</span></div>
     </section>
+    ${DIAG.qr ? `<section class="row" style="gap:30px;align-items:center"><div style="width:300px;height:300px;background:#fff;border-radius:20px;padding:12px">${DIAG.qr}</div><div style="font-size:24px;line-height:1.7;max-width:900px">صوّر الرمز بكاميرا جوالك، بيطلع لك نص التقرير. انسخه وأرسله في المحادثة.<br><span class="muted" style="font-size:19px">ما يطلع أي شي من البيت لأي سيرفر — الرمز يُقرأ من الشاشة بس.</span></div></section>` : ''}
     <section><div class="rtitle">الفحص</div><div class="dlist">${DIAG.res.map((r) => `<div class="drow ${r.ok ? 'ok' : 'bad'}"><i class="bi bi-${r.ok ? 'check-circle-fill' : 'exclamation-triangle-fill'}"></i><span>${esc(r.name)}</span><em>${esc(r.txt)}</em></div>`).join('') || '<div class="muted">…</div>'}</div></section>
     <section><div class="rtitle">آخر الأخطاء</div><div class="dlist">${ERRS.slice(0, 8).map((x) => `<div class="drow bad"><i class="bi bi-bug"></i><span>${esc(x.m)}</span><em>${esc(new Date(x.at).toLocaleString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit', day: 'numeric', month: 'short' }))}</em></div>`).join('') || '<div class="drow ok"><i class="bi bi-check-circle-fill"></i><span>ما فيه أخطاء مسجّلة</span></div>'}</div></section>
     <section><div class="rtitle">الواجهات (${SCREENS.length + PHONE_PAGES.length})</div><div class="dchips">${SCREENS.map(([n, r]) => r ? `<button class="btn" data-nav onclick="go('${r}')">${esc(n)}</button>` : `<span class="btn" style="opacity:.6">${esc(n)}</span>`).join('')}${PHONE_PAGES.map((n) => `<span class="btn" style="opacity:.6">📱 ${esc(n)}</span>`).join('')}</div></section>
     <section class="row" style="gap:16px"><button class="btn primary" data-nav onclick="DIAG.res=[];runDiag()"><i class="bi bi-arrow-repeat"></i> افحص من جديد</button>
       <button class="btn" data-nav onclick="ERRS.length=0;store.set('errlog',[]);render(true)"><i class="bi bi-trash"></i> مسح سجل الأخطاء</button>
+      <button class="btn" data-nav onclick="diagQr()"><i class="bi bi-qr-code"></i> أرسل التقرير لجوالي</button>
       <button class="btn" data-nav onclick="location.replace(location.pathname+'?r='+Date.now())"><i class="bi bi-arrow-clockwise"></i> إعادة تحميل الشاشة</button></section>
   </main>`;
+}
+
+/* P3: تقرير الفحص كرمز QR (نص فقط، بدون أي إرسال) */
+function diagReport() {
+  const SH = window.SmartHome;
+  const lines = [`البيت سمارت ${WEB_VERSION} · تطبيق ${SH && SH.version ? SH.version() : '—'} · ${new Date().toLocaleString('en-GB')}`,
+    `شاشة ${innerWidth}x${innerHeight} · zoom ${store.get('zoom', 0.94)}`];
+  for (const r of DIAG.res) lines.push(`${r.ok ? '✓' : '✗'} ${r.name}: ${r.txt}`);
+  ERRS.slice(0, 5).forEach((x) => lines.push('! ' + x.m.slice(0, 90)));
+  let t = lines.join('\n'); while (new TextEncoder().encode(t).length > 1100) t = t.slice(0, -40);
+  return t;
+}
+async function diagQr() {
+  if (DIAG.qr) { DIAG.qr = ''; return render(true); }
+  if (!DIAG.res.length) await runDiag();
+  try { await loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'); } catch (e) {}
+  if (!window.qrcode) return toast('ما قدرت أجهز الرمز (الإنترنت؟)');
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8'];
+  const q = qrcode(0, 'L'); q.addData(diagReport(), 'Byte'); q.make();
+  DIAG.qr = q.createSvgTag({ cellSize: 4, margin: 1, scalable: true }); render(true);
 }
