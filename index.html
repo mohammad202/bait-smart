@@ -578,13 +578,13 @@ body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946e
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796449456"></script>
-<script src="game.js?v=1796449456"></script>
-<script src="race.js?v=1796449456"></script>
-<script src="remote.js?v=1796449456"></script>
-<script src="orbit.js?v=1796449456"></script>
-<script src="hud.js?v=1796449456"></script>
-<script src="cine.js?v=1796449456"></script>
+<script src="fx.js?v=1796449642"></script>
+<script src="game.js?v=1796449642"></script>
+<script src="race.js?v=1796449642"></script>
+<script src="remote.js?v=1796449642"></script>
+<script src="orbit.js?v=1796449642"></script>
+<script src="hud.js?v=1796449642"></script>
+<script src="cine.js?v=1796449642"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1252,8 +1252,8 @@ function viewSettings(){
       <div class="card" style="gap:14px;justify-content:flex-start">
         <h2>شاشة التلفزيون</h2>
         <div class="muted" style="font-size:22px;line-height:1.6">للخروج لواجهة التلفزيون أو تنزيل برامج من المتجر.</div>
-        <button class="btn" data-nav onclick="fullyCmd('showSettings')">${svg(I.gear,24)} إعدادات Fully Kiosk</button>
-        <button class="btn" data-nav onclick="fullyCmd('exit')">${svg(I.tv,24)} الخروج لواجهة التلفزيون</button>
+        <button class="btn" data-nav onclick="tvCmd('store')">${svg(I.gear,24)} متجر التطبيقات</button>
+        <button class="btn" data-nav onclick="tvCmd('home')">${svg(I.tv,24)} الخروج لواجهة التلفزيون</button>
       </div>
       <div class="muted" style="font-size:20px;line-height:1.6">المحتوى (روابط يوتيوب والمواقع والتطبيقات) يتعدّل من ملف config.json من اللابتوب.</div>
     </section>
@@ -1267,10 +1267,9 @@ function bedStep(d){ const s=settings(); let [h,m]=(s.bedtimeAt||'21:30').split(
 function studyMinsStep(d){ const s=settings(); s.studyMins=Math.min(180,Math.max(15,(s.studyMins||60)+d)); saveSettings(s); render(true); }
 function changePin(){ pinStage='new'; pinBuf=''; go('pin'); }
 async function refreshAll(){ toast('جاري التحديث…'); await loadPrayer(true); location.reload(); }
-function fullyCmd(cmd){
-  if (!isAdmin()) return;
-  if (window.fully && typeof fully[cmd]==='function'){ fully[cmd](); }
-  else toast('هذي الميزة تشتغل داخل Fully Kiosk على التلفزيون');
+function tvCmd(cmd){
+  const SH=window.SmartHome; if (!SH) return toast('هذي تشتغل من تطبيق التلفزيون');
+  try{ if (cmd==='home') SH.goHome(); else SH.startApplication('com.android.vending'); }catch(e){ toast('ما قدرت أفتحه'); }
 }
 
 
@@ -1855,8 +1854,8 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796449456"></script>
-<script src="smart.js?v=1796449456"></script>
-<script src="diag.js?v=1796449456"></script>
+<script src="assistant.js?v=1796449642"></script>
+<script src="smart.js?v=1796449642"></script>
+<script src="diag.js?v=1796449642"></script>
 </body>
 </html>
