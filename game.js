@@ -92,8 +92,14 @@ let G = { phase: 'off', cat: 'mix', players: {}, peer: null, code: '', qs: [], q
 
 function loadScript(src) {
   return new Promise((res, rej) => {
-    if (document.querySelector(`script[src="${src}"]`)) return res();
-    const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+    const old = document.querySelector(`script[src="${src}"]`);
+    if (old && old.dataset.ok) return res();
+    if (old && old.dataset.wait) { old.addEventListener('load', res); old.addEventListener('error', rej); return; }
+    if (old) old.remove();                      // محاولة فاشلة قبل: نعيد التحميل بدل ما نرد "تم" (كان يسبب حلقة رسم لا نهائية)
+    const s = document.createElement('script'); s.src = src; s.dataset.wait = '1';
+    s.onload = () => { s.dataset.ok = '1'; delete s.dataset.wait; res(); };
+    s.onerror = () => { s.remove(); rej(new Error('ما تحمّل: ' + src.split('/').pop())); };
+    document.head.appendChild(s);
   });
 }
 const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -320,69 +320,21 @@ h1{font-weight:700;letter-spacing:-.5px}
 .aheard{color:rgba(235,235,245,.6);font-size:clamp(14px,1.6vw,22px)}
 .areply{color:#fff;font-size:clamp(18px,2.2vw,32px);font-weight:600;line-height:1.4}
 
-/* ================= واجهة جارفس (HUD) ================= */
-body.jarvis{--j:#00e5ff;--j2:#4dd0ff;--jd:rgba(0,229,255,.14);--jl:rgba(0,229,255,.35);--ink:#e6fbff;--mute:rgba(170,230,245,.62)}
-body.jarvis,html:has(body.jarvis){background:#02060c}
-body.jarvis #sky{background:#02060c!important}
-body.jarvis #sky::before{content:"";position:absolute;inset:0;background:
-  radial-gradient(60% 50% at 50% 0%,rgba(0,140,200,.22),transparent 70%),
-  radial-gradient(40% 40% at 85% 90%,rgba(0,229,255,.08),transparent 70%),
-  linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/100% 64px,
-  linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/64px 100%}
-body.jarvis #ambient{opacity:.08;filter:hue-rotate(160deg) saturate(.5)}
-body.jarvis h1{color:var(--j);text-shadow:0 0 18px rgba(0,229,255,.45);letter-spacing:.5px}
-body.jarvis .kicker{color:var(--j2);letter-spacing:2px}
-body.jarvis .clock b{color:#fff;text-shadow:0 0 16px rgba(0,229,255,.6);font-variant-numeric:tabular-nums}
-body.jarvis .logo{background:transparent!important;border:2px solid var(--jl);border-radius:50%!important;position:relative;color:var(--j)}
-body.jarvis .logo::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:2px dashed rgba(0,229,255,.45);animation:jspin 14s linear infinite}
-@keyframes jspin{to{transform:rotate(360deg)}}
-body.jarvis .chip{background:rgba(0,229,255,.06)!important;border:1px solid var(--jl)!important;color:var(--ink)!important;border-radius:6px!important}
-body.jarvis .top{background:linear-gradient(#02060c 70%,rgba(2,6,12,0))}
-/* البطاقات: إطار رفيع وزوايا HUD */
-body.jarvis .card,body.jarvis .bcard,body.jarvis .verse,body.jarvis .mcard,body.jarvis .ctile,body.jarvis .alert,body.jarvis .gjoin,body.jarvis .gcat,body.jarvis .grow{background:linear-gradient(135deg,rgba(0,229,255,.07),rgba(0,40,70,.25))!important;border:1px solid var(--jd)!important;border-radius:10px!important;position:relative}
-body.jarvis .ctile::before,body.jarvis .bcard::before,body.jarvis .verse::before{content:"";position:absolute;inset:-1px;border-radius:10px;pointer-events:none;
-  background:linear-gradient(var(--j),var(--j)) top left/18px 2px no-repeat,linear-gradient(var(--j),var(--j)) top left/2px 18px no-repeat,
-  linear-gradient(var(--j),var(--j)) bottom right/18px 2px no-repeat,linear-gradient(var(--j),var(--j)) bottom right/2px 18px no-repeat}
-body.jarvis .ctile .ico{background:rgba(0,229,255,.1)!important;color:var(--j)!important;border:1px solid var(--jl);border-radius:50%!important}
-body.jarvis .rtitle{color:var(--j2)!important;letter-spacing:1px;text-transform:uppercase}
-body.jarvis .rtitle::before{content:"◢ ";color:var(--j)}
-body.jarvis .gtitle{color:var(--j)}
-body.jarvis .vcard .im{border:1px solid var(--jd);border-radius:8px!important}
-body.jarvis .app{border-radius:10px!important;filter:saturate(.75)}
-/* البنر: إطار HUD */
-body.jarvis .shelf{border:1px solid var(--jl);border-radius:14px!important;box-shadow:inset 0 0 80px rgba(0,229,255,.12)}
-body.jarvis .shelf::after{content:"";position:absolute;inset:14px;border:1px solid rgba(0,229,255,.18);border-radius:8px;pointer-events:none}
-body.jarvis .stitle{color:#fff;text-shadow:0 0 22px rgba(0,229,255,.5)}
-body.jarvis .pill{background:rgba(0,229,255,.15)!important;color:var(--j)!important;border:1px solid var(--jl);border-radius:4px!important;letter-spacing:1px}
-body.jarvis .sbtn,body.jarvis .btn.primary{background:var(--j)!important;color:#00131a!important;border-radius:8px!important;box-shadow:0 0 24px rgba(0,229,255,.45)}
-body.jarvis .btn{background:rgba(0,229,255,.08)!important;border:1px solid var(--jl)!important;color:var(--ink)!important;border-radius:8px!important}
-body.jarvis .sdot.on{background:var(--j)!important}
-/* التحديد: توهج سماوي */
-body.jarvis [data-nav]:focus{box-shadow:0 0 0 2px var(--j),0 0 28px rgba(0,229,255,.55)!important}
-body.jarvis .kbd button{background:rgba(0,229,255,.06);border:1px solid var(--jd);border-radius:8px}
-/* المساعد */
-body.jarvis #assist{background:#020b14;border:1px solid var(--jl);border-radius:14px;box-shadow:0 0 50px rgba(0,229,255,.25)}
-body.jarvis .aorb i{background:conic-gradient(from 0deg,transparent,var(--j),transparent 60%)}
-body.jarvis .aorb i:nth-child(2){background:conic-gradient(from 180deg,transparent,#7df9ff,transparent 50%)}
-body.jarvis .aorb i:nth-child(3){background:radial-gradient(circle,#bff8ff 0,var(--j) 35%,#02121c 70%)}
-body.jarvis .areply{color:#e6fbff}
-body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color:var(--j)}
-
 /* ===== عالم التطبيقات (المدار) ===== */
 .orb-world{flex:1;position:relative;min-height:0;overflow:hidden;perspective:1600px}
 .orb-rings{position:absolute;left:50%;top:46%;width:0;height:0}
-.orb-rings i{position:absolute;left:0;top:0;border-radius:50%;border:2px solid rgba(0,229,255,.18);transform:translate(-50%,-50%) rotateX(72deg)}
+.orb-rings i{position:absolute;left:0;top:0;border-radius:50%;border:2px solid rgba(139,92,246,.18);transform:translate(-50%,-50%) rotateX(72deg)}
 .orb-rings i:nth-child(1){width:1500px;height:1500px}
-.orb-rings i:nth-child(2){width:1100px;height:1100px;border-style:dashed;animation:orbspin 40s linear infinite}
-.orb-rings i:nth-child(3){width:700px;height:700px;border-color:rgba(0,229,255,.3)}
+.orb-rings i:nth-child(2){width:1100px;height:1100px;border-style:dashed}
+.orb-rings i:nth-child(3){width:700px;height:700px;border-color:rgba(139,92,246,.3)}
 @keyframes orbspin{to{transform:translate(-50%,-50%) rotateX(72deg) rotateZ(360deg)}}
 .orb-stage{position:absolute;left:50%;top:44%;width:0;height:0}
 .orb-item{position:absolute;left:0;top:0;width:290px;height:200px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:40px;font-weight:800;box-shadow:0 30px 60px rgba(0,0,0,.55);will-change:transform}
 .orb-item .orb-e{font-size:72px;line-height:1}
 .orb-item .orb-l{padding:0 18px;text-align:center;line-height:1.15}
-.orb-item.on{box-shadow:0 0 0 4px #fff,0 0 70px rgba(0,229,255,.65),0 30px 60px rgba(0,0,0,.6)}
+.orb-item.on{box-shadow:0 0 0 4px #fff,0 18px 36px rgba(0,0,0,.55)}
 .orb-cap{position:absolute;left:0;right:0;bottom:120px;text-align:center}
-.orb-t{font-size:58px;font-weight:800;text-shadow:0 0 30px rgba(0,229,255,.5)}
+.orb-t{font-size:58px;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .orb-s{font-size:24px;color:var(--mute);margin-top:6px}
 .orb-hint{position:absolute;left:0;right:0;bottom:50px;text-align:center;color:var(--mute);font-size:22px}
 .orb-hit{position:absolute;inset:0;opacity:0}
@@ -392,20 +344,20 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 @keyframes portal{from{clip-path:circle(0% at 50% 50%);opacity:.3}to{clip-path:circle(150% at 50% 50%);opacity:1}}
 
 /* ===== مقدمة التشغيل ===== */
-#boot{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 45%,#03202c 0,#010409 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e6fbff;transition:opacity .6s,transform .6s}
+#boot{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 45%,#2a1650 0,#0b0912 60%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#e6fbff;transition:opacity .6s,transform .6s}
 #boot.out{opacity:0;transform:scale(1.15)}
 .b-core{position:relative;width:min(34vh,260px);height:min(34vh,260px)}
-.b-core i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#00e5ff;border-left-color:rgba(0,229,255,.4);animation:jspin 1.6s linear infinite}
-.b-core i:nth-child(2){inset:12%;border-top-color:#7df9ff;animation-duration:2.4s;animation-direction:reverse}
-.b-core i:nth-child(3){inset:24%;border:2px dashed rgba(0,229,255,.5);animation-duration:6s}
-.b-core b{position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle,#fff 0,#7df9ff 30%,#00a7c4 60%,transparent 72%);animation:bpulse 1.2s ease-in-out infinite alternate}
+.b-core i{position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:#a78bfa;border-left-color:rgba(139,92,246,.4);animation:jspin 1.6s linear infinite}
+.b-core i:nth-child(2){inset:12%;border-top-color:#c4b5fd;animation-duration:2.4s;animation-direction:reverse}
+.b-core i:nth-child(3){inset:24%;border:2px dashed rgba(139,92,246,.5);animation-duration:6s}
+.b-core b{position:absolute;inset:36%;border-radius:50%;background:radial-gradient(circle,#fff 0,#c4b5fd 30%,#7c3aed 60%,transparent 72%);animation:bpulse 1.2s ease-in-out infinite alternate}
 @keyframes bpulse{from{transform:scale(.85);opacity:.75}to{transform:scale(1.05);opacity:1}}
-.b-name{font-size:min(7vh,56px);font-weight:800;letter-spacing:2px;text-shadow:0 0 30px rgba(0,229,255,.7)}
+.b-name{font-size:min(7vh,56px);font-weight:800;letter-spacing:2px;text-shadow:0 0 30px rgba(139,92,246,.7)}
 .b-sub{font-size:min(3.4vh,26px);color:rgba(170,230,245,.8)}
-.b-bar{width:min(50vw,420px);height:4px;border-radius:4px;background:rgba(0,229,255,.15);overflow:hidden}
-.b-bar span{display:block;height:100%;width:0;background:#00e5ff;box-shadow:0 0 12px #00e5ff;animation:bbar 2.4s ease-out forwards}
+.b-bar{width:min(50vw,420px);height:4px;border-radius:4px;background:rgba(139,92,246,.15);overflow:hidden}
+.b-bar span{display:block;height:100%;width:0;background:#a78bfa;box-shadow:0 0 12px #a78bfa;animation:bbar 2.4s ease-out forwards}
 @keyframes bbar{to{width:100%}}
-.b-log{font-size:min(2.4vh,18px);color:#7df9ff;min-height:1.4em}
+.b-log{font-size:min(2.4vh,18px);color:#c4b5fd;min-height:1.4em}
 /* عداد الصلاة الدائري */
 .pring{position:relative;width:84px;height:84px;flex-shrink:0}
 .pr-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
@@ -416,35 +368,19 @@ body.jarvis #toast{background:#020b14!important;border:1px solid var(--jl);color
 .app.devapp span{font-size:20px;font-weight:600;padding:0 10px;text-align:center;line-height:1.2;max-height:2.4em;overflow:hidden}
 
 /* ===== الرئيسية الخيالية HUD ===== */
-main.hud{flex:1;min-height:0;display:grid;grid-template-columns:420px 1fr 420px;grid-template-rows:1fr auto;gap:22px;position:relative}
-.hud-scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,229,255,.035) 0 2px,transparent 2px 6px);z-index:0}
-.h-panel{position:relative;z-index:2;border:1px solid rgba(0,229,255,.28);border-radius:14px;padding:22px 24px;background:linear-gradient(160deg,rgba(0,229,255,.08),rgba(0,20,35,.55));display:flex;flex-direction:column;gap:6px;overflow:hidden;
+.h-panel{position:relative;z-index:2;border:1px solid rgba(139,92,246,.28);border-radius:14px;padding:22px 24px;background:linear-gradient(160deg,rgba(139,92,246,.08),rgba(0,20,35,.55));display:flex;flex-direction:column;gap:6px;overflow:hidden;
   clip-path:polygon(0 18px,18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%)}
-.h-lbl{font-size:18px;color:#00e5ff;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
-.h-lbl em{font-style:normal;color:#fff;background:rgba(0,229,255,.18);border-radius:4px;padding:2px 10px;font-size:17px}
-.h-time{font-size:96px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 26px rgba(0,229,255,.6);font-variant-numeric:tabular-nums}
-.h-big{font-size:84px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 22px rgba(0,229,255,.5)}
+.h-lbl{font-size:18px;color:#a78bfa;letter-spacing:1px;display:flex;justify-content:space-between;align-items:center}
+.h-lbl em{font-style:normal;color:#fff;background:rgba(139,92,246,.18);border-radius:4px;padding:2px 10px;font-size:17px}
+.h-time{font-size:96px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 26px rgba(139,92,246,.6);font-variant-numeric:tabular-nums}
+.h-big{font-size:84px;font-weight:700;line-height:1;color:#fff;text-shadow:0 0 22px rgba(139,92,246,.5)}
 .h-sub{font-size:22px;color:rgba(190,240,250,.75)}
 .h-warn{color:#ffb020;font-size:22px;font-weight:700}
 .h-pr{display:flex;justify-content:space-between;font-size:24px;padding:7px 12px;border-radius:6px;color:rgba(220,248,255,.8)}
-.h-pr.on{background:rgba(0,229,255,.16);color:#fff;box-shadow:inset 3px 0 0 #00e5ff}
+.h-pr.on{background:rgba(139,92,246,.16);color:#fff;box-shadow:inset 3px 0 0 #a78bfa}
 .h-pr b{font-variant-numeric:tabular-nums}
 .h-msg{font-size:20px;line-height:1.5;color:#e6fbff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-verse{font-size:24px;line-height:1.7;color:#fff}.h-verse span{display:block;font-size:16px;color:rgba(190,240,250,.6)}
-.hud-center{position:relative;z-index:1;overflow:hidden;min-width:0}
-.hud-center .orb-stage{top:47%}
-.hud-center .orb-item{width:230px;height:150px;font-size:28px}
-.hud-center .orb-item .orb-e{font-size:54px}
-.hud-center .orb-cap{bottom:6px}
-.hud-center .orb-t{font-size:46px}
-.hud-core{position:absolute;left:50%;top:47%;width:520px;height:520px;transform:translate(-50%,-50%);pointer-events:none}
-.hud-core i{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:rgba(0,229,255,.55);border-bottom-color:rgba(0,229,255,.2);animation:jspin 18s linear infinite}
-.hud-core i:nth-child(2){inset:9%;border:1px dashed rgba(0,229,255,.35);animation-duration:40s;animation-direction:reverse}
-.hud-core i:nth-child(3){inset:20%;border-left-color:rgba(125,249,255,.5);border-right-color:rgba(125,249,255,.5);animation-duration:12s}
-.hud-core i:nth-child(4){inset:31%;border:6px solid rgba(0,229,255,.08)}
-.hud-core b{position:absolute;inset:40%;border-radius:50%;background:radial-gradient(circle,rgba(190,250,255,.55) 0,rgba(0,229,255,.25) 40%,transparent 70%);animation:bpulse 2.4s ease-in-out infinite alternate}
-.hud-dock{grid-column:1/-1;display:flex;justify-content:center;gap:18px;z-index:2}
-.hud-dock .btn{height:64px;padding:0 30px;font-size:24px}
 
 /* ===================== الرئيسية السينمائية ===================== */
 .cine{position:absolute;inset:0;overflow:hidden;background:#000;color:#fff;z-index:3}
@@ -455,7 +391,7 @@ main.hud{flex:1;min-height:0;display:grid;grid-template-columns:420px 1fr 420px;
 .crail .ri span{position:absolute;right:76px;white-space:nowrap;font-size:20px;background:rgba(0,0,0,.75);padding:6px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .15s}
 .crail .ri:focus span{opacity:1}
 .crail .ri.on{color:#fff;background:rgba(255,255,255,.14)}
-.cine .crail .ri:focus,body.jarvis .cine .crail .ri:focus{color:#fff;background:rgba(255,255,255,.22);box-shadow:none!important}
+.cine .crail .ri:focus{color:#fff;background:rgba(255,255,255,.22);box-shadow:none!important}
 .crail .ai{margin-top:auto;font-size:40px}
 .gstar{background:linear-gradient(135deg,#4f8cff,#a855f7 50%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent!important;filter:drop-shadow(0 0 16px rgba(139,92,246,.6));display:inline-block;animation:tw 3s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.08) rotate(8deg)}}
@@ -474,7 +410,7 @@ body .cine #cInfo h1{color:#fff!important;text-shadow:0 4px 30px rgba(0,0,0,.5)!
 .cwatch{height:76px;padding:0 40px;border-radius:14px;background:#fff!important;color:#000!important;font-size:26px;font-weight:600;display:flex;align-items:center;gap:10px}
 .cwatch i{font-size:34px}
 .cplus{width:76px;height:76px;border-radius:14px;background:rgba(255,255,255,.16)!important;font-size:30px;display:flex;align-items:center;justify-content:center}
-.cine .cwatch:focus,.cine .cplus:focus,body.jarvis .cine .cwatch:focus,body.jarvis .cine .cplus:focus{box-shadow:0 0 0 4px rgba(255,255,255,.55)!important;transform:scale(1.06)}
+.cine .cwatch:focus,.cine .cplus:focus{box-shadow:0 0 0 4px rgba(255,255,255,.55)!important;transform:scale(1.06)}
 .cside{position:absolute;left:80px;top:240px;width:340px;display:flex;flex-direction:column;gap:4px}
 .cside .k{font-size:20px;color:rgba(255,255,255,.6)}.cside .v{font-size:60px;font-weight:300;font-variant-numeric:tabular-nums}
 .cside .n{font-size:21px;color:rgba(255,255,255,.8)}.cside .vrs{line-height:1.7}
@@ -485,8 +421,8 @@ body .cine #cInfo h1{color:#fff!important;text-shadow:0 4px 30px rgba(0,0,0,.5)!
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cth span{position:absolute;right:0;left:0;bottom:0;padding:24px 12px 10px;font-size:17px;font-weight:600;text-align:right;background:linear-gradient(transparent,rgba(0,0,0,.85));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cth.on{opacity:1}
-.cine .cth:focus,body.jarvis .cine .cth:focus{opacity:1;transform:scale(1.08);transform-origin:bottom;box-shadow:0 0 0 4px #fff!important}
-body .gcat.on,body.jarvis .gcat.on{background:#fff!important;color:#000!important}
+.cine .cth:focus{opacity:1;transform:scale(1.08);transform-origin:bottom;box-shadow:0 0 0 4px #fff!important}
+body .gcat.on{background:#fff!important;color:#000!important}
 body .gcat.on span{filter:none}
 
 /* ===================== شاشة سمارت ===================== */
@@ -509,7 +445,7 @@ body .gcat.on span{filter:none}
 .schip i{color:#c4b5fd}
 .sask{height:96px;border-radius:30px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;gap:20px;padding:0 16px 0 28px;font-size:23px;color:#a1a1aa}
 .smic{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#ec4899,#7c3aed)!important;color:#fff!important;font-size:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(236,72,153,.55)}
-.smart [data-nav]:focus,.modes [data-nav]:focus,body.jarvis .smart [data-nav]:focus,body.jarvis .modes [data-nav]:focus{box-shadow:0 0 0 4px #fff!important;transform:scale(1.05)}
+.smart [data-nav]:focus,.modes [data-nav]:focus{box-shadow:0 0 0 4px #fff!important;transform:scale(1.05)}
 /* ===================== مود البيت ===================== */
 .modes{background:radial-gradient(50% 60% at 70% 25%,rgba(255,140,60,.2),transparent 70%),#0b0907}
 .mhero{position:absolute;right:160px;top:140px;width:1000px;height:440px;border-radius:34px;overflow:hidden;padding:50px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,var(--mc),color-mix(in srgb,var(--mc) 40%,#000))}
@@ -551,7 +487,7 @@ body:not(.x) #app:has(.kbd){background:radial-gradient(60% 50% at 70% 0%,rgba(12
 .drow em{margin-inline-start:auto;font-style:normal;font-size:18px;color:var(--mute);text-align:left}
 .dchips{display:flex;flex-wrap:wrap;gap:12px}.dchips .btn{height:56px;padding:0 22px;font-size:20px}
 
-/* ===== توحيد كل الشاشات على ستايل التحديث 3.1 ===== */
+/* ===== توحيد كل الشاشات على ستايل التحديث 3.2 ===== */
 body:not(.cine) .hdr h1,body:not(.cine) header h1,body:not(.cine) .rtitle{color:#f5f3ff!important;text-shadow:none!important}
 body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:transparent!important}
 .btn.primary{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;border:0!important}
@@ -630,13 +566,12 @@ body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796452147"></script>
-<script src="game.js?v=1796452147"></script>
-<script src="race.js?v=1796452147"></script>
-<script src="remote.js?v=1796452147"></script>
-<script src="orbit.js?v=1796452147"></script>
-<script src="hud.js?v=1796452147"></script>
-<script src="cine.js?v=1796452147"></script>
+<script src="fx.js?v=1796453010"></script>
+<script src="game.js?v=1796453010"></script>
+<script src="race.js?v=1796453010"></script>
+<script src="remote.js?v=1796453010"></script>
+<script src="orbit.js?v=1796453010"></script>
+<script src="cine.js?v=1796453010"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1108,8 +1043,7 @@ function header(kicker, title, backable){
 const footer = items => `<div class="footer">${items.map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join('')}</div>`;
 
 function viewHome(){
-  if (window.viewCine && cineOn()) return viewCine();
-  if (window.viewHud && hudOn()) return viewHud();
+  if (window.viewCine) return viewCine();   // الرئيسية الوحيدة (P5)
   railQueues = {};
   const cats = CFG.categories||[];
   const np = nextPrayer();
@@ -1885,7 +1819,6 @@ function tick(){
 })();
 (async function init(){
   if (window.bootIntro) bootIntro();
-  document.body.classList.toggle('jarvis', false);
   fit(); readHash(); applyPeriod(); applyMouse();
   await loadConfig();
   render();
@@ -1907,9 +1840,9 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796452147"></script>
-<script src="smart.js?v=1796452147"></script>
-<script src="diag.js?v=1796452147"></script>
-<script src="themes.js?v=1796452147"></script>
+<script src="assistant.js?v=1796453010"></script>
+<script src="smart.js?v=1796453010"></script>
+<script src="diag.js?v=1796453010"></script>
+<script src="themes.js?v=1796453010"></script>
 </body>
 </html>

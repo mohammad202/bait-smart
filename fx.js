@@ -48,7 +48,7 @@ function prayerRing() {
   const total = 240, left = Math.min(np.mins, total), pct = 1 - left / total;
   const C = 2 * Math.PI * 34;
   return `<div class="pring" title="الصلاة الجاية">
-    <svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(0,229,255,.15)" stroke-width="6"/>
+    <svg width="84" height="84" viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="rgba(139,92,246,.15)" stroke-width="6"/>
     <circle cx="42" cy="42" r="34" fill="none" stroke="var(--j,#0a84ff)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 42 42)"/></svg>
     <div class="pr-in"><b>${np.mins >= 60 ? Math.floor(np.mins / 60) + ':' + String(np.mins % 60).padStart(2, '0') : np.mins}</b><span>${esc(np.ar)}</span></div></div>`;
 }
