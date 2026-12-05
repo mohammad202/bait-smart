@@ -30,6 +30,7 @@ button{font:inherit;border:0;border-radius:22px;padding:16px;font-size:19px;font
 .ctl button.down{transform:scale(.94);filter:brightness(1.2)}
 #status{text-align:center;font-size:26px;font-weight:700;padding:14px}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="phone.css?v=3">
 </head>
 <body>
 <main>
@@ -108,5 +109,6 @@ hold($('gas'), ()=>send({t:'gas', on:true}), ()=>send({t:'gas', on:false}));
 hold($('jump'), ()=>{ send({t:'jump'}); buzz(20); });
 document.addEventListener('contextmenu', e=>e.preventDefault());
 </script>
+<div class="bsver">البيت سمارت · التحديث 3.0</div>
 </body>
 </html>

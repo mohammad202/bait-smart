@@ -4,7 +4,7 @@
    ===================================================================== */
 'use strict';
 // مرة وحدة: نخلي السينمائية هي الرئيسية حتى لو كان مختار شكل قديم
-try { if (!store.get('cineV1', false)) { store.set('homeStyle', 'cine'); store.set('cineV1', true); } } catch (e) {}
+try { if (!store.get('cineV2', false)) { store.set('homeStyle', 'cine'); store.set('cineV2', true); } } catch (e) {}
 const cineOn = () => store.get('homeStyle', 'cine') === 'cine';
 let CINE = { items: [], i: 0 };
 

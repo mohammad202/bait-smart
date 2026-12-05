@@ -39,6 +39,7 @@ button.block{display:block;width:100%;border-radius:0;background:var(--card);min
 #msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(30,30,32,.92);color:#fff;padding:12px 20px;border-radius:999px;display:none;font-size:15px;backdrop-filter:blur(20px)}
 .hidden{display:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="phone.css?v=3">
 </head>
 <body>
 <main>
@@ -145,5 +146,6 @@ document.addEventListener('click', e=>{
 addEventListener('scroll', ()=>document.body.classList.toggle('scrolled', scrollY>30), {passive:true});
 if (KEY){ $('key').value = KEY; login(); }
 </script>
+<div class="bsver">البيت سمارت · التحديث 3.0</div>
 </body>
 </html>

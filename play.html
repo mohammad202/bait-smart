@@ -39,6 +39,7 @@ button:active{transform:scale(.95)}
 .bar{height:10px;border-radius:10px;background:rgba(255,255,255,.18);overflow:hidden}.bar div{height:100%;background:#fff;width:100%;transition:width .2s linear}
 .qbox{padding:20px;font-size:22px;font-weight:700;line-height:1.5}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="phone.css?v=3">
 </head>
 <body>
 <main>
@@ -125,5 +126,6 @@ function onMsg(m){
 function answer(i){ if (answered) return; answered=true; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} conn && conn.send({t:'answer', q:qIdx, choice:i}); [...$('opts').children].forEach((b,j)=>b.style.opacity = j===i?1:.35); }
 if ($('code').value && $('name').value) join();
 </script>
+<div class="bsver">البيت سمارت · التحديث 3.0</div>
 </body>
 </html>

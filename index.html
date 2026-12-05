@@ -546,6 +546,12 @@ body:not(.x) #app:has(.kbd){background:radial-gradient(60% 50% at 70% 0%,rgba(12
 .drow i{font-size:26px}.drow.ok i{color:#22c55e}.drow.bad i{color:#f59e0b}
 .drow em{margin-inline-start:auto;font-style:normal;font-size:18px;color:var(--mute);text-align:left}
 .dchips{display:flex;flex-wrap:wrap;gap:12px}.dchips .btn{height:56px;padding:0 22px;font-size:20px}
+
+/* ===== توحيد كل الشاشات على ستايل التحديث 3.0 ===== */
+body:not(.cine) .hdr h1,body:not(.cine) header h1,body:not(.cine) .rtitle{color:#f5f3ff!important;text-shadow:none!important}
+body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:transparent!important}
+.btn.primary{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;border:0!important}
+[data-nav]:focus,.focus{outline-color:#a78bfa!important;box-shadow:0 0 0 4px rgba(167,139,250,.55),0 12px 40px rgba(139,92,246,.35)!important}
 </style>
 </head>
 <body>
@@ -572,13 +578,13 @@ body:not(.x) #app:has(.kbd){background:radial-gradient(60% 50% at 70% 0%,rgba(12
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796448859"></script>
-<script src="game.js?v=1796448859"></script>
-<script src="race.js?v=1796448859"></script>
-<script src="remote.js?v=1796448859"></script>
-<script src="orbit.js?v=1796448859"></script>
-<script src="hud.js?v=1796448859"></script>
-<script src="cine.js?v=1796448859"></script>
+<script src="fx.js?v=1796449129"></script>
+<script src="game.js?v=1796449129"></script>
+<script src="race.js?v=1796449129"></script>
+<script src="remote.js?v=1796449129"></script>
+<script src="orbit.js?v=1796449129"></script>
+<script src="hud.js?v=1796449129"></script>
+<script src="cine.js?v=1796449129"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1083,7 +1089,7 @@ function viewHome(){
     <div class="prow">${pbox}</div>
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:2px">${(CFG.household||[]).map(x=>`<div class="row" style="justify-content:space-between;font-size:20px;line-height:1.5"><span>${esc(x.title)}</span><span class="muted">${esc(x.when)}</span></div>`).join('')}</div></section>`;
 
-  const tiles = `<button class="ctile" data-nav onclick="store.set('homeStyle','cine');render()"><span class="ico" style="font-size:34px">🎬</span>الواجهة السينمائية</button><button class="ctile" data-nav onclick="store.set('homeStyle','hud');render()" style="background:radial-gradient(circle at 50% 40%,#67e8f9,#0e7490 45%,#082f49 80%)!important"><span class="ico" style="font-size:34px">🛰️</span>واجهة HUD</button><button class="ctile" data-nav onclick="go('orbit')" style="background:radial-gradient(circle at 30% 30%,#22d3ee,#1e3a8a 70%)!important"><span class="ico" style="font-size:34px">🪐</span>عالم التطبيقات</button><button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button><button class="ctile" data-nav onclick="go('remote')"><span class="ico" style="font-size:34px">📱</span>جوالك ريموت</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
+  const tiles = `<button class="ctile" data-nav onclick="store.set('homeStyle','cine');render()"><span class="ico" style="font-size:34px">🎬</span>الواجهة السينمائية</button><button class="ctile" data-nav onclick="go('orbit')" style="background:radial-gradient(circle at 30% 30%,#22d3ee,#1e3a8a 70%)!important"><span class="ico" style="font-size:34px">🪐</span>عالم التطبيقات</button><button class="ctile" data-nav onclick="go('game')" style="background:linear-gradient(135deg,#db2777,#7c3aed)"><span class="ico" style="font-size:34px">🎮</span>مسابقة العائلة</button><button class="ctile" data-nav onclick="go('race')"><span class="ico" style="font-size:34px">🏎️</span>سباق العائلة</button><button class="ctile" data-nav onclick="go('remote')"><span class="ico" style="font-size:34px">📱</span>جوالك ريموت</button>` + cats.map(c=>`<button class="ctile ${studyBlocked(c.id)?'locked':''}" data-nav onclick="${studyBlocked(c.id)?"toast('مقفل وقت المذاكرة 📚')":`go('cat',${jsq(c.id)})`}" style="background:${esc(c.grad||c.bg)}"><span class="ico" style="background:${esc(c.chip)};color:${esc(c.color)}">${svg(c.icon,32)}</span>${esc(c.title)}</button>`).join('')
     + `<button class="ctile ${studyOn()?'locked':''}" data-nav onclick="${studyOn()?"toast('مقفل وقت المذاكرة 📚')":"go('browse')"}" style="background:linear-gradient(135deg,#475569,#1e293b)"><span class="ico" style="background:#2A3A57;color:#A9C8FF">${svg(I.search,32)}</span>البحث والتصفح</button>`;
 
   let rails = '';
@@ -1237,7 +1243,6 @@ function viewSettings(){
       <div class="setrow"><span>شاشة التوقف للتلفزيون كله (حتى داخل نتفليكس)</span><button class="btn" data-nav onclick="(window.SmartHome&&SmartHome.dreamSettings)?SmartHome.dreamSettings():toast('حدّث التطبيق من is.gd/baitapp')">اختر «البيت سمارت»</button></div>
       <div class="setrow"><span>أصوات التنقل</span><button class="btn" data-nav onclick="store.set('sfx', store.get('sfx',true)===false); render(true)">${store.get('sfx',true)===false?'🔇 مطفأة':'🔊 شغّالة'}</button></div>
       <div class="setrow"><span><b>رقم التحديث</b> · الشاشة ${typeof WEB_VERSION!=='undefined'?WEB_VERSION:''} · التطبيق ${window.SmartHome&&SmartHome.version?esc(SmartHome.version()):'—'} · ${typeof SCREENS!=='undefined'?SCREENS.length+PHONE_PAGES.length:''} واجهة</span><button class="btn primary" data-nav onclick="go('diag')"><i class="bi bi-heart-pulse"></i> فحص النظام</button></div>
-      <div class="setrow"><span>شكل الواجهة</span><button class="btn" data-nav onclick="store.set('theme', store.get('theme','jarvis')==='jarvis'?'apple':'jarvis'); document.body.classList.toggle('jarvis'); render(true)">${store.get('theme','jarvis')==='jarvis'?'🛰️ جارفس ← غيّر لـ Apple':' Apple ← غيّر لـ جارفس'}</button></div>
       <div class="setrow"><span>حجم الشاشة (إذا الأطراف مقصوصة صغّرها)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="setZoom(-0.02)">− أصغر</button><b style="font-size:24px;min-width:70px;text-align:center">${Math.round(Number(store.get('zoom',0.94))*100)}%</b><button class="btn" data-nav onclick="setZoom(0.02)">+ أكبر</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
       <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
@@ -1834,7 +1839,7 @@ function tick(){
 })();
 (async function init(){
   if (window.bootIntro) bootIntro();
-  document.body.classList.toggle('jarvis', store.get('theme','jarvis')==='jarvis');
+  document.body.classList.toggle('jarvis', false);
   fit(); readHash(); applyPeriod(); applyMouse();
   await loadConfig();
   render();
@@ -1856,8 +1861,8 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796448859"></script>
-<script src="smart.js?v=1796448859"></script>
-<script src="diag.js?v=1796448859"></script>
+<script src="assistant.js?v=1796449129"></script>
+<script src="smart.js?v=1796449129"></script>
+<script src="diag.js?v=1796449129"></script>
 </body>
 </html>

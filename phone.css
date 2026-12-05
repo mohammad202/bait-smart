@@ -1,0 +1,13 @@
+/* ثيم موحّد لصفحات الجوال — نفس ستايل الريموت (التحديث 3.0) */
+:root{--ink:#f5f3ff!important;--mute:rgba(221,214,254,.6)!important;--glass:#17131f!important;--line:rgba(167,139,250,.22)!important;--accent:#8b5cf6!important;
+ --bg:#0b0912!important;--card:#17131f!important;--card2:#211b2e!important;--sep:rgba(167,139,250,.18)!important;color-scheme:dark}
+html,body{font-family:'IBM Plex Sans Arabic',-apple-system,system-ui,sans-serif!important;color:var(--ink)!important;
+ background:radial-gradient(90% 50% at 50% 0%,#2a1650 0,#0b0912 60%) fixed!important}
+body::before{display:none!important}
+.glass,.card{background:#17131f!important;border:1px solid rgba(167,139,250,.22)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.large{background:rgba(11,9,18,.85)!important}
+button,.btn{font-family:inherit}
+button.primary,.btn.primary,.go,.send{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;border:0!important}
+input,textarea,select{background:#211b2e!important;color:#fff!important;border-color:transparent!important}
+input:focus,textarea:focus{border-color:#8b5cf6!important}
+.bsver{position:fixed;bottom:6px;inset-inline:0;text-align:center;font-size:11px;color:rgba(221,214,254,.35);pointer-events:none;z-index:9}
