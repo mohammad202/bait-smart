@@ -6,7 +6,7 @@
 // مرة وحدة: نخلي السينمائية هي الرئيسية حتى لو كان مختار شكل قديم
 try { if (!store.get('cineV2', false)) { store.set('homeStyle', 'cine'); store.set('cineV2', true); } } catch (e) {}
 const cineOn = () => store.get('homeStyle', 'cine') === 'cine';
-let CINE = { items: [], i: 0 };
+let CINE = { items: [], i: 0, shown: 0, tok: 0 };   // shown = الصورة المعروضة فعلاً، tok = رقم آخر طلب صورة
 
 function cineItems() {
   const cats = CFG.categories || [];
@@ -40,19 +40,46 @@ function cineRail() {
   </nav>`;
 }
 
-function cineSet(i, focusThumb) {
+/* التحديد يتحرك فوراً (النص والإطار)، والصورة الكبيرة تتبدل بعد ما تستقر الأسهم (110ms)
+   وتتحمّل بالخلفية ثم تظهر بتلاشي ناعم فوق القديمة — بدون وميض أسود وبدون تحميل صور وسيطة */
+let cineTimer = 0;
+function cineSet(i) {
   const n = CINE.items.length; if (!n) return;
-  CINE.i = (i + n) % n; const it = CINE.items[CINE.i];
-  const art = document.getElementById('cArt'), info = document.getElementById('cInfo');
-  if (!art || !info) return;
-  art.style.opacity = 0; info.style.opacity = 0;
-  setTimeout(() => {
-    art.onerror = () => { art.onerror = null; if (it.fb) art.src = it.fb; };
-    art.src = it.img;
-    info.innerHTML = cineInfo(it);
-    document.querySelectorAll('.cth').forEach((t, j) => { t.classList.toggle('on', j === CINE.i); if (j === CINE.i) try { t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} });
-    art.style.opacity = 1; info.style.opacity = 1;
-  }, 220);
+  const ni = ((i % n) + n) % n, prev = CINE.i, info = document.getElementById('cInfo');
+  CINE.i = ni;
+  if (!info) return;
+  if (ni !== prev || info.dataset.i !== String(ni)) {
+    info.dataset.i = ni;
+    info.innerHTML = cineInfo(CINE.items[ni]);
+    const ths = document.querySelectorAll('.cth');
+    if (ths[prev]) ths[prev].classList.remove('on');
+    if (ths[ni]) { ths[ni].classList.add('on'); try { ths[ni].scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} }
+  }
+  clearTimeout(cineTimer);
+  if (CINE.shown === ni) { CINE.tok++; return; }
+  cineTimer = setTimeout(() => cineArt(ni), 110);
+}
+function cineLoad(urls, ok) {
+  const u = urls.filter(Boolean); if (!u.length) return;
+  const im = new Image(); im.decoding = 'async';
+  im.onload = () => ok(im.src);
+  im.onerror = () => cineLoad(u.slice(1), ok);
+  im.src = u[0];
+}
+function cineArt(ni) {
+  const it = CINE.items[ni], a = document.getElementById('cArt'), b = document.getElementById('cArt2');
+  if (!it || !a || !b) return;
+  const tok = ++CINE.tok;
+  cineLoad([it.img, it.fb], (src) => {
+    if (tok !== CINE.tok || !b.isConnected) return;
+    b.src = src; b.style.opacity = 1; CINE.shown = ni;
+    setTimeout(() => {          // بعد التلاشي: ننقل الصورة للطبقة الأولى ونخفي الثانية بدون حركة
+      if (tok !== CINE.tok || !a.isConnected) return;
+      a.src = src;
+      const hide = () => { if (tok !== CINE.tok) return; b.style.transition = 'none'; b.style.opacity = 0; void b.offsetWidth; b.style.transition = ''; };
+      if (a.decode) a.decode().then(hide, hide); else hide();
+    }, 300);
+  });
 }
 function cineInfo(it) {
   return `<h1>${esc(it.title)}</h1><div class="cbadge">✦ ${esc(it.badge)}</div>
@@ -68,13 +95,15 @@ function cinePlay(i) {
 
 function viewCine() {
   CINE.items = cineItems(); if (CINE.i >= CINE.items.length) CINE.i = 0;
+  CINE.shown = CINE.i; CINE.tok++; clearTimeout(cineTimer);
   const it = CINE.items[CINE.i];
   const now = new Date();
   const np = nextPrayer();
   const [vt, vr] = verseToday();
   const time = now.toLocaleTimeString('ar-SA-u-nu-latn', { hour: 'numeric', minute: '2-digit' });
   return `<div class="cine">
-    <img id="cArt" class="cart" src="${esc(it.img)}" ${it.fb ? `onerror="this.onerror=null;this.src='${esc(it.fb)}'"` : ''} alt="">
+    <img id="cArt" class="cart" src="${esc(it.img)}" ${it.fb ? `onerror="this.onerror=null;this.src='${esc(it.fb)}'"` : ''} alt="" decoding="async" fetchpriority="high">
+    <img id="cArt2" class="cart" alt="" decoding="async" style="opacity:0">
     <div class="cshade"></div>
     ${cineRail()}
     <header class="ctop">
@@ -82,7 +111,7 @@ function viewCine() {
       <div class="ctl">${esc(now.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }))} · <b>${esc(time)}</b></div>
       ${weather ? `<div class="ctl"><i class="bi bi-cloud-sun"></i> <b>${weather.t}°</b></div>` : ''}
     </header>
-    <section class="cinfo"><div id="cInfo">${cineInfo(it)}</div>
+    <section class="cinfo"><div id="cInfo" data-i="${CINE.i}">${cineInfo(it)}</div>
       <div class="cact"><button class="cwatch" data-nav onclick="cinePlay()"><i class="bi bi-play-fill"></i> شغّل الحين</button>
         <button class="cplus" data-nav aria-label="القرآن ودعاء الصباح" onclick="startMorning()"><i class="bi bi-moon-stars"></i></button></div>
     </section>
@@ -91,6 +120,6 @@ function viewCine() {
       <div class="k">آية اليوم</div><div class="n vrs">﴿${esc(vt)}﴾</div>
     </aside>
     <div class="clbl">مقترح لكم</div>
-    <div class="cstrip">${CINE.items.map((x, i) => `<button class="cth ${i === CINE.i ? 'on' : ''}" data-nav onfocus="cineSet(${i})" onclick="cinePlay(${i})"><img src="${esc(x.thumb)}" alt="" loading="lazy"><span>${esc(x.title)}</span></button>`).join('')}</div>
+    <div class="cstrip">${CINE.items.map((x, i) => `<button class="cth ${i === CINE.i ? 'on' : ''}" data-nav onfocus="cineSet(${i})" onclick="cinePlay(${i})"><img src="${esc(x.thumb)}" alt="" loading="lazy" decoding="async"><span>${esc(x.title)}</span></button>`).join('')}</div>
   </div>`;
 }

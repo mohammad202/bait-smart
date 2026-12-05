@@ -565,6 +565,37 @@ body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946e
 @media (max-width:700px){#phoneHint{display:flex;position:fixed;inset:0;z-index:99999;background:#0b0912;color:#f5f3ff;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px;text-align:center;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
 #phoneHint a{display:block;width:100%;max-width:320px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#8b5cf6,#d946ef);color:#fff;text-decoration:none;font-size:18px;font-weight:700}
 #phoneHint a.s{background:#211b2e}}
+
+/* ===== Antigravity: السرعة ===== */
+/* ١) التحديد: إطار حاد بدون ظل ضبابي كبير (الظل المموّه يعيد الرسم بكلفة عالية عند كل ضغطة سهم على معالج التلفزيون) */
+body [data-nav]:focus,body .focus{box-shadow:0 0 0 4px rgba(167,139,250,.9)!important}
+body .app:focus,body .app.hov,body .vcard:focus,body .vcard.hov,body .ctile:focus,body .ctile.hov,body .live:focus,body .live.hov{box-shadow:0 0 0 4px #fff!important}
+/* ٢) نجمة سمارت: حركة لا نهائية + drop-shadow متغيّر = إعادة رسم كل إطار. نثبّتها بدون فلتر */
+.gstar{filter:none!important;animation:none!important}
+.crail .ri:focus .gstar{animation:tw 1.4s ease-in-out infinite!important}
+/* ٣) لوحة الصلاة: الـbackdrop-filter فوق صورة تتبدّل يعاد حسابه مع كل تبديل. نستبدله بخلفية معتمة */
+.cside{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,6,16,.62)}
+/* ٤) العنوان الكبير: ظل أخف (ظل 30px على نص ضخم يتعب عند كل تبديل) */
+body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
+/* ٥) تبديل الخلفية السينمائية بتلاشي ناعم بين طبقتين (cArt تحت، cArt2 فوق) */
+.cart{will-change:opacity;transition:opacity .28s ease-out}
+#cArt2{z-index:0}
+/* ٦) مود البيت */
+.modes .mhero{width:1180px;height:430px;background:#141016 linear-gradient(135deg,var(--mc),rgba(0,0,0,.62) 130%)}
+.modes .mhero .mbig{opacity:.22}
+.modes .mpill{align-self:flex-start;display:flex;align-items:center;gap:10px;height:40px;padding:0 20px;border-radius:999px;background:rgba(0,0,0,.35);font-size:21px;font-weight:600;margin-bottom:14px}
+.modes .mpill s{width:12px;height:12px;border-radius:50%;background:#4ade80}
+.modes .mgrid2{width:1180px;top:600px;gap:18px}
+.modes .mcard{position:relative;height:232px;padding:22px;border-radius:26px;justify-content:flex-start!important;gap:12px;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1)!important}
+.modes .mcard .mic{width:62px;height:62px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);font-size:0;color:inherit;line-height:0}
+.modes .mcard .mic i{font-size:34px;color:var(--mc)}
+.modes .mcard b{font-size:25px;font-weight:700}
+.modes .mcard .md{font-size:19px;line-height:1.45;color:#c7c2cf}
+.modes .mcard .mchk{position:absolute;left:18px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--mc);color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;font-style:normal}
+.modes .mcard.on{background:rgba(255,255,255,.12)!important;border-color:var(--mc)!important}
+.modes .mcard.on::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--mc);opacity:.2;pointer-events:none}
+.modes .mside{box-shadow:none}
+.modes .mdot{text-shadow:none}
 </style>
 </head>
 <body>
@@ -595,13 +626,13 @@ body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946e
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796451381"></script>
-<script src="game.js?v=1796451381"></script>
-<script src="race.js?v=1796451381"></script>
-<script src="remote.js?v=1796451381"></script>
-<script src="orbit.js?v=1796451381"></script>
-<script src="hud.js?v=1796451381"></script>
-<script src="cine.js?v=1796451381"></script>
+<script src="fx.js?v=1796451668"></script>
+<script src="game.js?v=1796451668"></script>
+<script src="race.js?v=1796451668"></script>
+<script src="remote.js?v=1796451668"></script>
+<script src="orbit.js?v=1796451668"></script>
+<script src="hud.js?v=1796451668"></script>
+<script src="cine.js?v=1796451668"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1872,9 +1903,9 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796451381"></script>
-<script src="smart.js?v=1796451381"></script>
-<script src="diag.js?v=1796451381"></script>
-<script src="themes.js?v=1796451381"></script>
+<script src="assistant.js?v=1796451668"></script>
+<script src="smart.js?v=1796451668"></script>
+<script src="diag.js?v=1796451668"></script>
+<script src="themes.js?v=1796451668"></script>
 </body>
 </html>

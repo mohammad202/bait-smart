@@ -69,12 +69,19 @@ function setMode(id) {
 function viewModes() {
   const cur = MODES.find((m) => m.id === store.get('mode', 'family')) || MODES[0];
   const used = todayMinutes();
+  // أول دخول: التحديد على المود الحالي بدل أول أيقونة في الشريط (لو فيه فوكس في بطاقة ما نلمسه)
+  setTimeout(() => {
+    const a = document.activeElement;
+    if (route !== 'modes' || (a && a !== document.body && !a.closest('.crail'))) return;
+    const c = document.querySelector('.mcard.on'); if (c && typeof focusEl === 'function') focusEl(c);
+  }, 0);
   return `<div class="modes">
     ${typeof cineRail === 'function' ? cineRail().replace('ri on', 'ri') : ''}
     <header class="ctop"><div class="cbrand">مود <span style="opacity:.55;font-weight:400">البيت</span></div></header>
     <section class="mhero" style="--mc:${cur.c}"><i class="bi bi-${cur.i} mbig"></i>
+      <div class="mpill"><s></s>شغّال الحين</div>
       <div class="k">المود الحالي</div><h2>${esc(cur.t)}</h2><p>${esc(cur.d)}</p></section>
-    <div class="mgrid2">${MODES.map((m) => `<button class="mcard ${m.id === cur.id ? 'on' : ''}" data-nav style="--mc:${m.c}" onclick="setMode('${m.id}')"><i class="bi bi-${m.i}"></i><b>${esc(m.t)}</b><span>${esc(m.d)}</span></button>`).join('')}</div>
+    <div class="mgrid2">${MODES.map((m) => `<button class="mcard ${m.id === cur.id ? 'on' : ''}" data-nav aria-pressed="${m.id === cur.id}" style="--mc:${m.c}" onclick="setMode('${m.id}')"><span class="mic"><i class="bi bi-${m.i}"></i></span><b>${esc(m.t)}</b><span class="md">${esc(m.d)}</span>${m.id === cur.id ? '<em class="mchk"><i class="bi bi-check-lg"></i></em>' : ''}</button>`).join('')}</div>
     <aside class="mside"><div class="k">وقت الشاشة اليوم</div><div class="mdot">${String(Math.floor(used / 60)).padStart(2, '0')}:${String(used % 60).padStart(2, '0')}</div>
       <div class="k" style="margin-top:20px">الحالة</div>
       <div class="srow"><span class="bi-ico"><i class="bi bi-book-half"></i></span>المذاكرة<em>${studyOn && studyOn() ? 'شغّالة' : 'مطفية'}</em></div>
