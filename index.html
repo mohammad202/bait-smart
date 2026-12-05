@@ -626,13 +626,13 @@ body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796451668"></script>
-<script src="game.js?v=1796451668"></script>
-<script src="race.js?v=1796451668"></script>
-<script src="remote.js?v=1796451668"></script>
-<script src="orbit.js?v=1796451668"></script>
-<script src="hud.js?v=1796451668"></script>
-<script src="cine.js?v=1796451668"></script>
+<script src="fx.js?v=1796451743"></script>
+<script src="game.js?v=1796451743"></script>
+<script src="race.js?v=1796451743"></script>
+<script src="remote.js?v=1796451743"></script>
+<script src="orbit.js?v=1796451743"></script>
+<script src="hud.js?v=1796451743"></script>
+<script src="cine.js?v=1796451743"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1721,7 +1721,7 @@ function bedUnlock(){ store.set('pendingBedUnlock', true); closeOverlay(); go('p
 const STUDY_OK = ['quran','deen','learn','english'];
 const studyUntil = () => store.get('studyUntil', 0);
 const studyOn = () => Date.now() < studyUntil();
-function startStudy(mins){ store.set('studyUntil', Date.now()+mins*60000); toast(`بدأ وقت المذاكرة · ${mins} دقيقة 📚`); go('home'); render(true); }
+function startStudy(mins){ store.set('studyUntil', Date.now()+mins*60000); toast(`بدأ وقت المذاكرة · ${mins} دقيقة 📚`); if (route!=='modes') go('home'); render(true); }
 function stopStudy(){ if (!isAdmin()) return toast('إيقاف المذاكرة للمدير'); store.set('studyUntil', 0); toast('انتهى وقت المذاكرة'); render(true); }
 function checkStudyAuto(){
   const s = settings(); if (!s.studyAuto || !prayer) return;
@@ -1903,9 +1903,9 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796451668"></script>
-<script src="smart.js?v=1796451668"></script>
-<script src="diag.js?v=1796451668"></script>
-<script src="themes.js?v=1796451668"></script>
+<script src="assistant.js?v=1796451743"></script>
+<script src="smart.js?v=1796451743"></script>
+<script src="diag.js?v=1796451743"></script>
+<script src="themes.js?v=1796451743"></script>
 </body>
 </html>
