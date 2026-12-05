@@ -126,6 +126,6 @@ function onMsg(m){
 function answer(i){ if (answered) return; answered=true; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} conn && conn.send({t:'answer', q:qIdx, choice:i}); [...$('opts').children].forEach((b,j)=>b.style.opacity = j===i?1:.35); }
 if ($('code').value && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.0</div>
+<div class="bsver">البيت سمارت · التحديث 3.1</div>
 </body>
 </html>

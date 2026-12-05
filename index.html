@@ -547,7 +547,7 @@ body:not(.x) #app:has(.kbd){background:radial-gradient(60% 50% at 70% 0%,rgba(12
 .drow em{margin-inline-start:auto;font-style:normal;font-size:18px;color:var(--mute);text-align:left}
 .dchips{display:flex;flex-wrap:wrap;gap:12px}.dchips .btn{height:56px;padding:0 22px;font-size:20px}
 
-/* ===== توحيد كل الشاشات على ستايل التحديث 3.0 ===== */
+/* ===== توحيد كل الشاشات على ستايل التحديث 3.1 ===== */
 body:not(.cine) .hdr h1,body:not(.cine) header h1,body:not(.cine) .rtitle{color:#f5f3ff!important;text-shadow:none!important}
 body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:transparent!important}
 .btn.primary{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;border:0!important}
@@ -578,13 +578,13 @@ body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946e
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796449642"></script>
-<script src="game.js?v=1796449642"></script>
-<script src="race.js?v=1796449642"></script>
-<script src="remote.js?v=1796449642"></script>
-<script src="orbit.js?v=1796449642"></script>
-<script src="hud.js?v=1796449642"></script>
-<script src="cine.js?v=1796449642"></script>
+<script src="fx.js?v=1796450205"></script>
+<script src="game.js?v=1796450205"></script>
+<script src="race.js?v=1796450205"></script>
+<script src="remote.js?v=1796450205"></script>
+<script src="orbit.js?v=1796450205"></script>
+<script src="hud.js?v=1796450205"></script>
+<script src="cine.js?v=1796450205"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1243,6 +1243,7 @@ function viewSettings(){
       <div class="setrow"><span>شاشة التوقف للتلفزيون كله (حتى داخل نتفليكس)</span><button class="btn" data-nav onclick="(window.SmartHome&&SmartHome.dreamSettings)?SmartHome.dreamSettings():toast('حدّث التطبيق من is.gd/baitapp')">اختر «البيت سمارت»</button></div>
       <div class="setrow"><span>أصوات التنقل</span><button class="btn" data-nav onclick="store.set('sfx', store.get('sfx',true)===false); render(true)">${store.get('sfx',true)===false?'🔇 مطفأة':'🔊 شغّالة'}</button></div>
       <div class="setrow"><span><b>رقم التحديث</b> · الشاشة ${typeof WEB_VERSION!=='undefined'?WEB_VERSION:''} · التطبيق ${window.SmartHome&&SmartHome.version?esc(SmartHome.version()):'—'} · ${typeof SCREENS!=='undefined'?SCREENS.length+PHONE_PAGES.length:''} واجهة</span><button class="btn primary" data-nav onclick="go('diag')"><i class="bi bi-heart-pulse"></i> فحص النظام</button></div>
+      ${typeof lookSettingsHtml==='function'?lookSettingsHtml():''}
       <div class="setrow"><span>حجم الشاشة (إذا الأطراف مقصوصة صغّرها)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="setZoom(-0.02)">− أصغر</button><b style="font-size:24px;min-width:70px;text-align:center">${Math.round(Number(store.get('zoom',0.94))*100)}%</b><button class="btn" data-nav onclick="setZoom(0.02)">+ أكبر</button></span></div>
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
       <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
@@ -1269,7 +1270,7 @@ function changePin(){ pinStage='new'; pinBuf=''; go('pin'); }
 async function refreshAll(){ toast('جاري التحديث…'); await loadPrayer(true); location.reload(); }
 function tvCmd(cmd){
   const SH=window.SmartHome; if (!SH) return toast('هذي تشتغل من تطبيق التلفزيون');
-  try{ if (cmd==='home') SH.goHome(); else SH.startApplication('com.android.vending'); }catch(e){ toast('ما قدرت أفتحه'); }
+  try{ if (cmd==='home') (SH.tvHome?SH.tvHome():SH.goHome()); else SH.startApplication('com.android.vending'); }catch(e){ toast('ما قدرت أفتحه'); }
 }
 
 
@@ -1854,8 +1855,9 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796449642"></script>
-<script src="smart.js?v=1796449642"></script>
-<script src="diag.js?v=1796449642"></script>
+<script src="assistant.js?v=1796450205"></script>
+<script src="smart.js?v=1796450205"></script>
+<script src="diag.js?v=1796450205"></script>
+<script src="themes.js?v=1796450205"></script>
 </body>
 </html>
