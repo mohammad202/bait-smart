@@ -28,7 +28,7 @@ function orbitLayout(animate) {
   const els = document.querySelectorAll('.orb-item'); const n = els.length; if (!n) return;
   const world = document.querySelector('.orb-world');
   const hud = world && world.classList.contains('hud-center');
-  const R = hud ? world.clientWidth * 0.62 : 1050;              // نصف قطر المدار (عرض)
+  const R = hud ? Math.min(world.clientWidth * 0.62, 760) : 760;              // نصف قطر المدار (عرض)
   const span = hud ? 3 : 7;
   els.forEach((el, i) => {
     let d = ((i - ORB.sel) % n + n) % n; if (d > n / 2) d -= n;   // المسافة عن المختار (- يسار، + يمين)
