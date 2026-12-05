@@ -578,13 +578,13 @@ body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946e
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796449129"></script>
-<script src="game.js?v=1796449129"></script>
-<script src="race.js?v=1796449129"></script>
-<script src="remote.js?v=1796449129"></script>
-<script src="orbit.js?v=1796449129"></script>
-<script src="hud.js?v=1796449129"></script>
-<script src="cine.js?v=1796449129"></script>
+<script src="fx.js?v=1796449456"></script>
+<script src="game.js?v=1796449456"></script>
+<script src="race.js?v=1796449456"></script>
+<script src="remote.js?v=1796449456"></script>
+<script src="orbit.js?v=1796449456"></script>
+<script src="hud.js?v=1796449456"></script>
+<script src="cine.js?v=1796449456"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -670,7 +670,7 @@ function setAdmin(on){
   role = on ? 'admin' : 'family';
   adminUntil = on ? Date.now() + (CFG.adminAutoLockMinutes||10)*60000 : 0;
 }
-function isAdmin(){ if (role==='admin' && Date.now()>adminUntil){ setAdmin(false); } return role==='admin'; }
+function isAdmin(){ return true; } /* بدون مدير: كل الأسرة تتحكم */
 
 /* ============ أوقات الصلاة (أم القرى) ============ */
 const pad2 = n => String(n).padStart(2,'0');
@@ -1046,7 +1046,7 @@ function header(kicker, title, backable){
       <div><div class="kicker">${esc(kicker)}</div><h1>${esc(title)}</h1></div>
     </div>
     <div class="chips">${typeof prayerRing==='function'?prayerRing():''}
-      <button class="chip role" data-nav onclick="go('${admin?'settings':'pin'}')" style="${admin?'background:var(--accent);color:#1A1205':''}">${svg(I.shield,24)} ${admin?'المدير · الإعدادات':'الأسرة'}</button>
+      <button class="chip role" data-nav onclick="go('${admin?'settings':'pin'}')" style="${admin?'background:var(--accent);color:#1A1205':''}">${svg(I.shield,24)} الإعدادات</button>
       ${weather?`<div class="chip">${weather.t}° · ${esc(WCODE(weather.code))} <span class="muted" style="font-size:19px">${weather.max}° / ${weather.min}°</span></div>`:''}
       <div class="chip ok">${svg(I.moon,24)} ${esc(npTxt)}</div>
       <div class="clock"><b>${esc(time)}</b><span>${esc(greg)}${hijri?' · '+esc(hijri):''}</span></div>
@@ -1172,7 +1172,7 @@ function viewBrowse(){
     <div id="sres" style="display:flex;flex-direction:column;gap:14px">${searchResults()}</div>
     <div class="row" style="gap:14px;font-size:22px">
       <span class="chip ok" style="padding:6px 16px;border-radius:12px">البحث الآمن مفعّل</span>
-      <span class="chip" style="padding:6px 16px;border-radius:12px;${admin?'color:#FFC978':'color:var(--bad)'}">${admin?'تصفح المدير':'المواقع المعتمدة فقط'}</span>
+      <span class="chip" style="padding:6px 16px;border-radius:12px;${admin?'color:#FFC978':'color:var(--bad)'}">${admin?'تصفح حر':'المواقع المعتمدة فقط'}</span>
       <span class="muted">النتائج تطلع تحت وأنت تكتب · زر البحث في الريموت يفتح البحث بالصوت</span>
     </div>
   </section>
@@ -1227,7 +1227,7 @@ async function pinKey(k){
 function viewSettings(){
   if (!isAdmin()){ go('pin'); return ''; }
   const s = settings();
-  return header('للمدير فقط','الإعدادات', true) + `
+  return header('البيت سمارت','الإعدادات', true) + `
   <div style="display:flex;gap:30px;flex:1;min-height:0">
     <section class="card scroll" style="flex:1.3;justify-content:flex-start;padding:16px 36px;gap:0;margin:0">
       <div class="setrow"><span>المدينة (لوقت الفجر)</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="cityStep(1)">‹</button><b style="min-width:200px;text-align:center">${esc(city()[0])}</b><button class="btn" data-nav onclick="cityStep(-1)">›</button></span></div>
@@ -1247,14 +1247,8 @@ function viewSettings(){
       <div class="setrow"><span>لوحة العائلة (الجوال)</span><span class="row" style="gap:12px"><b class="muted" style="font-size:22px">${fkey()?'مربوطة ✓':'غير مربوطة'}</b><button class="btn" data-nav onclick="fkBuf='';go('fkey')">${fkey()?'تغيير':'ربط'}</button></span></div>
       <div class="setrow"><span>مؤشر الماوس (الأسهم تحرك المؤشر)</span><button class="btn ${settings().mouse===true?'primary':''}" data-nav onclick="toggleSet('mouse',false);applyMouse()">${settings().mouse===true?'شغّال':'مطفي (تنقل بالمربعات)'}</button></div>
       <div class="setrow"><span>تجربة</span><span class="row" style="gap:12px"><button class="btn" data-nav onclick="showAdhan('العصر')">الأذان</button><button class="btn ${settings().ramadanTest?'primary':''}" data-nav onclick="toggleSet('ramadanTest',false)">وضع رمضان</button></span></div>
-      <div class="setrow" style="border:0"><span>تغيير رمز المدير</span><button class="btn" data-nav onclick="changePin()">تغيير</button></div>
     </section>
     <section style="flex:1;display:flex;flex-direction:column;gap:22px">
-      <div class="card" style="gap:14px;justify-content:flex-start">
-        <h2>وضع المدير</h2>
-        <div class="muted" style="font-size:22px;line-height:1.6">يقفل تلقائياً بعد ${CFG.adminAutoLockMinutes||10} دقائق بدون استخدام.</div>
-        <button class="btn danger" data-nav onclick="setAdmin(false);toast('تم قفل وضع المدير');go('home')">${svg(I.lock,24)} قفل وضع المدير الحين</button>
-      </div>
       <div class="card" style="gap:14px;justify-content:flex-start">
         <h2>شاشة التلفزيون</h2>
         <div class="muted" style="font-size:22px;line-height:1.6">للخروج لواجهة التلفزيون أو تنزيل برامج من المتجر.</div>
@@ -1352,7 +1346,7 @@ function showKeyDbg(k){ const d = document.getElementById('keydbg'); if (!d || !
 function render(keepFocus){
   if (playerOn()) return;
   const idx = keepFocus ? navList().indexOf(document.activeElement) : -1;
-  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewPin, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome), remote:(window.viewRemote||viewHome), orbit:(window.viewOrbit||viewHome), smart:(window.viewSmart||viewHome), modes:(window.viewModes||viewHome), diag:(window.viewDiag||viewHome)}[route] || viewHome;
+  const v = {home:viewHome, cat:viewCat, browse:viewBrowse, pin:viewSettings, settings:viewSettings, fkey:viewFkey, game:(window.viewGame||viewHome), race:(window.viewRace||viewHome), remote:(window.viewRemote||viewHome), orbit:(window.viewOrbit||viewHome), smart:(window.viewSmart||viewHome), modes:(window.viewModes||viewHome), diag:(window.viewDiag||viewHome)}[route] || viewHome;
   const html = v(); if (!html) return;
   const app = document.getElementById('app');
   if (keepFocus && html === render.last) return;   // ما تغيّر شي: لا وميض ولا ضياع تحديد
@@ -1655,7 +1649,7 @@ function closeOverlay(){ const o = document.getElementById('overlay'); o.classLi
 
 /* ---- وقت النوم ---- */
 function bedtimeActive(){
-  const s = settings(); if (!s.bedtime || isAdmin()) return false;
+  const s = settings(); if (!s.bedtime || Date.now() < store.get('bedSnooze',0)) return false;
   if (store.get('bedUnlock','') === todayKey()) return false;
   const [bh,bm] = (s.bedtimeAt||'21:30').split(':').map(Number);
   const now = new Date(); const mins = now.getHours()*60+now.getMinutes();
@@ -1670,7 +1664,7 @@ function showBedtime(){
     <div style="font-size:84px;font-weight:700">تصبحون على خير</div>
     <div style="font-size:30px;color:#A3ADC4">وقت النوم · الشاشة ترجع تشتغل الصبح إن شاء الله</div>
     <div style="font-size:26px;color:#A3ADC4">«باسمك اللهم أموت وأحيا»</div>
-    <button class="btn" data-nav onclick="bedUnlock()">${svg(I.lock,24)} فتح برمز المدير</button></div>`;
+    <button class="btn" data-nav onclick="store.set('bedSnooze',Date.now()+3600e3);closeOverlay();toast('تأجّل وقت النوم ساعة')">${svg(I.clock||I.lock,24)} أجّل ساعة</button></div>`;
   o.classList.add('on'); focusEl(o.querySelector('[data-nav]'));
 }
 function bedUnlock(){ store.set('pendingBedUnlock', true); closeOverlay(); go('pin'); }
@@ -1678,7 +1672,7 @@ function bedUnlock(){ store.set('pendingBedUnlock', true); closeOverlay(); go('p
 /* ---- مؤقت المذاكرة ---- */
 const STUDY_OK = ['quran','deen','learn','english'];
 const studyUntil = () => store.get('studyUntil', 0);
-const studyOn = () => Date.now() < studyUntil() && !isAdmin();
+const studyOn = () => Date.now() < studyUntil();
 function startStudy(mins){ store.set('studyUntil', Date.now()+mins*60000); toast(`بدأ وقت المذاكرة · ${mins} دقيقة 📚`); go('home'); render(true); }
 function stopStudy(){ if (!isAdmin()) return toast('إيقاف المذاكرة للمدير'); store.set('studyUntil', 0); toast('انتهى وقت المذاكرة'); render(true); }
 function checkStudyAuto(){
@@ -1800,7 +1794,7 @@ function familyBoard(){
 let fkBuf = '';
 function viewFkey(){
   if (!isAdmin()){ go('pin'); return ''; }
-  return header('للمدير فقط','ربط لوحة العائلة', true) + `
+  return header('الإعدادات','ربط لوحة العائلة', true) + `
   <section style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px">
     <div style="font-size:34px;font-weight:600">اكتب رمز العائلة (١٢ رقم)</div>
     <div class="dots">${[...Array(12).keys()].map(i=>`<i class="${i<fkBuf.length?'f':''}"></i>`).join('')}</div>
@@ -1851,7 +1845,7 @@ function tick(){
   setInterval(()=>{ loadWeek(); loadMatches(); }, 60*60000);
   setInterval(()=>{ loadWeather(); loadFeeds().then(()=>{ if (!playerOn() && Date.now()-lastKey>60000) render(true); }); }, 30*60000);
   setInterval(()=>{
-    if (role==='admin' && Date.now()>adminUntil){ setAdmin(false); if (route==='settings') go('home'); }
+    
     const k = todayKey()+'|'+city()[0]; if (!prayer || prayer.key!==k) loadPrayer(true);
     checkMorning();
     if (!playerOn() && Date.now()-lastKey > 60000 && !(document.activeElement && document.activeElement.tagName==='INPUT')) render(true);
@@ -1861,8 +1855,8 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796449129"></script>
-<script src="smart.js?v=1796449129"></script>
-<script src="diag.js?v=1796449129"></script>
+<script src="assistant.js?v=1796449456"></script>
+<script src="smart.js?v=1796449456"></script>
+<script src="diag.js?v=1796449456"></script>
 </body>
 </html>

@@ -57,7 +57,6 @@ const MODES = [
 ];
 function setMode(id) {
   const m = MODES.find((x) => x.id === id); if (!m) return;
-  if (id !== 'family' && id !== 'friday' && !isAdmin()) return toast('هذا المود يحتاج المدير');
   store.set('mode', id);
   if (id === 'study') startStudy(60);
   else if (id === 'sleep') { store.set('bedUnlock', ''); if (typeof showBedtime === 'function') showBedtime(); }
@@ -69,18 +68,22 @@ function setMode(id) {
 }
 function viewModes() {
   const cur = MODES.find((m) => m.id === store.get('mode', 'family')) || MODES[0];
-  const used = Math.round((Date.now() - (store.get('sessionStart', Date.now()))) / 60000);
+  const used = todayMinutes();
   return `<div class="modes">
     ${typeof cineRail === 'function' ? cineRail().replace('ri on', 'ri') : ''}
     <header class="ctop"><div class="cbrand">مود <span style="opacity:.55;font-weight:400">البيت</span></div></header>
     <section class="mhero" style="--mc:${cur.c}"><i class="bi bi-${cur.i} mbig"></i>
       <div class="k">المود الحالي</div><h2>${esc(cur.t)}</h2><p>${esc(cur.d)}</p></section>
     <div class="mgrid2">${MODES.map((m) => `<button class="mcard ${m.id === cur.id ? 'on' : ''}" data-nav style="--mc:${m.c}" onclick="setMode('${m.id}')"><i class="bi bi-${m.i}"></i><b>${esc(m.t)}</b><span>${esc(m.d)}</span></button>`).join('')}</div>
-    <aside class="mside"><div class="k">وقت الشاشة الحين</div><div class="mdot">${String(Math.floor(used / 60)).padStart(2, '0')}:${String(used % 60).padStart(2, '0')}</div>
+    <aside class="mside"><div class="k">وقت الشاشة اليوم</div><div class="mdot">${String(Math.floor(used / 60)).padStart(2, '0')}:${String(used % 60).padStart(2, '0')}</div>
       <div class="k" style="margin-top:20px">الحالة</div>
       <div class="srow"><span class="bi-ico"><i class="bi bi-book-half"></i></span>المذاكرة<em>${studyOn && studyOn() ? 'شغّالة' : 'مطفية'}</em></div>
-      <div class="srow"><span class="bi-ico"><i class="bi bi-moon-fill"></i></span>وقت النوم<em>${bedtimeActive && bedtimeActive() ? 'الحين' : (settings().bedtime || 'غير محدد')}</em></div>
+      <div class="srow"><span class="bi-ico"><i class="bi bi-moon-fill"></i></span>وقت النوم<em>${bedtimeActive && bedtimeActive() ? 'الحين' : (settings().bedtime ? fmt12(settings().bedtimeAt || '21:30') : 'مطفي')}</em></div>
     </aside>
   </div>`;
 }
 try { if (!sessionStorage.getItem('bs_sess')) { sessionStorage.setItem('bs_sess', '1'); store.set('sessionStart', Date.now()); } } catch (e) {}
+
+/* وقت الشاشة اليومي: يجمع كل دقيقة يكون فيها التلفزيون شغال */
+function todayMinutes() { const k = 'st_' + new Date().toDateString(); return store.get(k, 0); }
+setInterval(() => { if (document.hidden) return; const k = 'st_' + new Date().toDateString(); store.set(k, store.get(k, 0) + 1); }, 60000);
