@@ -50,7 +50,7 @@ function cineSet(i, focusThumb) {
     art.onerror = () => { art.onerror = null; if (it.fb) art.src = it.fb; };
     art.src = it.img;
     info.innerHTML = cineInfo(it);
-    document.querySelectorAll('.cth').forEach((t, j) => t.classList.toggle('on', j === CINE.i));
+    document.querySelectorAll('.cth').forEach((t, j) => { t.classList.toggle('on', j === CINE.i); if (j === CINE.i) try { t.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) {} });
     art.style.opacity = 1; info.style.opacity = 1;
   }, 220);
 }
