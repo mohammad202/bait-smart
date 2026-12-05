@@ -15,7 +15,10 @@ const SCREENS = [
 const PHONE_PAGES = ['ريموت الجوال', 'لاعب المسابقة', 'لاعب السباق', 'لوحة العائلة'];
 
 /* سجل الأخطاء (آخر ٢٠) */
-const ERRS = (() => { try { return store.get('errlog', []); } catch (e) { return []; } })();
+const ERRS = (() => { let a = []; try { a = store.get('errlog', []); } catch (e) {}
+  try { const early = JSON.parse(sessionStorage.getItem('earlyErr') || '[]'); for (const x of early) if (!a.some((y) => y.m === x.m && y.at === x.at)) a.unshift(x); a.sort((p, q) => q.at - p.at); a.length = Math.min(a.length, 20); } catch (e) {}
+  return a; })();
+const scrub = (t) => String(t).replace(/AIza[\w-]+/g, '[مفتاح]').replace(/(key|token|pin|code)=[^&\s]+/gi, '$1=[مخفي]').replace(/\d{6,}/g, '[رقم]');
 function logErr(msg) {
   ERRS.unshift({ m: String(msg).slice(0, 160), at: Date.now() }); ERRS.length = Math.min(ERRS.length, 20);
   try { store.set('errlog', ERRS); } catch (e) {}
@@ -81,10 +84,11 @@ function diagReport() {
   const SH = window.SmartHome;
   const lines = [`البيت سمارت ${WEB_VERSION} · تطبيق ${SH && SH.version ? SH.version() : '—'} · ${new Date().toLocaleString('en-GB')}`,
     `شاشة ${innerWidth}x${innerHeight} · zoom ${store.get('zoom', 0.94)}`];
-  for (const r of DIAG.res) lines.push(`${r.ok ? '✓' : '✗'} ${r.name}: ${r.txt}`);
-  ERRS.slice(0, 5).forEach((x) => lines.push('! ' + x.m.slice(0, 90)));
-  let t = lines.join('\n'); while (new TextEncoder().encode(t).length > 1100) t = t.slice(0, -40);
-  return t;
+  for (const r of DIAG.res) lines.push(r.ok ? `✓ ${r.name}` : `✗ ${r.name}: ${scrub(r.txt)}`);
+  const errs = ERRS.slice(0, 5).map((x) => '! ' + scrub(x.m).slice(0, 80));
+  let t = lines.join('\n');
+  while (errs.length && (t + '\n' + errs.join('\n')).length > 400) errs.pop();   // الأقدم ينقص أول
+  t = (errs.length ? t + '\n' + errs.join('\n') : t); return t.slice(0, 400);
 }
 async function diagQr() {
   if (DIAG.qr) { DIAG.qr = ''; return render(true); }

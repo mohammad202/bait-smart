@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* لاقط الأخطاء المبكر (P3): آخر 10 في sessionStorage قبل تحميل diag.js */
+(function(){function k(m){try{var a=JSON.parse(sessionStorage.getItem('earlyErr')||'[]');a.unshift({m:String(m).slice(0,160),at:Date.now()});sessionStorage.setItem('earlyErr',JSON.stringify(a.slice(0,10)))}catch(e){}}
+addEventListener('error',function(e){k((e.message||'خطأ')+(e.filename?' · '+e.filename.split('/').pop().split('?')[0]+':'+e.lineno:''))});addEventListener('unhandledrejection',function(e){k('وعد مرفوض: '+(e.reason&&e.reason.message||e.reason))})})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>البيت سمارت</title>
@@ -626,13 +630,13 @@ body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1796451980"></script>
-<script src="game.js?v=1796451980"></script>
-<script src="race.js?v=1796451980"></script>
-<script src="remote.js?v=1796451980"></script>
-<script src="orbit.js?v=1796451980"></script>
-<script src="hud.js?v=1796451980"></script>
-<script src="cine.js?v=1796451980"></script>
+<script src="fx.js?v=1796452147"></script>
+<script src="game.js?v=1796452147"></script>
+<script src="race.js?v=1796452147"></script>
+<script src="remote.js?v=1796452147"></script>
+<script src="orbit.js?v=1796452147"></script>
+<script src="hud.js?v=1796452147"></script>
+<script src="cine.js?v=1796452147"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1903,9 +1907,9 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1796451980"></script>
-<script src="smart.js?v=1796451980"></script>
-<script src="diag.js?v=1796451980"></script>
-<script src="themes.js?v=1796451980"></script>
+<script src="assistant.js?v=1796452147"></script>
+<script src="smart.js?v=1796452147"></script>
+<script src="diag.js?v=1796452147"></script>
+<script src="themes.js?v=1796452147"></script>
 </body>
 </html>
