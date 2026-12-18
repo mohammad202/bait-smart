@@ -91,10 +91,15 @@ async function join(){
   try{ await loadPeer(); }catch(e){ return $('jmsg').textContent='تأكد من الإنترنت'; }
   if (peer) try{ peer.destroy(); }catch(e){}
   peer = new Peer({debug:0});
-  peer.on('error', e=>{ $('jmsg').textContent = e.type==='peer-unavailable' ? 'الرقم غلط أو المسابقة مقفلة' : 'مشكلة في الاتصال، حاول مرة ثانية'; show('sJoin'); });
+  peer.on('error', e=>{
+    if (e.type==='peer-unavailable' && (window.__try=(window.__try||0)+1) <= 4){ $('jmsg').textContent='أدوّر على الشاشة… (محاولة '+window.__try+' من 4)'; return setTimeout(join, 2500); }
+    window.__try=0;
+    $('jmsg').textContent = e.type==='peer-unavailable' ? 'ما لقيت الشاشة: تأكد إن المسابقة مفتوحة على التلفزيون وإن الرقم نفسه اللي على الشاشة، وإن الجوال والتلفزيون فيهم إنترنت' : 'مشكلة في الاتصال، حاول مرة ثانية';
+    show('sJoin');
+  });
   peer.on('open', ()=>{
     conn = peer.connect('bsgame-'+code, {reliable:true});
-    conn.on('open', ()=>{ conn.send({t:'join', name, avatar, pid}); });
+    conn.on('open', ()=>{ window.__try=0; conn.send({t:'join', name, avatar, pid}); });
     conn.on('data', onMsg);
     conn.on('close', ()=>{ show('sRes'); $('rIcon').textContent='📴'; $('rTitle').textContent='انقطع الاتصال'; $('rMsg').innerHTML='<button onclick="join()">ارجع للمسابقة</button>'; });
   });

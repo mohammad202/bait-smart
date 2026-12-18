@@ -22,18 +22,31 @@ async function raceOpen() {
       loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'),
     ]);
   } catch (e) { R.err = 'تعذّر تحميل السباق، تأكد من الإنترنت'; rRedraw(); return; }
-  const start = () => {
-    R.code = String(100000 + Math.floor(Math.random() * 900000));
+  const start = (keep) => {
+    if (!keep) R.code = String(100000 + Math.floor(Math.random() * 900000));
+    R.ready = false;
     const peer = new Peer('bsrace-' + R.code, { debug: 0 });
     R.peer = peer;
-    peer.on('open', () => rRedraw());
-    peer.on('error', (e) => { if (e.type === 'unavailable-id') { peer.destroy(); start(); } else { R.err = 'مشكلة في الاتصال: ' + e.type; rRedraw(); } });
+    peer.on('open', () => { R.ready = true; R.err = ''; R.retries = 0; rRedraw(); });
+    // الشاشة تفقد اتصالها بخادم PeerJS (نوم/شبكة) => الجوالات تطلع لها peer-unavailable. نعيد الاتصال بنفس الرقم.
+    peer.on('disconnected', () => { R.ready = false; rRedraw(); setTimeout(() => { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch (e) {} }, 1500); });
+    peer.on('error', (e) => {
+      if (e.type === 'unavailable-id') { peer.destroy(); const k = !!R.retries && R.retries++ < 3; return setTimeout(() => start(k), k ? 3000 : 0); }   // الرقم محجوز: لو كنا نعيد الاتصال ننتظر، وإلا رقم جديد
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+        R.ready = false; R.err = 'الاتصال انقطع — أرجّعه…'; rRedraw();
+        R.retries = (R.retries || 0) + 1;
+        setTimeout(() => { try { peer.destroy(); } catch (x) {} start(true); }, Math.min(15000, 2500 * R.retries));
+        return;
+      }
+      if (e.type !== 'peer-unavailable') { R.err = 'مشكلة في الاتصال: ' + e.type; rRedraw(); }
+    });
     peer.on('connection', (conn) => {
       conn.on('data', (m) => raceMsg(conn, m));
       conn.on('close', () => { const p = R.players[conn.__pid]; if (p) { p.online = false; p.gas = false; if (R.phase === 'lobby') rRedraw(); } });
     });
   };
   start(); rRedraw();
+  clearInterval(R.hb); R.hb = setInterval(() => { const p = R.peer; if (!p || p.destroyed) return clearInterval(R.hb); if (p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 15000);
 }
 function raceClose() {
   cancelAnimationFrame(R.raf);
@@ -168,7 +181,7 @@ function viewRace() {
     body = `<div class="globby">
       <section class="gjoin"><div class="gtit">امسح الكود بجوالك 📱</div>${qr}
         <div class="muted" style="font-size:22px">أو افتح <b style="color:#fff">is.gd/baitrace</b> واكتب الرقم</div>
-        <div class="gcode">${R.code ? R.code.split('').map((d) => `<span>${d}</span>`).join('') : '…'}</div></section>
+        <div class="gcode">${R.code && R.ready ? R.code.split('').map((d) => `<span>${d}</span>`).join('') : '…'}</div></section>
       <section class="gside">
         <div class="gtit">🏎️ سباق العائلة</div>
         <div style="font-size:26px;line-height:1.7;color:var(--mute)">اضغط <b style="color:#fff">⛽ بنزين</b> في جوالك عشان تسرع، و<b style="color:#fff">🦘 قفز</b> فوق الأقماع 🔶<br>إذا صدمت قمع توقف ثانية. أول واحد يوصل 🏁 يفوز!</div>

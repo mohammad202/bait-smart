@@ -115,12 +115,24 @@ async function gameOpen() {
       loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js'),
     ]);
   } catch (e) { G.err = 'تعذّر تحميل المسابقة، تأكد من الإنترنت'; gRedraw(); return; }
-  const start = () => {
-    G.code = String(100000 + Math.floor(Math.random() * 900000));
+  const start = (keep) => {
+    if (!keep) G.code = String(100000 + Math.floor(Math.random() * 900000));
+    G.ready = false;
     const peer = new Peer('bsgame-' + G.code, { debug: 0 });
     G.peer = peer;
-    peer.on('open', () => gRedraw());
-    peer.on('error', (e) => { if (e.type === 'unavailable-id') { peer.destroy(); start(); } else { G.err = 'مشكلة في الاتصال: ' + e.type; gRedraw(); } });
+    peer.on('open', () => { G.ready = true; G.err = ''; G.retries = 0; gRedraw(); });
+    // الشاشة تفقد اتصالها بخادم PeerJS (نوم/شبكة) => الجوالات تطلع لها peer-unavailable. نعيد الاتصال بنفس الرقم.
+    peer.on('disconnected', () => { G.ready = false; gRedraw(); setTimeout(() => { try { if (!peer.destroyed && peer.disconnected) peer.reconnect(); } catch (e) {} }, 1500); });
+    peer.on('error', (e) => {
+      if (e.type === 'unavailable-id') { peer.destroy(); const k = !!G.retries && G.retries++ < 3; return setTimeout(() => start(k), k ? 3000 : 0); }   // الرقم محجوز: لو كنا نعيد الاتصال ننتظر، وإلا رقم جديد
+      if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) {
+        G.ready = false; G.err = 'الاتصال انقطع — أرجّعه…'; gRedraw();
+        G.retries = (G.retries || 0) + 1;
+        setTimeout(() => { try { peer.destroy(); } catch (x) {} start(true); }, Math.min(15000, 2500 * G.retries));
+        return;
+      }
+      if (e.type !== 'peer-unavailable') { G.err = 'مشكلة في الاتصال: ' + e.type; gRedraw(); }
+    });
     peer.on('connection', (conn) => {
       conn.on('data', (m) => gameMsg(conn, m));
       conn.on('close', () => { const p = G.players[conn.__pid]; if (p) { p.online = false; gRedraw(); } });
@@ -128,6 +140,7 @@ async function gameOpen() {
   };
   start();
   gRedraw();
+  clearInterval(G.hb); G.hb = setInterval(() => { const p = G.peer; if (!p || p.destroyed) return clearInterval(G.hb); if (p.disconnected) { try { p.reconnect(); } catch (e) {} } }, 15000);
 }
 function gameClose() {
   clearInterval(G.tick); clearTimeout(G.auto);
@@ -211,7 +224,7 @@ function gAgain() { clearTimeout(G.auto); G.phase = 'lobby'; G.qi = -1; gplayers
 function gSetCat(c) { G.cat = c; gRedraw(); }
 
 function gQR() {
-  if (!window.qrcode || !G.code) return '<div class="gqr muted">…</div>';
+  if (!window.qrcode || !G.code || !G.ready) return '<div class="gqr muted" style="font-size:22px;text-align:center">جاري تجهيز الاتصال…</div>';
   const qr = qrcode(0, 'M'); qr.addData(PLAY_URL + '#' + G.code); qr.make();
   return `<div class="gqr">${qr.createSvgTag({ cellSize: 8, margin: 2, scalable: true })}</div>`;
 }
@@ -226,7 +239,7 @@ function viewGame() {
     body = `<div class="globby">
       <section class="gjoin"><div class="gtit">امسح الكود بجوالك 📱</div>${gQR()}
         <div class="muted" style="font-size:22px">أو افتح <b style="color:#fff">is.gd/baitgame</b> واكتب الرقم</div>
-        <div class="gcode">${G.code ? G.code.split('').map((d) => `<span>${d}</span>`).join('') : '…'}</div></section>
+        <div class="gcode">${G.code && G.ready ? G.code.split('').map((d) => `<span>${d}</span>`).join('') : '…'}</div></section>
       <section class="gside">
         <div class="gtit">اختر نوع الأسئلة</div>
         <div class="gcats">${Object.entries(GAME_CATS).map(([k, c]) => `<button class="gcat ${G.cat === k ? 'on' : ''}" data-nav onclick="gSetCat('${k}')" style="background:${c.color}"><span>${c.icon}</span>${c.title}</button>`).join('')}</div>
