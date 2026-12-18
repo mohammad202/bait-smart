@@ -4,7 +4,7 @@
 'use strict';
 const KAR = { mics: {}, ctx: null, master: null, wet: null };
 const KAR_EN = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.channels) || ['UCwTRjvjVge51X-ILJ4i22ew', 'UCYi9TC1HC_U2kaRAK6I4FSQ']);
-const KAR_AR = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.arabic) || ['UC_A8A_d4iCmUSPU390VO8mg', 'UCc5Mdu-BjGAtjHftQj7FWkQ', 'UC1aJ_IGg_BdoSUckKBRwo6g']);
+const KAR_AR = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.arabic) || ['UCc5Mdu-BjGAtjHftQj7FWkQ', 'UC1aJ_IGg_BdoSUckKBRwo6g']);
 const KAR_Q = [['🇸🇦 خليجي', 'كاريوكي خليجي'], ['عربي', 'كاريوكي عربي'], ['أناشيد', 'أناشيد كاريوكي بدون موسيقى'], ['أطفال', 'كاريوكي أطفال عربي'], ['English', 'karaoke with lyrics']];
 
 function karSongs(which) {

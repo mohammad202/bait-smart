@@ -99,9 +99,9 @@ async function join(){
   });
   peer.on('open', ()=>{
     conn = peer.connect('bsgame-'+code, {reliable:true});
-    conn.on('open', ()=>{ window.__try=0; conn.send({t:'join', name, avatar, pid}); });
+    conn.on('open', ()=>{ window.__try=0; window.__auto=0; keepAwake(); conn.send({t:'join', name, avatar, pid}); });
     conn.on('data', onMsg);
-    conn.on('close', ()=>{ show('sRes'); $('rIcon').textContent='📴'; $('rTitle').textContent='انقطع الاتصال'; $('rMsg').innerHTML='<button onclick="join()">ارجع للمسابقة</button>'; });
+    conn.on('close', ()=>autoRe(()=>{ show('sRes'); $('rIcon').textContent='📴'; $('rTitle').textContent='انقطع الاتصال'; $('rMsg').innerHTML='<button onclick="join()">ارجع للمسابقة</button>'; }));
   });
 }
 function onMsg(m){
@@ -126,11 +126,25 @@ function onMsg(m){
     $('rIcon').textContent = med[m.rank-1] || '🎉'; $('rTitle').textContent = m.rank===1 ? 'أنت البطل! 🏆' : `ترتيبك ${m.rank} من ${m.of}`;
     $('rMsg').textContent = `مجموع نقاطك ${m.score}`;
   }
-  else if (m.t==='closed'){ show('sRes'); $('rIcon').textContent='👋'; $('rTitle').textContent='انتهت المسابقة'; $('rMsg').textContent='شكراً على المشاركة'; }
+  else if ((m.t==='closed' && (window.__ended=true))){ show('sRes'); $('rIcon').textContent='👋'; $('rTitle').textContent='انتهت المسابقة'; $('rMsg').textContent='شكراً على المشاركة'; }
 }
 function answer(i){ if (answered) return; answered=true; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} conn && conn.send({t:'answer', q:qIdx, choice:i}); [...$('opts').children].forEach((b,j)=>b.style.opacity = j===i?1:.35); }
 if ($('code').value && $('name').value) join();
 </script>
 <div class="bsver">البيت سمارت · التحديث 3.5</div>
+<script>
+/* ثبات الاتصال: الشاشة تبقى صاحية + رجوع تلقائي لو انقطع (قفل الجوال أو تبديل التطبيق أو الشبكة) */
+(function(){
+  let wl=null; window.__ended=false; window.__auto=0;
+  window.keepAwake=function(){ try{ if(navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(l=>{ wl=l; l.addEventListener('release',()=>{wl=null;}); }).catch(()=>{}); }catch(e){} };
+  window.autoRe=function(fallback){
+    if (window.__ended) return fallback();
+    if (++window.__auto > 6){ window.__auto=0; return fallback(); }
+    setTimeout(()=>{ try{ join(); }catch(e){ fallback(); } }, Math.min(8000, 1200*window.__auto));
+  };
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState!=='visible') return; keepAwake();
+    if (!window.__ended && typeof conn!=='undefined' && conn && !conn.open && typeof join==='function') join(); });
+})();
+</script>
 </body>
 </html>
