@@ -5,7 +5,9 @@
 const KAR = { mics: {}, ctx: null, master: null, wet: null };
 const KAR_EN = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.channels) || ['UCwTRjvjVge51X-ILJ4i22ew', 'UCYi9TC1HC_U2kaRAK6I4FSQ']);
 const KAR_AR = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.arabic) || ['UCc5Mdu-BjGAtjHftQj7FWkQ', 'UC1aJ_IGg_BdoSUckKBRwo6g']);
-const KAR_Q = [['🇸🇦 خليجي', 'كاريوكي خليجي'], ['عربي', 'كاريوكي عربي'], ['أناشيد', 'أناشيد كاريوكي بدون موسيقى'], ['أطفال', 'كاريوكي أطفال عربي'], ['English', 'karaoke with lyrics']];
+const KAR_Q = [['🇸🇦 خليجي', 'كاريوكي خليجي'], ['عربي', 'كاريوكي عربي'], ['📺 سبيستون', 'شارات سبيستون كاريوكي'], ['أناشيد', 'أناشيد كاريوكي بدون موسيقى'], ['أطفال', 'كاريوكي أطفال عربي'], ['English', 'karaoke with lyrics']];
+const KAR_ART = ['أحلام', 'محمد عبده', 'عبدالمجيد عبدالله', 'راشد الماجد', 'ماجد المهندس', 'حسين الجسمي', 'نوال الكويتية', 'أصالة', 'عبدالله الرويشد', 'رابح صقر', 'بلقيس', 'شيرين', 'عمرو دياب', 'ميحد حمد', 'طلال مداح', 'كاظم الساهر'];
+const KAR_SPACE = ['هزيم الرعد', 'أبطال الكرة', 'المحقق كونان', 'ون بيس', 'القناص', 'دراغون بول', 'سلام دنك', 'بوكيمون', 'ماروكو الصغيرة', 'عدنان ولينا', 'ريمي', 'جزيرة الكنز', 'الحديقة السرية', 'سابق ولاحق', 'بابار', 'النمر المقنع'];
 
 function karSongs(which) {
   const out = [];
@@ -49,23 +51,29 @@ function karAudio() {
   if (KAR.ctx) return KAR.ctx;
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
   const ctx = KAR.ctx = new C();
-  KAR.master = ctx.createGain(); KAR.master.gain.value = store.get('karVol', 1);
+  KAR.master = ctx.createGain(); KAR.master.gain.value = store.get('karVol2', 1.6);
   // صدى (ريفيرب) مولّد بدون ملفات
   const len = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
   const conv = ctx.createConvolver(); conv.buffer = ir;
-  KAR.wet = ctx.createGain(); KAR.wet.gain.value = store.get('karEcho', 0.35);
+  KAR.wet = ctx.createGain(); KAR.wet.gain.value = store.get('karEcho2', 0.12);
   KAR.master.connect(ctx.destination); KAR.master.connect(conv); conv.connect(KAR.wet); KAR.wet.connect(ctx.destination);
   return ctx;
 }
+// جودة صوت أعلى للمايك: Opus بمعدل 128k وتصحيح أخطاء
+function karSdp(sdp) { return sdp.replace(/(a=fmtp:\d+ .*useinbandfec=1)/, '$1;maxaveragebitrate=128000;stereo=0;sprop-stereo=0;cbr=0;usedtx=0'); }
 function karMicIn(call, conn) {
-  call.answer();
+  call.answer(undefined, { sdpTransform: karSdp });
   call.on('stream', (s) => {
     const ctx = karAudio(); if (!ctx) return toast('المايك ما يشتغل على هالمتصفح');
     if (ctx.state === 'suspended') ctx.resume();
     const el = new Audio(); el.muted = true; el.srcObject = s; el.play().catch(() => {});   // كروم يحتاجه عشان يوصل الصوت لـ WebAudio
     const src = ctx.createMediaStreamSource(s), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 120;
-    const comp = ctx.createDynamicsCompressor(); src.connect(hp); hp.connect(comp); comp.connect(KAR.master);
+    // صوت قريب وواضح: نشيل الهمهمة، نبرز منطقة الوضوح (3 كيلو)، ونضغط الصوت عشان يطلع ثابت وقريب
+    const pres = ctx.createBiquadFilter(); pres.type = 'peaking'; pres.frequency.value = 3000; pres.Q.value = 0.9; pres.gain.value = 5;
+    const warm = ctx.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 220; warm.gain.value = 2;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -26; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18; comp.knee.value = 8;
+    src.connect(hp); hp.connect(warm); warm.connect(pres); pres.connect(comp); comp.connect(KAR.master);
     KAR.mics[call.peer] = { call, el, src, name: (conn && conn.__name) || 'جوال' };
     toast(`🎤 مايك ${KAR.mics[call.peer].name} شغّال`); if (route === 'karaoke') render(true);
   });
@@ -74,8 +82,8 @@ function karMicIn(call, conn) {
 }
 function karSet(k, v) {
   store.set(k, v);
-  if (k === 'karVol' && KAR.master) KAR.master.gain.value = v;
-  if (k === 'karEcho' && KAR.wet) KAR.wet.gain.value = v;
+  if (k === 'karVol2' && KAR.master) KAR.master.gain.value = v;
+  if (k === 'karEcho2' && KAR.wet) KAR.wet.gain.value = v;
   render(true);
 }
 
@@ -87,24 +95,28 @@ function karQR() {
   return `<div class="kqr">${q.createSvgTag({ cellSize: 5, margin: 2, scalable: true })}</div>`;
 }
 function viewKaraoke() {
-  if (typeof remoteStart === 'function' && !(RM.peer && !RM.peer.destroyed)) setTimeout(remoteStart, 30);
+  if (typeof remoteStart === 'function' && !(RM.peer && !RM.peer.destroyed) && Date.now() - (KAR.rmTry || 0) > 20000) { KAR.rmTry = Date.now(); setTimeout(remoteStart, 30); }
   const songs = karSongs(), ar = karSongs('ar'), en = karSongs('en');
   if (!songs.length && !karLoading && typeof loadFeeds === 'function') { karLoading = true; loadFeeds().then(() => { karLoading = false; if (route === 'karaoke') render(true); }); }
   const grid = (list, off) => list.slice(0, 18).map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${off + i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('');
-  const mics = Object.values(KAR.mics), vol = store.get('karVol', 1), echo = store.get('karEcho', 0.35);
+  const mics = Object.values(KAR.mics), vol = store.get('karVol2', 1.6), echo = store.get('karEcho2', 0.12);
   return header('🎤 كاريوكي', 'غنّوا مع الكلمات', true) + `<main class="scroll kar">
     <section class="kmic ${mics.length ? 'on' : ''}">
       <div class="kmicL">${karQR()}<div><b>${mics.length ? 'المايك شغّال: ' + mics.map((m) => esc(m.name)).join('، ') : 'جوالك هو المايك'}</b>
         <span>${mics.length ? 'غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط عشان ما يصفّر' : 'صوّر الرمز بكاميرا جوالك واضغط «ابدأ الغناء» — صوتك يطلع من التلفزيون، والجوال يقيّمك ويسجّلك مع الأغنية'}</span></div></div>
       <div class="row" style="gap:12px">
-        <button class="btn" data-nav onclick="karSet('karVol',${Math.max(0.2, +(vol - 0.2).toFixed(1))})"><i class="bi bi-volume-down"></i></button>
+        <button class="btn" data-nav onclick="karSet('karVol2',${Math.max(0.2, +(vol - 0.2).toFixed(1))})"><i class="bi bi-volume-down"></i></button>
         <span class="kval">صوت المايك ${Math.round(vol * 100)}%</span>
-        <button class="btn" data-nav onclick="karSet('karVol',${Math.min(2.5, +(vol + 0.2).toFixed(1))})"><i class="bi bi-volume-up"></i></button>
-        <button class="btn ${echo > 0.05 ? 'primary' : ''}" data-nav onclick="karSet('karEcho',${echo > 0.5 ? 0 : echo > 0.05 ? 0.7 : 0.35})">صدى: ${echo > 0.5 ? 'عالي' : echo > 0.05 ? 'متوسط' : 'بدون'}</button>
+        <button class="btn" data-nav onclick="karSet('karVol2',${Math.min(3, +(vol + 0.2).toFixed(1))})"><i class="bi bi-volume-up"></i></button>
+        <button class="btn ${echo > 0.05 ? 'primary' : ''}" data-nav onclick="karSet('karEcho2',${echo > 0.3 ? 0 : echo > 0.05 ? 0.4 : 0.12})">صدى: ${echo > 0.3 ? 'عالي' : echo > 0.05 ? 'خفيف' : 'بدون'}</button>
       </div>
     </section>
     <section><div class="rtitle">ابحث عن أغنية</div><div class="dchips">
       ${KAR_Q.map(([n, q]) => `<button class="btn" data-nav onclick="karSearch('${q}')">${n}</button>`).join('')}
+    </div>
+    <div class="rtitle" style="margin-top:18px">🎙️ مطربين</div><div class="dchips">${KAR_ART.map((a) => `<button class="btn" data-nav onclick="karSearch('${a} كاريوكي')">${a}</button>`).join('')}</div>
+    <div class="rtitle" style="margin-top:18px">📺 شارات سبيستون</div><div class="dchips">${KAR_SPACE.map((a) => `<button class="btn" data-nav onclick="karSearch('شارة ${a} سبيستون كاريوكي')">${a}</button>`).join('')}</div>
+    <div class="dchips" style="margin-top:18px">
       <input id="karQ" data-nav class="kq" placeholder="🔎 اكتب اسم الأغنية أو المطرب واضغط تم" value="${esc(KAR.q ? KAR.q.replace(/ كاريوكي$/, '') : '')}" onkeydown="if(event.key==='Enter'){karSearch(this.value);event.preventDefault();}"></div>
       <div class="muted" style="font-size:17px;margin-top:8px">أو اكتب اسم الأغنية في خانة البحث بريموت الجوال — النتائج تطلع هنا وتشتغل داخل التطبيق</div></section>
     ${KAR.q ? `<section><div class="rtitle">🔎 نتائج: ${esc(KAR.q)}</div>${KAR.res === null ? '<div class="muted" style="font-size:22px">جاري البحث…</div>' : KAR.res.length ? `<div class="kgrid">${KAR.res.map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${2000 + i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('')}</div>` : `<div class="muted" style="font-size:22px">${esc(KAR.err || 'ما لقيت نتائج')}</div>`}</section>` : ''}
