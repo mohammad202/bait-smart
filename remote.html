@@ -57,6 +57,15 @@ button:active{transform:scale(.93)}
     <button class="ib" onclick="send({t:'home'})" aria-label="الرئيسية"><i class="bi bi-house-door"></i></button>
   </div>
 
+  <section id="sMic" class="card hidden" style="display:flex;flex-direction:column;gap:14px;text-align:center">
+    <div style="font-size:64px;line-height:1">🎤</div>
+    <div style="font-weight:700;font-size:22px">كاريوكي البيت</div>
+    <div style="opacity:.7;font-size:14px">جوالك يصير مايك: صوتك يطلع من التلفزيون، ونقيّم غناك، ونسجّلك مع الأغنية</div>
+    <input id="micName" placeholder="اسمك (يطلع على الشاشة)" maxlength="16" style="text-align:center">
+    <button class="pri" style="font-size:22px;min-height:70px" onclick="micQuick()">🎤 ابدأ الغناء</button>
+    <div id="micMsg" style="opacity:.75;font-size:14px"></div>
+  </section>
+
   <section id="sJoin" class="card" style="display:flex;flex-direction:column;gap:12px">
     <div style="text-align:center;font-size:56px;line-height:1;margin:8px 0"><i class="bi bi-tv gstar"></i></div>
     <div style="text-align:center;font-weight:700;font-size:20px">اربط جوالك بالتلفزيون</div>
@@ -102,10 +111,15 @@ button:active{transform:scale(.93)}
       <div style="flex:1"><b id="micT">كاريوكي</b><div id="micS" style="font-size:13px;opacity:.7">جوالك يصير مايك، وصوتك يطلع من التلفزيون</div></div>
       <button class="pri" id="micB" style="min-width:110px" onclick="toggleMic()">شغّل المايك</button>
     </div>
+    <div class="card hidden" id="recCard" style="display:flex;flex-direction:column;gap:10px;padding:14px">
+      <b>🎧 تسجيلك</b><audio id="recAudio" controls style="width:100%"></audio>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><a id="recDl" class="pri" style="text-align:center;padding:12px;border-radius:16px;color:#fff;text-decoration:none">⬇️ حفظ</a><button id="recShare" onclick="shareRec()">📤 مشاركة</button></div>
+    </div>
     <div class="card hidden" id="scanCard" style="display:flex;flex-direction:column;gap:8px;padding:14px">
       <div style="display:flex;justify-content:space-between;align-items:baseline"><b>🎯 مقيّم الصوت</b><span id="scScore" style="font-size:34px;font-weight:700">—</span></div>
       <canvas id="scan" width="600" height="150" style="width:100%;height:110px;border-radius:14px;background:#0b0912"></canvas>
       <div id="scDet" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;text-align:center;opacity:.85"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:14px"><input type="checkbox" id="recOn" checked style="width:auto"> 🔴 سجّل صوتي مع الأغنية اللي في الخلف</label>
       <div style="font-size:11px;opacity:.55">تقييم تقريبي من صوتك نفسه (ضبط النغمة، الثبات، الاستمرار، القوة) — مو مقارنة مع المغني الأصلي</div>
     </div>
 
@@ -147,8 +161,9 @@ async function join(){
   peer.on('error', e=>{ setSt('غير متصل'); $('jmsg').textContent = e.type==='peer-unavailable' ? 'ما لقيت الشاشة — تأكد من الرقم وإن التلفزيون شغّال' : 'مشكلة في الاتصال'; show(false); });
   peer.on('open', ()=>{
     conn = peer.connect('bsremote-'+code, {reliable:true});
-    conn.on('open', ()=>conn.send({t:'hello', pid, name}));
+    conn.on('open', ()=>conn.send({t:'hello', pid, name, mic: !!window.__micJoin}));
     conn.on('data', m=>{
+      if (m.t==='micok'){ micReady(); return; }
       if (m.t==='wait'){ $('jmsg').textContent='📺 وافق من التلفزيون (اضغط «سماح»)'; }
       if (m.t==='ok' || m.t==='aikey'){ $('aist').textContent = (m.ai||m.on) ? '· مفعّل ✅' : ''; }
       if (m.t==='ok'){ show(true); setSt('متصل', true); buzz(60); drawApps(m.apps||[]); }
@@ -168,14 +183,60 @@ async function toggleMic(){
   if (micCall){ stopMic(); return; }
   if (!peer || !conn || !conn.open){ $('micS').textContent='اتصل بالشاشة أول'; return; }
   try{
-    micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+    micStream = micStream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
   }catch(e){ $('micS').textContent='اسمح للمتصفح يستخدم المايك من إعدادات الجوال'; return; }
+  startRec();
   send({t:'go', r:'karaoke'});
   micCall = peer.call('bsremote-'+$('code').value.replace(/\D/g,''), micStream, {metadata:{pid}});
   $('micB').textContent='إيقاف'; $('micT').textContent='🔴 المايك شغّال'; $('micS').textContent='غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط';
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ window.__wl=l; }).catch(()=>{});
   micCall.on('close', stopMic); micCall.on('error', stopMic); buzz(30);
   startScan(micStream);
+}
+/* ---------- 🔴 التسجيل: صوتك + الأغنية اللي تطلع من التلفزيون (مايك خام بدون فلترة) ---------- */
+let REC=null;
+async function startRec(){
+  if (!$('recOn').checked || !window.MediaRecorder) return;
+  let raw=null;
+  try{ raw = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}}); }catch(e){}
+  const stream = (raw && raw.getAudioTracks()[0] && raw.getAudioTracks()[0].readyState==='live') ? raw : micStream;
+  const type = ['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(t=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  try{
+    const r = new MediaRecorder(stream, type?{mimeType:type, audioBitsPerSecond:128000}:undefined), parts=[];
+    r.ondataavailable = e=>{ if (e.data && e.data.size) parts.push(e.data); };
+    r.onstop = ()=>{ if (raw && raw!==micStream) raw.getTracks().forEach(t=>t.stop()); showRec(new Blob(parts,{type:r.mimeType||type||'audio/webm'})); };
+    r.start(1000); REC={r, raw, t0:Date.now()};
+    $('recCard').classList.add('hidden');
+  }catch(e){ REC=null; }
+}
+function stopRec(){ if (REC && REC.r.state!=='inactive') { try{ REC.r.stop(); }catch(e){} } }
+let recBlob=null;
+function showRec(blob){
+  if (!blob || blob.size<2000) return;
+  recBlob=blob; const url=URL.createObjectURL(blob), ext=(blob.type.includes('mp4')?'m4a':'webm'), sc=(window.__lastScore||'');
+  $('recAudio').src=url; $('recDl').href=url; $('recDl').download=`كاريوكي-${($('name').value||$('micName').value||'أنا').trim()}${sc?'-'+sc:''}.${ext}`;
+  $('recCard').classList.remove('hidden'); $('recCard').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function shareRec(){
+  if (!recBlob) return;
+  const f=new File([recBlob], $('recDl').download, {type:recBlob.type});
+  try{ if (navigator.canShare && navigator.canShare({files:[f]})) await navigator.share({files:[f], title:'غنيتها في البيت سمارت 🎤'}); else $('recDl').click(); }catch(e){}
+}
+/* ---------- دخول سريع كمايك من QR الكاريوكي ---------- */
+const MIC_MODE = /mic/.test(location.hash);
+if (MIC_MODE){ $('sJoin').classList.add('hidden'); $('sMic').classList.remove('hidden'); $('micName').value = localStorage.getItem('bs_rmname') || ''; }
+async function micQuick(){
+  const name=$('micName').value.trim(); if (!name) return $('micName').focus();
+  $('name').value=name; $('micMsg').textContent='نطلب المايك…';
+  try{ micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}}); }
+  catch(e){ return $('micMsg').textContent='اسمح للمتصفح يستخدم المايك (من إعدادات الجوال ← المتصفح ← المايك)'; }
+  $('micMsg').textContent='نتصل بالتلفزيون…'; window.__micJoin=true; join();
+}
+function micReady(){
+  $('sMic').classList.add('hidden'); $('sJoin').classList.add('hidden'); $('app').classList.remove('hidden');
+  [...$('app').children].forEach(el=>{ if (!['micCard','scanCard','recCard'].includes(el.id)) el.style.display='none'; });
+  document.querySelector('.nav') && (document.querySelector('.nav').style.display='none');
+  setSt('متصل كمايك', true); toggleMic();
 }
 /* ---------- 🎯 مقيّم الصوت: سكان للنغمة وتقييم مباشر ---------- */
 let SC=null;
@@ -217,7 +278,7 @@ function startScan(stream){
     g.clearRect(0,0,600,150); g.strokeStyle='rgba(167,139,250,.15)'; for(let y=0;y<150;y+=15){g.beginPath();g.moveTo(0,y);g.lineTo(600,y);g.stroke();}
     g.lineWidth=4; g.lineCap='round'; g.strokeStyle='#d946ef'; g.beginPath(); let pen=false;
     SC.trace.forEach((m,i)=>{ const x=i*4, y=150-((m-40)/45)*150; if(!m){pen=false;return;} if(!pen){g.moveTo(x,y);pen=true;} else g.lineTo(x,y); }); g.stroke();
-    $('scScore').textContent=SC.score||'…';
+    $('scScore').textContent=SC.score||'…'; window.__lastScore=SC.score;
     $('scDet').innerHTML=[['النغمة',tune],['الثبات',stab],['الاستمرار',pres],['القوة',pw]].map(([n,x])=>`<div>${n}<br><b>${Math.round(x*100)}</b></div>`).join('');
     if (Date.now()-SC.sent>700){ SC.sent=Date.now(); send({t:'kscore', s:SC.score, lvl:Math.round(Math.min(1,rms*6)*100)}); }
     SC.raf=requestAnimationFrame(loop);
@@ -230,7 +291,7 @@ function stopScan(final){
   try{ SC.ctx.close(); }catch(e){} SC=null;
 }
 function stopMic(){
-  stopScan(true);
+  stopScan(true); stopRec();
   try{ micCall && micCall.close(); }catch(e){} micCall=null;
   if (micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
   try{ window.__wl && window.__wl.release(); }catch(e){}
@@ -270,6 +331,6 @@ $('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]');
 })();
 if ($('code').value.length===6 && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.6</div>
+<div class="bsver">البيت سمارت · التحديث 3.7</div>
 </body>
 </html>

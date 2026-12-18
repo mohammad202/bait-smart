@@ -27,7 +27,7 @@ async function remoteStart() {
     else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { peer.destroy(); } catch (x) {} setTimeout(remoteStart, 20000); }
   });
   peer.on('call', (call) => {   // 🎤 مايك الكاريوكي من جوال مقترن
-    const conn = Object.values(RM.conns).find((c) => c.peer === call.peer && c.__ok);
+    const conn = [...Object.values(RM.conns), ...Object.values(RM.mics || {})].find((c) => c.peer === call.peer && (c.__ok || c.__mic));
     if (!conn || typeof karMicIn !== 'function') { try { call.close(); } catch (e) {} return; }
     if (route !== 'karaoke' && !playerOn()) go('karaoke');
     karMicIn(call, conn);
@@ -44,17 +44,25 @@ function remoteMsg(conn, m) {
   if (m.t === 'hello') {
     const pid = /^[\w-]{8,40}$/.test(m.pid || '') ? m.pid : ''; if (!pid) return;
     conn.__pid = pid; conn.__name = String(m.name || 'جوال').slice(0, 20);
+    if (m.mic) {   // 🎤 دخول كمايك كاريوكي من الـQR: بدون تحكم بالتلفزيون، فما يحتاج موافقة
+      conn.__mic = true; RM.mics = RM.mics || {}; RM.mics[pid] = conn;
+      conn.on('close', () => { if (RM.mics) delete RM.mics[pid]; });
+      rmSend(conn, { t: 'micok' }); toast(`🎤 ${conn.__name} جاهز يغني`);
+      if (route !== 'karaoke' && !playerOn()) go('karaoke');
+      return;
+    }
     if (rmPaired()[pid]) { conn.__ok = true; RM.conns[pid] = conn; rmSend(conn, { t: 'ok', apps: rmApps(), ai: !!store.get('aiKey','') }); toast(`📱 ${conn.__name} متصل كريموت`); }
     else { RM.pending = conn; rmSend(conn, { t: 'wait' }); rmAsk(conn); }
     return;
   }
+  if (conn.__mic && !conn.__ok) { if (m.t === 'kscore' && typeof karScore === 'function') karScore(conn, m); return; }
   if (!conn.__ok) return;
   lastActivity = Date.now(); lastKey = Date.now();
   switch (m.t) {
     case 'key': if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter', 'Escape', 'MediaPlayPause'].includes(m.k)) __key(m.k); break;
     case 'home': if (playerOn()) closePlayer(); hideSaver(); go('home'); break;
-    case 'text': qBuf = String(m.v || '').slice(0, 60); if (route !== 'browse') go('browse'); setTimeout(() => { qShow(); }, 300); break;
-    case 'search': qBuf = String(m.v || '').slice(0, 60); searchWhere(['device', 'youtube', 'kids', 'web'].includes(m.where) ? m.where : 'youtube'); break;
+    case 'text': if (route === 'karaoke' && typeof karSearch === 'function') { karSearch(String(m.v || '').slice(0, 60)); break; } qBuf = String(m.v || '').slice(0, 60); if (route !== 'browse') go('browse'); setTimeout(() => { qShow(); }, 300); break;
+    case 'search': if (route === 'karaoke' && typeof karSearch === 'function') { karSearch(String(m.v || '').slice(0, 60)); break; } qBuf = String(m.v || '').slice(0, 60); searchWhere(['device', 'youtube', 'kids', 'web'].includes(m.where) ? m.where : 'youtube'); break;
     case 'app': openApp(String(m.id || '')); break;
     case 'ask': if (window.__voice) __voice(String(m.v || '').slice(0, 120)); break;
     case 'aikey': { const k = String(m.v || '').trim(); if (k === '') { store.set('aiKey', ''); toast('تم حذف مفتاح الذكاء'); } else if (/^sk-ant-[\w-]{20,}$/.test(k) || /^AIza[\w-]{30,}$/.test(k)) { store.set('aiKey', k); toast('🤖 تم تفعيل سمارت الذكي'); say('هلا! أنا سمارت، صرت جاهز. اسألني أي شي'); } else toast('المفتاح شكله غلط'); rmSend(conn, { t: 'aikey', on: !!store.get('aiKey', '') }); break; }
