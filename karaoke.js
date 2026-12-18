@@ -3,12 +3,13 @@
    ===================================================================== */
 'use strict';
 const KAR = { mics: {}, ctx: null, master: null, wet: null };
-const KAR_CH = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.channels) || ['UCwTRjvjVge51X-ILJ4i22ew', 'UCYi9TC1HC_U2kaRAK6I4FSQ']);
+const KAR_EN = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.channels) || ['UCwTRjvjVge51X-ILJ4i22ew', 'UCYi9TC1HC_U2kaRAK6I4FSQ']);
+const KAR_AR = () => ((typeof CFG !== 'undefined' && CFG.karaoke && CFG.karaoke.arabic) || ['UC_A8A_d4iCmUSPU390VO8mg', 'UCc5Mdu-BjGAtjHftQj7FWkQ', 'UC1aJ_IGg_BdoSUckKBRwo6g']);
 const KAR_Q = [['🇸🇦 خليجي', 'كاريوكي خليجي'], ['عربي', 'كاريوكي عربي'], ['أناشيد', 'أناشيد كاريوكي بدون موسيقى'], ['أطفال', 'كاريوكي أطفال عربي'], ['English', 'karaoke with lyrics']];
 
-function karSongs() {
+function karSongs(which) {
   const out = [];
-  for (const id of KAR_CH()) { const c = feeds && feeds[id]; if (c) for (const v of c.videos || []) out.push({ title: v.title.replace(/\s*\((Karaoke|Lyrics|Karaoke Version)[^)]*\)/gi, ''), url: 'https://www.youtube.com/watch?v=' + v.v, thumb: v.thumb, src: c.title }); }
+  for (const id of (which === 'ar' ? KAR_AR() : which === 'en' ? KAR_EN() : [...KAR_AR(), ...KAR_EN()])) { const c = feeds && feeds[id]; if (c) for (const v of c.videos || []) out.push({ title: v.title.replace(/\s*\((Karaoke|Lyrics|Karaoke Version)[^)]*\)/gi, ''), url: 'https://www.youtube.com/watch?v=' + v.v, thumb: v.thumb, src: c.title }); }
   return out;
 }
 function karSearch(q) {
@@ -53,8 +54,12 @@ function karSet(k, v) {
   render(true);
 }
 
+let karLoading = false;
 function viewKaraoke() {
-  const songs = karSongs(), mics = Object.values(KAR.mics), vol = store.get('karVol', 1), echo = store.get('karEcho', 0.35);
+  const songs = karSongs(), ar = karSongs('ar'), en = karSongs('en');
+  if (!songs.length && !karLoading && typeof loadFeeds === 'function') { karLoading = true; loadFeeds().then(() => { karLoading = false; if (route === 'karaoke') render(true); }); }
+  const grid = (list, off) => list.slice(0, 18).map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${off + i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('');
+  const mics = Object.values(KAR.mics), vol = store.get('karVol', 1), echo = store.get('karEcho', 0.35);
   return header('🎤 كاريوكي', 'غنّوا مع الكلمات', true) + `<main class="scroll kar">
     <section class="kmic ${mics.length ? 'on' : ''}">
       <div class="kmicL"><i class="bi bi-mic-fill"></i><div><b>${mics.length ? 'المايك شغّال: ' + mics.map((m) => esc(m.name)).join('، ') : 'جوالك هو المايك'}</b>
@@ -69,8 +74,9 @@ function viewKaraoke() {
     <section><div class="rtitle">ابحث عن أغنية</div><div class="dchips">
       ${KAR_Q.map(([n, q]) => `<button class="btn" data-nav onclick="karSearch('${q}')">${n}</button>`).join('')}
       <button class="btn primary" data-nav onclick="go('browse')"><i class="bi bi-search"></i> اكتب اسم أغنية</button></div></section>
-    <section><div class="rtitle">أحدث أغاني الكاريوكي (${songs.length})</div>
-      <div class="kgrid">${songs.slice(0, 24).map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('') || '<div class="muted">القائمة تتحدث كل نص ساعة… جرّب البحث فوق.</div>'}</div></section>
+    ${ar.length ? `<section><div class="rtitle">🎶 كاريوكي عربي (${ar.length})</div><div class="kgrid">${grid(ar, 0)}</div></section>` : ''}
+    ${en.length ? `<section><div class="rtitle">🎤 English Karaoke (${en.length})</div><div class="kgrid">${grid(en, 1000)}</div></section>` : ''}
+    ${songs.length ? '' : `<div class="muted" style="font-size:22px">${karLoading ? 'جاري تحميل الأغاني…' : 'القائمة تتحدث كل نص ساعة… جرّب البحث فوق.'}</div>`}
   </main>`;
 }
-function karPlay(i) { const s = karSongs(); playQueue(s.slice(0, 24).map((x) => ({ title: x.title, url: x.url })), i); }
+function karPlay(i) { const list = (i >= 1000 ? karSongs('en') : karSongs('ar')).slice(0, 18); playQueue(list.map((x) => ({ title: x.title, url: x.url })), i % 1000); }

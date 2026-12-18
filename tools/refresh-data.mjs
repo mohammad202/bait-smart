@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const cfg = JSON.parse(readFileSync('config.json', 'utf8'));
 const ID = /^UC[\w-]{22}$/;
-const ids = [...new Set([...(cfg.categories || []).flatMap((c) => c.channels || []), ...(cfg.news?.channels || []), ...(cfg.karaoke?.channels || [])])].filter((i) => ID.test(i));
+const ids = [...new Set([...(cfg.categories || []).flatMap((c) => c.channels || []), ...(cfg.news?.channels || []), ...(cfg.karaoke?.channels || []), ...(cfg.karaoke?.arabic || [])])].filter((i) => ID.test(i));
 const pick = (s, re) => (s.match(re) || [])[1] || '';
 // فك الرموز: &amp; آخر شي عشان &amp;quot; ما تتحول غلط
 const un = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
