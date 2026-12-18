@@ -50,14 +50,15 @@ function karAsk() { const el = document.getElementById('karQ'); if (el) { el.foc
 function karAudio() {
   if (KAR.ctx) return KAR.ctx;
   const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-  const ctx = KAR.ctx = new C();
+  let ctx; try { ctx = KAR.ctx = new C({ latencyHint: 0, sampleRate: 48000 }); } catch (e) { ctx = KAR.ctx = new C({ latencyHint: 'interactive' }); }
   KAR.master = ctx.createGain(); KAR.master.gain.value = store.get('karVol2', 1.6);
   // صدى (ريفيرب) مولّد بدون ملفات
   const len = ctx.sampleRate * 1.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
   for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
   const conv = ctx.createConvolver(); conv.buffer = ir;
   KAR.wet = ctx.createGain(); KAR.wet.gain.value = store.get('karEcho2', 0.12);
-  KAR.master.connect(ctx.destination); KAR.master.connect(conv); conv.connect(KAR.wet); KAR.wet.connect(ctx.destination);
+  KAR.out = ctx.createGain(); KAR.out.gain.value = store.get('karOut', 1) ? 1 : 0; KAR.out.connect(ctx.destination);
+  KAR.master.connect(KAR.out); KAR.master.connect(conv); conv.connect(KAR.wet); KAR.wet.connect(KAR.out);
   return ctx;
 }
 // جودة صوت أعلى للمايك: Opus بمعدل 128k وتصحيح أخطاء
@@ -74,14 +75,36 @@ function karMicIn(call, conn) {
     const warm = ctx.createBiquadFilter(); warm.type = 'lowshelf'; warm.frequency.value = 220; warm.gain.value = 2;
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -26; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18; comp.knee.value = 8;
     src.connect(hp); hp.connect(warm); warm.connect(pres); pres.connect(comp); comp.connect(KAR.master);
-    KAR.mics[call.peer] = { call, el, src, name: (conn && conn.__name) || 'جوال' };
+    KAR.mics[call.peer] = { call, el, src, name: (conn && conn.__name) || 'جوال', ms: 0 };
+    karLowLatency(call);
     toast(`🎤 مايك ${KAR.mics[call.peer].name} شغّال`); if (route === 'karaoke') render(true);
   });
   const end = () => { const m = KAR.mics[call.peer]; if (!m) return; try { m.src.disconnect(); } catch (e) {} delete KAR.mics[call.peer]; toast('🎤 المايك انقفل'); if (route === 'karaoke') render(true); };
   call.on('close', end); call.on('error', end);
 }
+/* ⏱ أقل تأخير ممكن: نطلب من كروم يفرّغ مخزن الاستقبال (jitter buffer) ونقيس التأخير */
+function karLowLatency(call) {
+  const pc = call.peerConnection; if (!pc) return;
+  const tune = () => pc.getReceivers().forEach((r) => { try { if ('jitterBufferTarget' in r) r.jitterBufferTarget = 0; if ('playoutDelayHint' in r) r.playoutDelayHint = 0; } catch (e) {} });
+  tune();
+  const t = setInterval(async () => {
+    const m = KAR.mics[call.peer]; if (!m || pc.connectionState === 'closed') return clearInterval(t);
+    tune();
+    try {
+      let jb = 0, rtt = 0;
+      (await pc.getStats()).forEach((x) => {
+        if (x.type === 'inbound-rtp' && x.kind === 'audio' && x.jitterBufferEmittedCount) jb = (x.jitterBufferDelay / x.jitterBufferEmittedCount) * 1000;
+        if (x.type === 'candidate-pair' && x.state === 'succeeded' && x.currentRoundTripTime) rtt = x.currentRoundTripTime * 1000;
+      });
+      const out = ((KAR.ctx && (KAR.ctx.baseLatency || 0) + (KAR.ctx.outputLatency || 0)) || 0) * 1000;
+      m.ms = Math.round(jb + rtt / 2 + out + 20);   // +20 تقريبًا للتسجيل والترميز في الجوال
+      const el = document.getElementById('karLat'); if (el) el.textContent = `التأخير تقريبًا ${m.ms} ms ${m.ms < 120 ? '✅' : m.ms < 220 ? '🙂' : '⚠️'}`;
+    } catch (e) {}
+  }, 2000);
+}
 function karSet(k, v) {
   store.set(k, v);
+  if (k === 'karOut' && KAR.out) KAR.out.gain.value = v ? 1 : 0;
   if (k === 'karVol2' && KAR.master) KAR.master.gain.value = v;
   if (k === 'karEcho2' && KAR.wet) KAR.wet.gain.value = v;
   render(true);
@@ -103,11 +126,12 @@ function viewKaraoke() {
   return header('🎤 كاريوكي', 'غنّوا مع الكلمات', true) + `<main class="scroll kar">
     <section class="kmic ${mics.length ? 'on' : ''}">
       <div class="kmicL">${karQR()}<div><b>${mics.length ? 'المايك شغّال: ' + mics.map((m) => esc(m.name)).join('، ') : 'جوالك هو المايك'}</b>
-        <span>${mics.length ? 'غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط عشان ما يصفّر' : 'صوّر الرمز بكاميرا جوالك واضغط «ابدأ الغناء» — صوتك يطلع من التلفزيون، والجوال يقيّمك ويسجّلك مع الأغنية'}</span></div></div>
+        <span>${mics.length ? `<b id="karLat" style="display:inline;font-size:19px">${mics[0].ms ? 'التأخير تقريبًا ' + mics[0].ms + ' ms' : 'نقيس التأخير…'}</b> · غنّ قريب من الجوال` : 'صوّر الرمز بكاميرا جوالك واضغط «ابدأ الغناء» — صوتك يطلع من التلفزيون، والجوال يقيّمك ويسجّلك مع الأغنية'}</span></div></div>
       <div class="row" style="gap:12px">
         <button class="btn" data-nav onclick="karSet('karVol2',${Math.max(0.2, +(vol - 0.2).toFixed(1))})"><i class="bi bi-volume-down"></i></button>
         <span class="kval">صوت المايك ${Math.round(vol * 100)}%</span>
         <button class="btn" data-nav onclick="karSet('karVol2',${Math.min(3, +(vol + 0.2).toFixed(1))})"><i class="bi bi-volume-up"></i></button>
+        <button class="btn ${store.get('karOut', 1) ? 'primary' : ''}" data-nav onclick="karSet('karOut',${store.get('karOut', 1) ? 0 : 1})">${store.get('karOut', 1) ? '🔊 صوتي من التلفزيون' : '🔇 بدون صوتي (بدون تأخير)'}</button>
         <button class="btn ${echo > 0.05 ? 'primary' : ''}" data-nav onclick="karSet('karEcho2',${echo > 0.3 ? 0 : echo > 0.05 ? 0.4 : 0.12})">صدى: ${echo > 0.3 ? 'عالي' : echo > 0.05 ? 'خفيف' : 'بدون'}</button>
       </div>
     </section>

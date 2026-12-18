@@ -184,11 +184,11 @@ async function toggleMic(){
   if (micCall){ stopMic(); return; }
   if (!peer || !conn || !conn.open){ $('micS').textContent='اتصل بالشاشة أول'; return; }
   try{
-    micStream = micStream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, sampleRate:48000}});
+    micStream = micStream || await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:true, channelCount:1, sampleRate:48000, latency:0}});
   }catch(e){ $('micS').textContent='اسمح للمتصفح يستخدم المايك من إعدادات الجوال'; return; }
   startRec();
   send({t:'go', r:'karaoke'});
-  micCall = peer.call('bsremote-'+$('code').value.replace(/\D/g,''), micStream, {metadata:{pid}, sdpTransform: sdp=>sdp.replace(/(a=fmtp:\d+ .*useinbandfec=1)/,'$1;maxaveragebitrate=128000;stereo=0;cbr=0;usedtx=0')});
+  micCall = peer.call('bsremote-'+$('code').value.replace(/\D/g,''), micStream, {metadata:{pid}, sdpTransform: sdp=>sdp.replace(/(a=fmtp:\d+ .*useinbandfec=1)/,'$1;maxaveragebitrate=128000;stereo=0;cbr=0;usedtx=0').replace(/a=ptime:\d+/g,'a=ptime:10').replace(/(m=audio[^\r\n]*\r\n)/, sdp.includes('a=ptime')?'$1':'$1a=ptime:10\r\n')});
   $('micB').textContent='إيقاف'; $('micT').textContent='🔴 المايك شغّال'; $('micS').textContent='غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط';
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ window.__wl=l; }).catch(()=>{});
   micCall.on('close', stopMic); micCall.on('error', stopMic); buzz(30);
@@ -229,7 +229,7 @@ if (MIC_MODE){ $('sJoin').classList.add('hidden'); $('sMic').classList.remove('h
 async function micQuick(){
   const name=$('micName').value.trim(); if (!name) return $('micName').focus();
   $('name').value=name; $('micMsg').textContent='نطلب المايك…';
-  try{ micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true, channelCount:1, sampleRate:48000}}); }
+  try{ micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:false, autoGainControl:true, channelCount:1, sampleRate:48000, latency:0}}); }
   catch(e){ return $('micMsg').textContent='اسمح للمتصفح يستخدم المايك (من إعدادات الجوال ← المتصفح ← المايك)'; }
   $('micMsg').textContent='نتصل بالتلفزيون…'; window.__micJoin=true; join();
 }
@@ -332,6 +332,6 @@ $('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]');
 })();
 if ($('code').value.length===6 && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.8</div>
+<div class="bsver">البيت سمارت · التحديث 3.9</div>
 </body>
 </html>
