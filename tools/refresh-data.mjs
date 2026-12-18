@@ -39,36 +39,49 @@ console.log('channels', Object.keys(feeds).length, 'matches', matches.next.lengt
 import { existsSync, statSync } from 'node:fs';
 const KAR_FILE = 'data/karaoke.json';
 const karOld = existsSync(KAR_FILE) ? JSON.parse(readFileSync(KAR_FILE, 'utf8')) : null;
-const karAge = karOld ? Date.now() - new Date(karOld.at).getTime() : Infinity;
-if (cfg.karaokeLib && (karAge > 20 * 3600e3 || process.env.KAR_FORCE)) {
-  const ytSearch = async (q) => {
-    const r = await fetch('https://www.youtube.com/results?hl=ar&gl=SA&search_query=' + encodeURIComponent(q), { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'ar,en;q=0.8' } });
-    if (!r.ok) throw new Error(r.status);
-    const html = await r.text(), m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
-    if (!m) throw new Error('no data');
-    const out = [], seen = new Set();
-    (function walk(o) {
-      if (!o || typeof o !== 'object' || out.length >= 14) return;
-      if (o.videoRenderer) {
-        const v = o.videoRenderer, id = v.videoId, title = (v.title?.runs || []).map((x) => x.text).join(''), len = v.lengthText?.simpleText || '';
-        const secs = len.split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
-        if (id && !seen.has(id) && secs >= 60 && secs <= 15 * 60) { seen.add(id); out.push({ v: id, title, by: (v.ownerText?.runs || [])[0]?.text || '', len }); }
-        return;
-      }
-      for (const k in o) walk(o[k]);
-    })(JSON.parse(m[1]));
-    return out;
-  };
-  const lib = { at: new Date().toISOString(), groups: [] };
-  for (const g of cfg.karaokeLib) {
-    const songs = [], seen = new Set();
-    for (const q of g.queries) {
-      try { for (const s of await ytSearch(q)) if (!seen.has(s.v) && songs.length < (g.max || 30)) { seen.add(s.v); songs.push(s); } } catch (e) { console.log('karaoke search failed', q, e.message); }
-      await new Promise((r) => setTimeout(r, 700));
+const ytSearch = async (q) => {
+  const r = await fetch('https://www.youtube.com/results?hl=ar&gl=SA&search_query=' + encodeURIComponent(q), { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124 Safari/537.36', 'accept-language': 'ar,en;q=0.8' }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status);
+  const html = await r.text(), m = html.match(/var ytInitialData = (\{.*?\});<\/script>/s);
+  if (!m) throw new Error('no data');
+  const out = [], seen = new Set();
+  (function walk(o) {
+    if (!o || typeof o !== 'object' || out.length >= 14) return;
+    if (o.videoRenderer) {
+      const v = o.videoRenderer, id = v.videoId, title = (v.title?.runs || []).map((x) => x.text).join(''), len = v.lengthText?.simpleText || '';
+      const secs = len.split(':').reduce((a, x) => a * 60 + (+x || 0), 0);
+      if (id && !seen.has(id) && secs >= 60 && secs <= 15 * 60) { seen.add(id); out.push({ v: id, title, by: (v.ownerText?.runs || [])[0]?.text || '', len }); }
+      return;
     }
-    const prev = karOld && karOld.groups.find((x) => x.id === g.id);
-    lib.groups.push({ id: g.id, title: g.title, songs: songs.length ? songs : (prev ? prev.songs : []) });
+    for (const k in o) walk(o[k]);
+  })(JSON.parse(m[1]));
+  return out;
+};
+if (cfg.karaokeLib) {
+  // يوتيوب يقطع الطلبات الكثيرة من سيرفرات GitHub، فنبني المكتبة على دفعات: 4 عمليات بحث بكل تشغيل (كل نص ساعة)
+  const lib = karOld && karOld.groups ? karOld : { at: new Date(0).toISOString(), groups: [], done: {} };
+  lib.done = lib.done || {};
+  const day = new Date().toISOString().slice(0, 10);
+  const todo = [];
+  for (const g of cfg.karaokeLib) for (const q of g.queries) if (lib.done[q] !== day) todo.push([g, q]);
+  // الأولوية للمجموعات الفاضية
+  const count = (id) => (lib.groups.find((x) => x.id === id) || { songs: [] }).songs.length;
+  todo.sort((a, b) => count(a[0].id) - count(b[0].id));
+  let n = 0;
+  for (const [g, q] of todo.slice(0, 4)) {
+    let res = null;
+    for (let t = 0; t < 2 && !res; t++) { try { res = await ytSearch(q); } catch (e) { console.log('karaoke search failed', q, e.message); await new Promise((r) => setTimeout(r, 4000)); } }
+    if (!res) break;   // انقطعنا: نكمل التشغيل الجاي
+    let grp = lib.groups.find((x) => x.id === g.id); if (!grp) { grp = { id: g.id, title: g.title, songs: [] }; lib.groups.push(grp); }
+    grp.title = g.title;
+    const seen = new Set(grp.songs.map((x) => x.v));
+    for (const s of res) if (!seen.has(s.v)) { seen.add(s.v); grp.songs.push(s); }
+    grp.songs = grp.songs.slice(-(g.max || 30) * 2).slice(0, (g.max || 30) * 2);
+    lib.done[q] = day; n++;
+    await new Promise((r) => setTimeout(r, 2500));
   }
-  if (lib.groups.some((g) => g.songs.length)) writeFileSync(KAR_FILE, JSON.stringify(lib));
-  console.log('karaoke', lib.groups.map((g) => g.id + ':' + g.songs.length).join(' '));
+  lib.groups.sort((a, b) => cfg.karaokeLib.findIndex((g) => g.id === a.id) - cfg.karaokeLib.findIndex((g) => g.id === b.id));
+  if (n) { lib.at = new Date().toISOString(); writeFileSync(KAR_FILE, JSON.stringify(lib)); }
+  console.log('karaoke', n, 'queries ·', lib.groups.map((g) => g.id + ':' + g.songs.length).join(' '));
 }
+
