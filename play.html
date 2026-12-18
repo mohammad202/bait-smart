@@ -131,7 +131,7 @@ function onMsg(m){
 function answer(i){ if (answered) return; answered=true; try{ navigator.vibrate && navigator.vibrate(40); }catch(e){} conn && conn.send({t:'answer', q:qIdx, choice:i}); [...$('opts').children].forEach((b,j)=>b.style.opacity = j===i?1:.35); }
 if ($('code').value && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.9</div>
+<div class="bsver">البيت سمارت · التحديث 4.0</div>
 <script>
 /* ثبات الاتصال: الشاشة تبقى صاحية + رجوع تلقائي لو انقطع (قفل الجوال أو تبديل التطبيق أو الشبكة) */
 (function(){

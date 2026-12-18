@@ -111,6 +111,15 @@ function karSet(k, v) {
 }
 
 let karLoading = false;
+/* 📚 مكتبة الكاريوكي الجاهزة (تتجهز يوميًا في data/karaoke.json) */
+function karLib() {
+  if (KAR.lib || KAR.libTry) return KAR.lib;
+  KAR.libTry = true;
+  fetch('data/karaoke.json?d=' + Math.floor(Date.now() / 3600e3)).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.groups) { KAR.lib = j; store.set('karLib', j); if (!KAR.g) KAR.g = (j.groups.find((g) => g.songs.length) || {}).id; if (route === 'karaoke') render(true); } })
+    .catch(() => { KAR.lib = store.get('karLib', null); });
+  return null;
+}
+function karGroupSongs(id) { const g = KAR.lib && KAR.lib.groups.find((x) => x.id === id); return g ? g.songs.map((x) => ({ title: x.title, url: 'https://www.youtube.com/watch?v=' + x.v, thumb: `https://i.ytimg.com/vi/${x.v}/mqdefault.jpg`, src: (x.by || '') + (x.len ? ' · ' + x.len : '') })) : []; }
 function karQR() {
   if (!RM.code || !RM.ready) return '<div class="kqr muted">…</div>';
   if (!window.qrcode) { if (Date.now() - (KAR.qrTry || 0) < 30000) return '<div class="kqr muted">…</div>'; KAR.qrTry = Date.now(); loadScript('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js').then(() => { if (route === 'karaoke') render(true); }).catch(() => {}); return '<div class="kqr muted">…</div>'; }
@@ -143,6 +152,8 @@ function viewKaraoke() {
     <div class="dchips" style="margin-top:18px">
       <input id="karQ" data-nav class="kq" placeholder="🔎 اكتب اسم الأغنية أو المطرب واضغط تم" value="${esc(KAR.q ? KAR.q.replace(/ كاريوكي$/, '') : '')}" onkeydown="if(event.key==='Enter'){karSearch(this.value);event.preventDefault();}"></div>
       <div class="muted" style="font-size:17px;margin-top:8px">أو اكتب اسم الأغنية في خانة البحث بريموت الجوال — النتائج تطلع هنا وتشتغل داخل التطبيق</div></section>
+    ${karLib() ? `<section><div class="rtitle">📚 مكتبة الكاريوكي</div><div class="dchips">${KAR.lib.groups.filter((g) => g.songs.length).map((g) => `<button class="btn ${KAR.g === g.id ? 'primary' : ''}" data-nav onclick="KAR.g='${g.id}';render(true)">${esc(g.title)} (${g.songs.length})</button>`).join('')}</div>
+      <div class="kgrid" style="margin-top:18px">${karGroupSongs(KAR.g).map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${3000 + i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('')}</div></section>` : ''}
     ${KAR.q ? `<section><div class="rtitle">🔎 نتائج: ${esc(KAR.q)}</div>${KAR.res === null ? '<div class="muted" style="font-size:22px">جاري البحث…</div>' : KAR.res.length ? `<div class="kgrid">${KAR.res.map((s, i) => `<button class="kcard" data-nav onclick="karPlay(${2000 + i})"><img loading="lazy" decoding="async" src="${esc(s.thumb)}" alt=""><span>${esc(s.title)}</span><em>${esc(s.src)}</em></button>`).join('')}</div>` : `<div class="muted" style="font-size:22px">${esc(KAR.err || 'ما لقيت نتائج')}</div>`}</section>` : ''}
     ${store.get('karBest', []).length ? `<section><div class="rtitle">🏅 أحلى أصوات</div><div class="dchips">${store.get('karBest', []).slice(0, 6).map((b, i) => `<span class="btn">${['🥇', '🥈', '🥉'][i] || '🎤'} ${esc(b.name)} · ${b.s}</span>`).join('')}</div></section>` : ''}
     ${ar.length ? `<section><div class="rtitle">🎶 كاريوكي عربي (${ar.length})</div><div class="kgrid">${grid(ar, 0)}</div></section>` : ''}
@@ -150,7 +161,7 @@ function viewKaraoke() {
     ${songs.length ? '' : `<div class="muted" style="font-size:22px">${karLoading ? 'جاري تحميل الأغاني…' : 'القائمة تتحدث كل نص ساعة… جرّب البحث فوق.'}</div>`}
   </main>`;
 }
-function karPlay(i) { const list = i >= 2000 ? (KAR.res || []) : (i >= 1000 ? karSongs('en') : karSongs('ar')).slice(0, 18); playQueue(list.map((x) => ({ title: x.title, url: x.url })), i % 1000); }
+function karPlay(i) { const list = i >= 3000 ? karGroupSongs(KAR.g) : i >= 2000 ? (KAR.res || []) : (i >= 1000 ? karSongs('en') : karSongs('ar')).slice(0, 18); playQueue(list.map((x) => ({ title: x.title, url: x.url })), i % 1000); }
 
 /* ---------- 🎯 تقييم الصوت (يجي من جوال المغني) ---------- */
 const KS = {};   // pid -> {name, s, lvl}
