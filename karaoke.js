@@ -74,9 +74,34 @@ function viewKaraoke() {
     <section><div class="rtitle">ابحث عن أغنية</div><div class="dchips">
       ${KAR_Q.map(([n, q]) => `<button class="btn" data-nav onclick="karSearch('${q}')">${n}</button>`).join('')}
       <button class="btn primary" data-nav onclick="go('browse')"><i class="bi bi-search"></i> اكتب اسم أغنية</button></div></section>
+    ${store.get('karBest', []).length ? `<section><div class="rtitle">🏅 أحلى أصوات</div><div class="dchips">${store.get('karBest', []).slice(0, 6).map((b, i) => `<span class="btn">${['🥇', '🥈', '🥉'][i] || '🎤'} ${esc(b.name)} · ${b.s}</span>`).join('')}</div></section>` : ''}
     ${ar.length ? `<section><div class="rtitle">🎶 كاريوكي عربي (${ar.length})</div><div class="kgrid">${grid(ar, 0)}</div></section>` : ''}
     ${en.length ? `<section><div class="rtitle">🎤 English Karaoke (${en.length})</div><div class="kgrid">${grid(en, 1000)}</div></section>` : ''}
     ${songs.length ? '' : `<div class="muted" style="font-size:22px">${karLoading ? 'جاري تحميل الأغاني…' : 'القائمة تتحدث كل نص ساعة… جرّب البحث فوق.'}</div>`}
   </main>`;
 }
 function karPlay(i) { const list = (i >= 1000 ? karSongs('en') : karSongs('ar')).slice(0, 18); playQueue(list.map((x) => ({ title: x.title, url: x.url })), i % 1000); }
+
+/* ---------- 🎯 تقييم الصوت (يجي من جوال المغني) ---------- */
+const KS = {};   // pid -> {name, s, lvl}
+function karBadge() {
+  let el = document.getElementById('kbadge');
+  const live = Object.values(KS).filter((x) => Date.now() - x.at < 4000);
+  if (!live.length) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'kbadge'; document.body.appendChild(el); }
+  el.innerHTML = live.map((x) => `<div class="kb"><span>🎤 ${esc(x.name)}</span><b>${x.s || '…'}</b><i style="width:${x.lvl}%"></i></div>`).join('');
+}
+setInterval(karBadge, 1500);
+function karScore(conn, m) {
+  const id = conn.__pid, name = conn.__name || 'جوال', s = Math.max(0, Math.min(100, Number(m.s) || 0));
+  KS[id] = { name, s, lvl: Math.max(0, Math.min(100, Number(m.lvl) || 0)), at: Date.now() };
+  karBadge();
+  if (m.done && s) {
+    delete KS[id]; karBadge();
+    const best = store.get('karBest', []); best.push({ name, s, at: Date.now() }); best.sort((a, b) => b.s - a.s); store.set('karBest', best.slice(0, 10));
+    const pts = s >= 85 ? 4 : s >= 70 ? 3 : s >= 50 ? 2 : 1;
+    if (window.leagueAdd) leagueAdd(name, '🎤', pts);
+    toast(`🎤 ${name}: ${s}/100 ${s >= 85 ? '🔥 نجم!' : s >= 70 ? '👏 حلو' : s >= 50 ? '🙂 مو بطال' : '💪 كمّل تدريب'} · +${pts} للدوري`);
+    if (route === 'karaoke') render(true);
+  }
+}

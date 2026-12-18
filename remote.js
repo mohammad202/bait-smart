@@ -60,6 +60,7 @@ function remoteMsg(conn, m) {
     case 'aikey': { const k = String(m.v || '').trim(); if (k === '') { store.set('aiKey', ''); toast('تم حذف مفتاح الذكاء'); } else if (/^sk-ant-[\w-]{20,}$/.test(k) || /^AIza[\w-]{30,}$/.test(k)) { store.set('aiKey', k); toast('🤖 تم تفعيل سمارت الذكي'); say('هلا! أنا سمارت، صرت جاهز. اسألني أي شي'); } else toast('المفتاح شكله غلط'); rmSend(conn, { t: 'aikey', on: !!store.get('aiKey', '') }); break; }
     case 'go': if (['game','race','browse','orbit','home','remote','karaoke','party','league'].includes(m.r)) { if (playerOn()) closePlayer(); go(m.r); } break;
     case 'voice': if (route !== 'browse') go('browse'); setTimeout(voiceSearch, 300); break;
+    case 'kscore': if (typeof karScore === 'function') karScore(conn, m); break;
     case 'seek': if (playerOn() && typeof seekBy === 'function') seekBy(Number(m.s) || 0); break;
   }
 }

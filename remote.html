@@ -102,6 +102,12 @@ button:active{transform:scale(.93)}
       <div style="flex:1"><b id="micT">كاريوكي</b><div id="micS" style="font-size:13px;opacity:.7">جوالك يصير مايك، وصوتك يطلع من التلفزيون</div></div>
       <button class="pri" id="micB" style="min-width:110px" onclick="toggleMic()">شغّل المايك</button>
     </div>
+    <div class="card hidden" id="scanCard" style="display:flex;flex-direction:column;gap:8px;padding:14px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><b>🎯 مقيّم الصوت</b><span id="scScore" style="font-size:34px;font-weight:700">—</span></div>
+      <canvas id="scan" width="600" height="150" style="width:100%;height:110px;border-radius:14px;background:#0b0912"></canvas>
+      <div id="scDet" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;text-align:center;opacity:.85"></div>
+      <div style="font-size:11px;opacity:.55">تقييم تقريبي من صوتك نفسه (ضبط النغمة، الثبات، الاستمرار، القوة) — مو مقارنة مع المغني الأصلي</div>
+    </div>
 
     <div><div class="lbl">التطبيقات</div><div class="apps" id="apps"></div></div>
 
@@ -169,8 +175,62 @@ async function toggleMic(){
   $('micB').textContent='إيقاف'; $('micT').textContent='🔴 المايك شغّال'; $('micS').textContent='غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط';
   if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ window.__wl=l; }).catch(()=>{});
   micCall.on('close', stopMic); micCall.on('error', stopMic); buzz(30);
+  startScan(micStream);
+}
+/* ---------- 🎯 مقيّم الصوت: سكان للنغمة وتقييم مباشر ---------- */
+let SC=null;
+function pitchOf(buf, rate){            // autocorrelation بسيط
+  let n=buf.length, rms=0; for (let i=0;i<n;i++) rms+=buf[i]*buf[i]; rms=Math.sqrt(rms/n);
+  if (rms<0.012) return {rms, f:0};
+  let best=0, bestLag=0; const minLag=Math.floor(rate/1000), maxLag=Math.floor(rate/80);
+  const ac=(lag)=>{ let c=0; for (let i=0;i<n-lag;i+=2) c+=buf[i]*buf[i+lag]; return c; };
+  for (let lag=minLag; lag<=maxLag; lag++){ const c=ac(lag); if (c>best){best=c;bestLag=lag;} }
+  let e=0; for (let i=0;i<n;i+=2) e+=buf[i]*buf[i];
+  if (!(best/e>0.45 && bestLag)) return {rms, f:0};
+  const a=ac(bestLag-1), b=best, c=ac(bestLag+1), d=a-2*b+c, shift=d? 0.5*(a-c)/d : 0;   // تقريب parabolic لدقة أعلى
+  return {rms, f: rate/(bestLag+shift)};
+}
+function startScan(stream){
+  stopScan();
+  const C=window.AudioContext||window.webkitAudioContext; if(!C) return;
+  const ctx=new C(), src=ctx.createMediaStreamSource(stream), an=ctx.createAnalyser(); an.fftSize=2048; src.connect(an);
+  SC={ctx, an, buf:new Float32Array(2048), frames:0, voiced:0, cents:0, jit:0, jn:0, pow:0, last:0, trace:[], score:0, t0:Date.now(), sent:0};
+  $('scanCard').classList.remove('hidden');
+  const cv=$('scan'), g=cv.getContext('2d');
+  (function loop(){
+    if(!SC) return;
+    SC.an.getFloatTimeDomainData(SC.buf);
+    const {rms,f}=pitchOf(SC.buf, SC.ctx.sampleRate); SC.frames++;
+    let midi=0;
+    if (f>70 && f<1100){
+      midi=69+12*Math.log2(f/440); const dev=Math.abs(midi-Math.round(midi))*100;   // انحراف بالـ cents عن أقرب نغمة
+      SC.voiced++; SC.cents+=dev; SC.pow+=Math.min(1,rms*6);
+      if (SC.last && Math.abs(midi-SC.last)<1){ SC.jit+=Math.abs(midi-SC.last); SC.jn++; }
+      SC.last=midi;
+    } else SC.last=0;
+    SC.trace.push(midi); if (SC.trace.length>150) SC.trace.shift();
+    const v=SC.voiced||1;
+    const tune=Math.max(0,1-(SC.cents/v)/50), stab=Math.max(0,1-((SC.jit/(SC.jn||1))/0.35)), pres=Math.min(1,(SC.voiced/SC.frames)/0.55), pw=Math.min(1,(SC.pow/v)/0.6);
+    SC.parts={tune,stab,pres,pw};
+    SC.score=SC.voiced<20?0:Math.round(100*(0.4*tune+0.25*stab+0.2*pres+0.15*pw));
+    // رسم السكان
+    g.clearRect(0,0,600,150); g.strokeStyle='rgba(167,139,250,.15)'; for(let y=0;y<150;y+=15){g.beginPath();g.moveTo(0,y);g.lineTo(600,y);g.stroke();}
+    g.lineWidth=4; g.lineCap='round'; g.strokeStyle='#d946ef'; g.beginPath(); let pen=false;
+    SC.trace.forEach((m,i)=>{ const x=i*4, y=150-((m-40)/45)*150; if(!m){pen=false;return;} if(!pen){g.moveTo(x,y);pen=true;} else g.lineTo(x,y); }); g.stroke();
+    $('scScore').textContent=SC.score||'…';
+    $('scDet').innerHTML=[['النغمة',tune],['الثبات',stab],['الاستمرار',pres],['القوة',pw]].map(([n,x])=>`<div>${n}<br><b>${Math.round(x*100)}</b></div>`).join('');
+    if (Date.now()-SC.sent>700){ SC.sent=Date.now(); send({t:'kscore', s:SC.score, lvl:Math.round(Math.min(1,rms*6)*100)}); }
+    SC.raf=requestAnimationFrame(loop);
+  })();
+}
+function stopScan(final){
+  if(!SC) return;
+  cancelAnimationFrame(SC.raf);
+  if (final && SC.voiced>40) send({t:'kscore', s:SC.score, done:true, secs:Math.round((Date.now()-SC.t0)/1000)});
+  try{ SC.ctx.close(); }catch(e){} SC=null;
 }
 function stopMic(){
+  stopScan(true);
   try{ micCall && micCall.close(); }catch(e){} micCall=null;
   if (micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
   try{ window.__wl && window.__wl.release(); }catch(e){}
@@ -210,6 +270,6 @@ $('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]');
 })();
 if ($('code').value.length===6 && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.5</div>
+<div class="bsver">البيت سمارت · التحديث 3.6</div>
 </body>
 </html>

@@ -487,7 +487,7 @@ body:not(.x) #app:has(.kbd){background:radial-gradient(60% 50% at 70% 0%,rgba(12
 .drow em{margin-inline-start:auto;font-style:normal;font-size:18px;color:var(--mute);text-align:left}
 .dchips{display:flex;flex-wrap:wrap;gap:12px}.dchips .btn{height:56px;padding:0 22px;font-size:20px}
 
-/* ===== توحيد كل الشاشات على ستايل التحديث 3.5 ===== */
+/* ===== توحيد كل الشاشات على ستايل التحديث 3.6 ===== */
 body:not(.cine) .hdr h1,body:not(.cine) header h1,body:not(.cine) .rtitle{color:#f5f3ff!important;text-shadow:none!important}
 body:not(.cine) .rtitle::before{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:transparent!important}
 .btn.primary{background:linear-gradient(135deg,#8b5cf6,#d946ef)!important;color:#fff!important;border:0!important}
@@ -574,6 +574,10 @@ body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
 .lrow{display:flex;align-items:center;gap:18px;padding:14px 22px;border-radius:18px;background:rgba(255,255,255,.05);font-size:24px}
 .lrow b{width:40px;text-align:center}.lrow span{flex:1}.lrow em{font-style:normal;font-weight:700}
 .lrow.gold{background:linear-gradient(90deg,rgba(250,204,21,.3),rgba(250,204,21,.06))}
+
+#kbadge{position:fixed;bottom:110px;left:30px;z-index:99999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#kbadge .kb{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:10px 18px;border-radius:18px;background:rgba(11,9,18,.82);color:#fff;font-size:20px;min-width:220px}
+#kbadge .kb b{margin-inline-start:auto;font-size:30px;color:#facc15}#kbadge .kb i{position:absolute;bottom:0;right:0;height:4px;background:linear-gradient(90deg,#8b5cf6,#d946ef);transition:width .5s}
 </style>
 </head>
 <body>
@@ -604,12 +608,12 @@ body .cine #cInfo h1{text-shadow:0 2px 12px rgba(0,0,0,.6)!important}
 <div id="keydbg"></div>
 <div id="toast"></div>
 
-<script src="fx.js?v=1797593074"></script>
-<script src="game.js?v=1797593074"></script>
-<script src="race.js?v=1797593074"></script>
-<script src="remote.js?v=1797593074"></script>
-<script src="orbit.js?v=1797593074"></script>
-<script src="cine.js?v=1797593074"></script>
+<script src="fx.js?v=1797593291"></script>
+<script src="game.js?v=1797593291"></script>
+<script src="race.js?v=1797593291"></script>
+<script src="remote.js?v=1797593291"></script>
+<script src="orbit.js?v=1797593291"></script>
+<script src="cine.js?v=1797593291"></script>
 <script>
 'use strict';
 const DREAM = /^#\/saver/.test(location.hash);
@@ -1879,11 +1883,11 @@ function tick(){
   if (window.remoteStart) setTimeout(remoteStart, 3000);
 })();
 </script>
-<script src="assistant.js?v=1797593074"></script>
-<script src="smart.js?v=1797593074"></script>
-<script src="diag.js?v=1797593074"></script>
-<script src="themes.js?v=1797593074"></script>
-<script src="karaoke.js?v=1797593074"></script>
-<script src="party.js?v=1797593074"></script>
+<script src="assistant.js?v=1797593291"></script>
+<script src="smart.js?v=1797593291"></script>
+<script src="diag.js?v=1797593291"></script>
+<script src="themes.js?v=1797593291"></script>
+<script src="karaoke.js?v=1797593291"></script>
+<script src="party.js?v=1797593291"></script>
 </body>
 </html>
