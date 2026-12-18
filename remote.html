@@ -97,6 +97,12 @@ button:active{transform:scale(.93)}
       <button class="pri" style="width:52px" onclick="sendAsk()"><i class="bi bi-send-fill"></i></button>
     </div>
 
+    <div class="card" id="micCard" style="display:flex;align-items:center;gap:12px">
+      <span class="s" style="font-size:26px">🎤</span>
+      <div style="flex:1"><b id="micT">كاريوكي</b><div id="micS" style="font-size:13px;opacity:.7">جوالك يصير مايك، وصوتك يطلع من التلفزيون</div></div>
+      <button class="pri" id="micB" style="min-width:110px" onclick="toggleMic()">شغّل المايك</button>
+    </div>
+
     <div><div class="lbl">التطبيقات</div><div class="apps" id="apps"></div></div>
 
     <details class="card">
@@ -150,6 +156,26 @@ function show(on){ $('sJoin').classList.toggle('hidden', on); $('app').classList
 const send = o => { if (conn && conn.open){ try{ conn.send(o); }catch(e){} } else { setSt('غير متصل'); } };
 const key = k => { send({t:'key', k}); buzz(12); };
 function sendSearch(where){ const v=$('q').value.trim(); if (!v && where!=='device') return $('q').focus(); send({t:'search', v, where}); buzz(30); $('q').blur(); }
+/* 🎤 المايك: نداء صوتي PeerJS للتلفزيون (لازم الجوال يكون مقترن) */
+let micCall=null, micStream=null;
+async function toggleMic(){
+  if (micCall){ stopMic(); return; }
+  if (!peer || !conn || !conn.open){ $('micS').textContent='اتصل بالشاشة أول'; return; }
+  try{
+    micStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
+  }catch(e){ $('micS').textContent='اسمح للمتصفح يستخدم المايك من إعدادات الجوال'; return; }
+  send({t:'go', r:'karaoke'});
+  micCall = peer.call('bsremote-'+$('code').value.replace(/\D/g,''), micStream, {metadata:{pid}});
+  $('micB').textContent='إيقاف'; $('micT').textContent='🔴 المايك شغّال'; $('micS').textContent='غنّ قريب من الجوال، وخلّ صوت التلفزيون متوسط';
+  if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l=>{ window.__wl=l; }).catch(()=>{});
+  micCall.on('close', stopMic); micCall.on('error', stopMic); buzz(30);
+}
+function stopMic(){
+  try{ micCall && micCall.close(); }catch(e){} micCall=null;
+  if (micStream){ micStream.getTracks().forEach(t=>t.stop()); micStream=null; }
+  try{ window.__wl && window.__wl.release(); }catch(e){}
+  $('micB').textContent='شغّل المايك'; $('micT').textContent='كاريوكي'; $('micS').textContent='جوالك يصير مايك، وصوتك يطلع من التلفزيون';
+}
 function sendAsk(){ const v=$('ask').value.trim(); if (!v) return $('ask').focus(); send({t:'ask', v}); buzz(30); $('ask').value=''; $('ask').blur(); }
 $('ask').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); sendAsk(); } });
 $('q').addEventListener('input', ()=>send({t:'text', v:$('q').value}));
@@ -184,6 +210,6 @@ $('apps').addEventListener('click', e=>{ const b=e.target.closest('[data-app]');
 })();
 if ($('code').value.length===6 && $('name').value) join();
 </script>
-<div class="bsver">البيت سمارت · التحديث 3.2</div>
+<div class="bsver">البيت سمارت · التحديث 3.3</div>
 </body>
 </html>

@@ -35,6 +35,7 @@ function cineRail() {
     ${ic('search', 'البحث', "go('browse')")}
     ${ic('phone', 'الريموت', "go('remote')")}
     ${ic('sliders', 'مود البيت', "go('modes')")}
+    ${ic('mic-fill', 'كاريوكي', "go('karaoke')")}
     <button class="ri ai" data-nav aria-label="سمارت" onclick="go('smart')"><i class="bi bi-stars gstar"></i><span>سمارت</span></button>
     ${ic('gear', 'الإعدادات', "go('settings')")}
   </nav>`;

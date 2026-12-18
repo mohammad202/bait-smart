@@ -26,6 +26,12 @@ async function remoteStart() {
     if (e.type === 'unavailable-id') { store.set('rmCode', ''); try { peer.destroy(); } catch (x) {} setTimeout(remoteStart, 1000); }
     else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { peer.destroy(); } catch (x) {} setTimeout(remoteStart, 20000); }
   });
+  peer.on('call', (call) => {   // 🎤 مايك الكاريوكي من جوال مقترن
+    const conn = Object.values(RM.conns).find((c) => c.peer === call.peer && c.__ok);
+    if (!conn || typeof karMicIn !== 'function') { try { call.close(); } catch (e) {} return; }
+    if (route !== 'karaoke' && !playerOn()) go('karaoke');
+    karMicIn(call, conn);
+  });
   peer.on('connection', (conn) => {
     conn.on('data', (m) => remoteMsg(conn, m));
     conn.on('close', () => { delete RM.conns[conn.__pid]; });
@@ -52,7 +58,7 @@ function remoteMsg(conn, m) {
     case 'app': openApp(String(m.id || '')); break;
     case 'ask': if (window.__voice) __voice(String(m.v || '').slice(0, 120)); break;
     case 'aikey': { const k = String(m.v || '').trim(); if (k === '') { store.set('aiKey', ''); toast('تم حذف مفتاح الذكاء'); } else if (/^sk-ant-[\w-]{20,}$/.test(k) || /^AIza[\w-]{30,}$/.test(k)) { store.set('aiKey', k); toast('🤖 تم تفعيل سمارت الذكي'); say('هلا! أنا سمارت، صرت جاهز. اسألني أي شي'); } else toast('المفتاح شكله غلط'); rmSend(conn, { t: 'aikey', on: !!store.get('aiKey', '') }); break; }
-    case 'go': if (['game','race','browse','orbit','home','remote'].includes(m.r)) { if (playerOn()) closePlayer(); go(m.r); } break;
+    case 'go': if (['game','race','browse','orbit','home','remote','karaoke'].includes(m.r)) { if (playerOn()) closePlayer(); go(m.r); } break;
     case 'voice': if (route !== 'browse') go('browse'); setTimeout(voiceSearch, 300); break;
     case 'seek': if (playerOn() && typeof seekBy === 'function') seekBy(Number(m.s) || 0); break;
   }
