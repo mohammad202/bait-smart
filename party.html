@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>جلسة العائلة · البيت سمارت</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;color:#fff;font-family:'IBM Plex Sans Arabic',-apple-system,system-ui,sans-serif;background:#0b0912}
+main{max-width:480px;margin:0 auto;padding:18px 16px 40px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between}h1{margin:0;font-size:28px}
+.pill{background:#211b2e;border-radius:999px;padding:7px 14px;font-size:13px;color:rgba(221,214,254,.7)}
+.card{background:#17131f;border:1px solid rgba(167,139,250,.22);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:12px}
+label{font-size:13px;color:rgba(221,214,254,.6);padding-inline:6px}
+input{width:100%;font:inherit;font-size:22px;font-weight:600;color:#fff;background:#211b2e;border:2px solid transparent;border-radius:18px;padding:14px;text-align:center;outline:none}
+input:focus{border-color:#8b5cf6}
+button{font:inherit;border:0;border-radius:20px;padding:15px;font-size:19px;font-weight:700;color:#fff;background:#211b2e;min-height:56px;transition:transform .12s}
+button:active{transform:scale(.96)}
+.pri{background:linear-gradient(135deg,#8b5cf6,#d946ef)}
+.avs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.avs button{font-size:24px;padding:0;min-height:0;width:100%;aspect-ratio:1;border-radius:50%}
+.avs button.on{background:#fff;box-shadow:0 0 0 3px #a78bfa}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:26px 16px}
+.big{font-size:72px}.muted{color:rgba(221,214,254,.6)}.hidden{display:none!important}
+.secret{font-size:46px;font-weight:700;padding:26px 18px;border-radius:26px;background:linear-gradient(135deg,#8b5cf6,#d946ef);width:100%}
+.secret.out{background:linear-gradient(135deg,#b91c1c,#f97316)}
+.tap{font-size:15px;color:rgba(255,255,255,.75)}
+.choices{display:flex;flex-direction:column;gap:10px;width:100%}.choices button{text-align:right;padding:16px 18px}
+h2{margin:0;font-size:24px;line-height:1.4}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"><link rel="stylesheet" href="phone.css?v=3">
+</head>
+<body>
+<main>
+  <div class="top"><h1>🎉 جلسة العائلة</h1><span class="pill">البيت سمارت</span></div>
+
+  <section id="sJoin" class="card">
+    <label for="code">رقم الجلسة (من التلفزيون)</label>
+    <input id="code" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="000000">
+    <label for="name">اسمك</label>
+    <input id="name" maxlength="16" autocomplete="off" placeholder="مثلاً: أم فهد">
+    <label>اختر شخصيتك</label>
+    <div class="avs" id="avs"></div>
+    <button class="pri" onclick="join()">دخول ▶</button>
+    <div id="jmsg" class="muted" style="text-align:center"></div>
+  </section>
+
+  <section id="sPlay" class="card center hidden"></section>
+</main>
+<div class="bsver">البيت سمارت · التحديث 3.5</div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const AV = ['😀','😎','🤠','🦁','🐯','🦊','🐼','🐸','🦄','🐙','👑','🚀'];
+let avatar = localStorage.getItem('bs_av') || AV[0], peer = null, conn = null;
+const pid = localStorage.getItem('bs_pid') || (crypto.randomUUID ? crypto.randomUUID() : 'p' + Date.now() + Math.random().toString(36).slice(2)); localStorage.setItem('bs_pid', pid);
+$('name').value = localStorage.getItem('bs_name') || '';
+$('code').value = location.hash.replace(/\D/g, '').slice(0, 6);
+$('avs').innerHTML = AV.map((a) => `<button class="${a === avatar ? 'on' : ''}" onclick="avatar='${a}';document.querySelectorAll('.avs button').forEach(b=>b.classList.toggle('on',b.textContent==='${a}'))">${a}</button>`).join('');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) {} };
+function loadPeer() { return window.Peer ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function show(html) { $('sJoin').classList.add('hidden'); $('sPlay').classList.remove('hidden'); $('sPlay').innerHTML = html; }
+function send(o) { try { conn && conn.open && conn.send(o); buzz(25); } catch (e) {} }
+
+async function join() {
+  const code = $('code').value.replace(/\D/g, ''), name = $('name').value.trim();
+  if (code.length !== 6) return $('jmsg').textContent = 'اكتب الرقم اللي على التلفزيون (6 أرقام)';
+  if (!name) return $('jmsg').textContent = 'اكتب اسمك';
+  localStorage.setItem('bs_name', name); localStorage.setItem('bs_av', avatar);
+  $('jmsg').textContent = 'جاري الاتصال…';
+  try { await loadPeer(); } catch (e) { return $('jmsg').textContent = 'تأكد من الإنترنت'; }
+  if (peer) try { peer.destroy(); } catch (e) {}
+  peer = new Peer({ debug: 0 });
+  peer.on('error', (e) => {
+    if (e.type === 'peer-unavailable' && (window.__try = (window.__try || 0) + 1) <= 4) { $('jmsg').textContent = 'أدوّر على الشاشة… (محاولة ' + window.__try + ' من 4)'; return setTimeout(join, 2500); }
+    window.__try = 0;
+    $('jmsg').textContent = e.type === 'peer-unavailable' ? 'ما لقيت الشاشة: تأكد إن جلسة العائلة مفتوحة على التلفزيون وإن الرقم نفسه' : 'مشكلة في الاتصال، حاول مرة ثانية';
+    $('sJoin').classList.remove('hidden'); $('sPlay').classList.add('hidden');
+  });
+  peer.on('open', () => {
+    conn = peer.connect('bsparty-' + code, { reliable: true });
+    conn.on('open', () => { window.__try = 0; conn.send({ t: 'join', name, avatar, pid }); });
+    conn.on('data', onMsg);
+    conn.on('close', () => show('<div class="big">📴</div><h2>انقطع الاتصال</h2><button class="pri" onclick="join()">ارجع للجلسة</button>'));
+  });
+}
+function onMsg(m) {
+  if (!m || typeof m !== 'object') return;
+  if (m.t === 'wait') show(`<div class="big">${esc(avatar)}</div><h2>${esc($('name').value)}</h2><div class="muted">${esc(m.text)}</div>`);
+  else if (m.t === 'secret') {
+    buzz([60, 40, 60]);
+    show(`<div class="muted">الموضوع: <b>${esc(m.topic)}</b></div>
+      <div class="secret ${m.out ? 'out' : ''}" id="sec" onclick="this.dataset.h=this.dataset.h?'':'1';this.querySelector('.w').style.visibility=this.dataset.h?'hidden':'visible'">
+        <div class="w">${m.out ? '🕵️ أنت برا السالفة!' : esc(m.word)}</div><div class="tap">اضغط عشان تخفيها عن اللي جنبك</div></div>
+      <div class="muted">${m.out ? 'ما تعرف الكلمة. اسمع وجاوب بذكاء عشان ما ينكشف أمرك 😉' : 'واحد منكم ما يعرف الكلمة… لا تقولها صريحة!'}</div>`);
+  } else if (m.t === 'vote' || m.t === 'guess') {
+    const list = m.t === 'vote' ? m.choices : m.options.map((o) => ({ id: o, label: o }));
+    window.__pick = (i) => send(m.t === 'vote' ? { t: 'vote', id: list[i].id } : { t: 'guess', v: list[i].id });
+    show(`<h2>${esc(m.title)}</h2><div class="choices">${list.map((c, i) => `<button onclick="__pick(${i})">${esc(c.label)}</button>`).join('')}</div>`);
+  } else if (m.t === 'text') {
+    show(`<h2>${esc(m.title)}</h2><div class="muted">${esc(m.hint || '')}</div><input id="ans" maxlength="40" autocomplete="off" placeholder="إجابتك" enterkeyhint="send" onkeydown="if(event.key==='Enter')sendAns()"><button class="pri" style="width:100%" onclick="sendAns()">إرسال</button>`);
+    setTimeout(() => $('ans') && $('ans').focus(), 100);
+  } else if (m.t === 'end') show(`<div class="big">🏆</div><h2>خلصت الجولة</h2><div class="muted">${esc(m.text)}</div><div class="muted">النقاط انضافت لدوري العائلة</div>`);
+  else if (m.t === 'closed') show('<div class="big">👋</div><h2>الجلسة انقفلت</h2>');
+}
+function sendAns() { const v = ($('ans') && $('ans').value.trim()) || ''; if (!v) return; send({ t: 'text', v }); }
+if ($('code').value && $('name').value) join();
+</script>
+</body>
+</html>

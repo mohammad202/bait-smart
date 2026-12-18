@@ -480,6 +480,7 @@ function gEnd() {
   clearTimeout(G.auto); clearInterval(G.tick);
   G.phase = 'end';
   const ranked = gRank();
+  if (window.leagueAdd && ranked.length > 1) ranked.forEach((p, i) => leagueAdd(p.name, p.avatar, [5, 3, 2][i] || 1));
   ranked.forEach((p, i) => gSend(p, { t: 'end', rank: i + 1, of: ranked.length, score: p.score, podium: ranked.slice(0, 3).map((x) => ({ name: x.name, avatar: x.avatar, score: x.score })) }));
   gRedraw();
 }

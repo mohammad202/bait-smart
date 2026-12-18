@@ -123,6 +123,7 @@ function raceEnd() {
   rplayers().filter((p) => !p.done).sort((a, b) => b.x - a.x).forEach((p) => R.order.push(p));
   R.phase = 'end';
   R.order.forEach((p, i) => rSend(p, { t: 'end', rank: i + 1, of: R.order.length }));
+  if (window.leagueAdd && R.order.length > 1) R.order.forEach((p, i) => leagueAdd(p.name, p.avatar || p.car || '🏎️', [5, 3, 2][i] || 1));
   rRedraw();
 }
 function raceAgain() { R.phase = 'lobby'; rplayers().forEach((p) => { p.gas = false; rSend(p, { t: 'lobby' }); }); rRedraw(); }
